@@ -34,6 +34,7 @@
     <button class="rtab" data-ribbon="visualize">Visualize</button>
     <button class="rtab" data-ribbon="services">Services</button>
     <button class="rtab" data-ribbon="review">Review</button>
+    <button class="rtab" data-ribbon="research" title="Evidence-led project research and bounded design experiments">Research</button>
     <button class="rtab" data-ribbon="export">Export</button>
     <button class="rtab" data-ribbon="project">Project</button>
   </div>
@@ -158,6 +159,14 @@
       <span class="badge"><b style="color:#72b7ff">OLD = BLUE</b> · <b style="color:#ff7777">NEW = RED</b> · common geometry = grey</span>
     </div>
     <span class="badge">Numbered boxes · changes drawing · DXF markers · PDF report · CSV register</span>
+  </div>
+
+  <div class="ribbon-panel" id="ribbon-research" style="display:none">
+    <div class="rgroup">
+      <button id="btnResearch" title="Audit project evidence, evolve measurable parking options and create reusable Kimi research handoffs">🧭 Research &amp; Evolution Studio</button>
+    </div>
+    <div class="rgroup"><span class="badge">Evidence audit · bounded keep/discard experiments · shared knowledge · graded role handoffs</span></div>
+    <span class="badge">Local &amp; private · model unchanged until you apply an option · concept screening only</span>
   </div>
 
   <div class="ribbon-panel" id="ribbon-export" style="display:none">
@@ -430,6 +439,107 @@ Passage: 1.5 x 10</textarea>
       <span class="push-right"></span><button id="btnRevClose">Close</button>
     </div>
     <div class="muted small">Pixel-based PDF/raster comparison—not semantic BIM object comparison. Check alignment visually and verify every region against the source drawings. DXF contains numbered review markers only; with no confirmed sheet width it is explicitly unitless. Professional review remains required.</div>
+  </div>
+</div>
+
+<!-- local evidence audit, bounded design experiments and reusable Kimi handoff -->
+<div id="researchDlg" class="dlg-overlay" style="display:none">
+  <div class="dlg research-dialog">
+    <div class="research-heading">
+      <div><h3>🧭 Research &amp; Evolution Studio</h3><div id="researchProjectName" class="muted small"></div></div>
+      <span class="research-local">LOCAL · PRIVATE · NO AUTONOMOUS AGENTS</span>
+    </div>
+    <div class="research-tabs">
+      <button class="research-tab active" data-research-tab="audit">1 · Evidence audit</button>
+      <button class="research-tab" data-research-tab="evolution">2 · Parking evolution</button>
+      <button class="research-tab" data-research-tab="knowledge">3 · Knowledge &amp; Kimi</button>
+      <button class="research-tab" data-research-tab="method">Method &amp; limits</button>
+    </div>
+
+    <section id="research-view-audit" class="research-view">
+      <div class="research-intro">A transparent check of what the current project actually contains. <b>Confirmed</b> means recorded in the model—not independently certified. Action and review items remain visible in every report.</div>
+      <div class="research-summary">
+        <div><strong id="researchConfirmed">0</strong><span>Recorded / confirmed</span></div>
+        <div class="action"><strong id="researchActions">0</strong><span>Action required</span></div>
+        <div class="review"><strong id="researchReviews">0</strong><span>Professional / user review</span></div>
+        <button id="btnResearchRefresh">↻ Re-audit current model</button>
+      </div>
+      <div id="researchAuditList" class="research-audit-list"></div>
+    </section>
+
+    <section id="research-view-evolution" class="research-view" style="display:none">
+      <div class="research-intro">Run a bounded, deterministic screening study using the real parking generator. Every candidate is measured; only an improvement over the current champion is kept. <b>Your project parking does not change during the run.</b></div>
+      <div class="research-settings">
+        <label>Target bays<input id="researchTarget" type="number" min="4" max="500" value="30"></label>
+        <label>Iterations<select id="researchIterations"><option value="3">3 · quick (12 options)</option><option value="6" selected>6 · standard (24 options)</option><option value="9">9 · extended (36 options)</option><option value="12">12 · maximum (48 options)</option></select></label>
+        <label>Single-score priority<select id="researchPriority"><option value="balanced">Balanced</option><option value="capacity">Target-count fit</option><option value="efficiency">Area efficiency</option><option value="circulation">Circulation</option></select></label>
+        <label>Repeatable seed<input id="researchSeed" type="number" min="1" max="999999999" value="20261210"></label>
+        <button id="btnResearchRun">▶ Run bounded study</button>
+      </div>
+      <div id="researchRunStatus" class="research-run-status">No study yet. The baseline will use current parking when present, otherwise 90° · two-way · south.</div>
+      <div class="research-evolution-grid">
+        <div class="research-ledger-wrap">
+          <table class="research-ledger">
+            <thead><tr><th>ID</th><th>Iter.</th><th>Configuration</th><th>Bays</th><th>m²/bay</th><th>Score</th><th>Decision</th></tr></thead>
+            <tbody id="researchExperimentRows"><tr><td colspan="7" class="research-empty">Run a study to populate the keep/discard ledger.</td></tr></tbody>
+          </table>
+        </div>
+        <aside class="research-selection">
+          <h4>Selected experiment</h4>
+          <div id="researchSelected" class="muted small">Nothing selected.</div>
+          <button id="btnResearchApply" disabled>Apply selected to project</button>
+          <button id="btnResearchView" disabled>Close &amp; view current parking</button>
+          <div class="muted small">Apply is the only step that changes project parking. It can be undone with Ctrl+Z.</div>
+        </aside>
+      </div>
+      <div class="research-score-note"><b>Score = 100 × (weighted target fit + area-efficiency index + circulation index).</b> Side is varied but not scored: real site access, boundaries, levels and pedestrian/fire checks are not known. A high score is not “optimal” or “code compliant”.</div>
+    </section>
+
+    <section id="research-view-knowledge" class="research-view" style="display:none">
+      <div class="research-knowledge-grid">
+        <div>
+          <h4>Shared project knowledge</h4>
+          <div class="research-intro">Record decisions, constraints and lessons once so future research, design, BIM and review work use the same facts.</div>
+          <div class="research-note-editor">
+            <select id="researchNoteRole"><option>Client decision</option><option>Researcher</option><option>Architectural Designer</option><option>BIM Interop Specialist</option><option>Reviewer</option><option>Project constraint</option></select>
+            <textarea id="researchNoteText" rows="3" placeholder="Example: Client confirmed 30 bays; retain the eastern pedestrian entrance. Verify against the site survey."></textarea>
+            <button id="btnResearchNoteAdd">Add to project ledger</button>
+          </div>
+          <div id="researchNotes" class="research-notes"></div>
+        </div>
+        <div>
+          <h4>Reusable Kimi research handoff</h4>
+          <div class="research-intro">Generates editable role packets for Researcher, Architectural Designer, BIM Interop Specialist and Reviewer. This is a handoff prompt—not a claim that agents are running.</div>
+          <label class="mini research-site-optin"><input id="researchIncludeSite" type="checkbox"> Include exact address / GPS in this local handoff</label>
+          <button id="btnResearchHandoff">Generate / refresh handoff</button>
+          <textarea id="researchHandoffOutput" spellcheck="false" placeholder="Generate a project-specific prompt from the audit, experiment ledger and shared knowledge."></textarea>
+          <div class="research-handoff-actions"><button id="btnResearchCopyHandoff" disabled>📋 Copy handoff</button><button id="btnResearchHandoffMD" disabled>Handoff .md</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="research-view-method" class="research-view" style="display:none">
+      <div class="research-method">
+        <h4>Adapted patterns—not imported runtimes</h4>
+        <ul>
+          <li><b>autoresearch:</b> bounded experiments, one declared metric and keep/discard history.</li>
+          <li><b>CORAL:</b> shared knowledge and graded role packets, adapted as a user-directed Kimi handoff.</li>
+          <li><b>ShinkaEvolve:</b> candidate variation, evaluation and an elite archive, adapted to local parking options.</li>
+          <li><b>Hyperagent public skills:</b> reusable role instructions, same-source consistency and explicit integration points. Ideas only; licence unspecified.</li>
+          <li><b>evo-design/evo:</b> deliberately excluded—it is a biological genome model, not an architectural evolution framework.</li>
+        </ul>
+        <p>No third-party code or runtime is bundled. Repository references and attribution are in the README. Native IFC/DWG and live Archicad/Revit MCP are <b>not</b> enabled by this feature.</p>
+        <h4>Professional and privacy limits</h4>
+        <p>Scores compare concept options only. Validate scale, north, boundaries, access, levels, accessible routes, fire requirements and local parking rules with the project team and authorities. Reports omit exact site details by default; the normal saved project still contains the data you chose to store.</p>
+      </div>
+    </section>
+
+    <div class="research-exports">
+      <button id="btnResearchReport">📄 Research report .md</button>
+      <button id="btnResearchCSV" disabled>🧪 Experiment ledger .csv</button>
+      <button id="btnResearchJSON" disabled>🧬 Research + selected option .json</button>
+      <span class="push-right"></span><button id="btnResearchClose">Close</button>
+    </div>
   </div>
 </div>
 

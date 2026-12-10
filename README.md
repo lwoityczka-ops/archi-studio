@@ -86,9 +86,36 @@ The transparent local parser supports number words or digits, common office/resi
 
 This is a **concept mock-up and planning prompt**, not an AI claim of code-compliant planning. Confirm room sizes, furniture/circulation, accessibility, fire escapes and local authority requirements with the project team.
 
+## Research & Evolution Studio (local, evidence-led)
+
+Research ribbon → **🧭 Research & Evolution Studio** adds a transparent project-research workflow without uploading the model or running autonomous agents:
+
+- **Evidence audit** checks recorded source, scale status, model scope, named spaces, openings, site/elevation data, explicit north confirmation, elevation references, schematic services and parking. Every item shows its evidence and next action; “confirmed” means recorded in the project, not independently certified.
+- **Bounded parking evolution** measures real generated alternatives over 3–12 iterations (plus baseline), using a repeatable seed and one declared score. Target-count fit, area efficiency and circulation weights are visible. Every keep, discard and duplicate remains in the ledger; only an improvement becomes champion.
+- The study never changes the model. Select any experiment and explicitly choose **Apply selected to project**; Ctrl+Z restores the previous parking. N/S/E/W side is varied but not scored because boundary, access, levels and pedestrian/fire checks are not validated.
+- **Shared project knowledge** stores client decisions, constraints and lessons in the saved `.astudio.json` project.
+- **Kimi handoff** creates editable, graded role packets for Researcher, Architectural Designer, BIM Interop Specialist and Reviewer, with the same source facts, audit gaps, metric contract and integration points. Exact address/GPS are omitted unless explicitly included in that local handoff.
+- Export a **Markdown research report**, complete **CSV experiment ledger**, and **JSON research record with selected parking geometry**. Research exports omit the source underlay and exact site details.
+
+The score is a concept-screening aid, not proof of optimality, statutory compliance or professional approval. Native IFC/DWG and live Archicad/Revit MCP are not enabled by this feature.
+
+### Repository method inspiration and attribution
+
+No third-party code or runtime is bundled in this feature; the implementation adapts general workflow ideas independently:
+
+| Repository | Adapted idea | Licence / scope |
+|---|---|---|
+| [karpathy/autoresearch](https://github.com/karpathy/autoresearch) | Bounded experiments, one metric, keep/discard history and an editable program | MIT; method inspiration only |
+| [Human-Agent-Society/CORAL](https://github.com/Human-Agent-Society/CORAL) | Shared knowledge and graded role packets | Apache-2.0; no agent runtime imported |
+| [SakanaAI/ShinkaEvolve](https://github.com/SakanaAI/ShinkaEvolve) | Candidate variation, evaluation and elite archive | Apache-2.0; no evolutionary framework imported |
+| [alex-hyperagent/hyperagent-public-skills](https://github.com/alex-hyperagent/hyperagent-public-skills) | Reusable roles, same-source consistency and explicit integration points | Licence unspecified; ideas only, no content copied |
+| [evo-design/evo](https://github.com/evo-design/evo) | **Excluded**—a biological genome model, not architectural design evolution | Not used |
+
+Saved Archicad/Revit interoperability repositories remain candidates for separate, tested native-integration spikes. Their discovery alone does not imply working IFC/DWG or MCP support.
+
 ## BIM-style workspace (Archicad / Revit familiar layout)
 
-- **Ribbon tabs** (Revit-style): **Model** (import, calibrate, undo, grid, zoom fit), **Site** (address/GPS, contours), **Visualize** (orbit/walk, sun study, presets, screenshots), **Services**, **Review** (old/new comparison and change register), **Export**, **Project** (name, region, license).
+- **Ribbon tabs** (Revit-style): **Model** (import, calibrate, undo, grid, zoom fit), **Site** (address/GPS, contours), **Visualize** (orbit/walk, sun study, presets, screenshots), **Services**, **Review** (old/new comparison and change register), **Research** (evidence, bounded experiments and Kimi handoffs), **Export**, **Project** (name, region, license).
 - **Left toolbox** (Archicad-style): Select, Wall, Door, Window, Room, Measure.
 - **Project Browser** (Revit-style): Views (Floor Plan / 3D / Walkthrough) plus a live element tree — every wall, door, window, room and the site. Click an element to select it and edit it in the Properties palette.
 - **Properties palette** (right): dimensions, materials, selection details, model stats.
@@ -104,6 +131,12 @@ npm run dev
 Then open **http://localhost:7100/** (use `-- --port 8080` to change the port).
 
 Requires Node.js (any recent version). No `npm install` needed — zero dependencies.
+
+Run the deterministic research-engine and UI-structure checks with:
+
+```bash
+npm run test:research
+```
 
 ## Workflow for a client presentation
 
@@ -225,6 +258,7 @@ css/styles.css      theme
 js/app.js           2D plan editor, state, undo, calibration, save/load and import UI
 js/importers.js     PDF page rendering + ASCII DXF entities, units and layers
 js/revisions.js     Old/new pixel comparison, change regions, review sheets, DXF/CSV/PDF reports
+js/research.js      Evidence audit, bounded parking evolution, research exports and Kimi handoffs
 js/voicegen.js      Local voice/text brief parser, room defaults and missing-space suggestions
 js/videogen.js      Current-project video prompt, timed shot list, narration and captions
 js/viewer3d.js      Three.js scene, wall extrusion with openings, presets, walk mode, screenshots

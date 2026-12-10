@@ -4,6 +4,7 @@
   "description": "Floorplan to 3D walkthrough and renders — one architectural presentation tool",
   "private": true,
   "scripts": {
-    "dev": "node scripts/dev.js"
+    "dev": "node scripts/dev.js",
+    "test:research": "node scripts/test-research.mjs"
   }
 }

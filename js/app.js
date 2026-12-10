@@ -8,6 +8,7 @@ import { parseVoiceBrief, suggestSpaces } from './voicegen.js';
 import { buildVideoPackage, buildVideoCSV, buildVideoSRT } from './videogen.js';
 import { inspectPDF, renderPDFPage, parseDXF } from './importers.js';
 import { loadRevisionSource, compareRevisions, makeRevisionPreview, makeRevisionSheet, buildRevisionCSV, buildRevisionDXF, buildRevisionPDF } from './revisions.js';
+import { auditProject, runParkingStudy, researchCandidate, paramsLabel, buildExperimentCSV, buildResearchJSON, buildResearchReport, buildKimiHandoff } from './research.js';
 import { REGIONS, regionOf } from './regions.js';
 import { geocodeAddress, elevationGrid } from './site.js';
 import { SEASONS, sunTimes, formatHour } from './solar.js';
@@ -33,9 +34,11 @@ const state = {
   voiceMeta: null, // parsed rooms/features and disclosed dimension assumptions
   site: null, // {address,lat,lon,size,interval,showContours,n,values,min,max}
   northDeg: 0, // manual north: clockwise angle of true north from the top of the plan
+  northConfirmed: false, // explicit user confirmation; zero degrees alone is not evidence
   elevations: [], // imported elevation drawings {id,side,name,dataURL,heightM,visible}
   services: { electrical: { items: [], visible: true }, drainage: { items: [], lines: [], visible: true } },
   parking: null, // commercial parking layout from autoParking()
+  research: { run: null, notes: [] }, // local experiment ledger + shared decisions; saved with the project
 };
 let nextId = 1;
 const uid = () => nextId++;
@@ -46,7 +49,7 @@ function snapshot() {
     walls: state.walls, doors: state.doors, windows: state.windows,
     rooms: state.rooms, wallHeight: state.wallHeight, wallThickness: state.wallThickness,
     imgMetersPerPixel: state.imgMetersPerPixel, planImage: state.planImage, importMeta: state.importMeta,
-    voiceBrief: state.voiceBrief, voiceMeta: state.voiceMeta,
+    voiceBrief: state.voiceBrief, voiceMeta: state.voiceMeta, parking: state.parking,
   });
 }
 function pushUndo() { undoStack.push(snapshot()); if (undoStack.length > 60) undoStack.shift(); }
@@ -737,7 +740,7 @@ function switchTab(to3D) {
 /* ---------- ribbon ---------- */
 function setRibbon(name) {
   document.querySelectorAll('.rtab').forEach(b => b.classList.toggle('active', b.dataset.ribbon === name));
-  for (const p of ['model', 'site', 'visualize', 'services', 'review', 'export', 'project'])
+  for (const p of ['model', 'site', 'visualize', 'services', 'review', 'research', 'export', 'project'])
     document.getElementById('ribbon-' + p).style.display = p === name ? '' : 'none';
 }
 document.querySelectorAll('.rtab').forEach(b => b.addEventListener('click', () => setRibbon(b.dataset.ribbon)));
@@ -813,6 +816,8 @@ document.getElementById('fileLoad').addEventListener('change', async e => {
   if (!('importMeta' in d)) state.importMeta = null;
   if (!('voiceBrief' in d)) state.voiceBrief = '';
   if (!('voiceMeta' in d)) state.voiceMeta = null;
+  if (!('northConfirmed' in d)) state.northConfirmed = false;
+  if (!state.research || !Array.isArray(state.research.notes)) state.research = { run: null, notes: [] };
   $('voiceBrief').value = state.voiceBrief || DEFAULT_VOICE_BRIEF;
   nextId = d.nextId || 1000;
   await loadPlanImage();
@@ -1533,6 +1538,203 @@ $('btnRevPDF').onclick = async () => {
   finally { setRevisionBusy(false); }
 };
 
+/* ================= RESEARCH & EVOLUTION STUDIO ================= */
+let currentResearchAudit = auditProject(state);
+const researchNode = (tag, className, text) => {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+};
+function markResearchHandoffStale() {
+  if (!$('researchHandoffOutput').value) return;
+  $('researchHandoffOutput').dataset.stale = 'true';
+  $('btnResearchHandoff').textContent = 'Generate / refresh handoff (changes pending)';
+}
+function setResearchTab(name) {
+  document.querySelectorAll('.research-tab').forEach(b => b.classList.toggle('active', b.dataset.researchTab === name));
+  for (const view of ['audit', 'evolution', 'knowledge', 'method'])
+    $('research-view-' + view).style.display = view === name ? '' : 'none';
+}
+document.querySelectorAll('.research-tab').forEach(b => b.onclick = () => setResearchTab(b.dataset.researchTab));
+
+function renderResearchAudit() {
+  currentResearchAudit = auditProject(state);
+  $('researchProjectName').textContent = `${state.projectName || 'Architectural Project'} · ${regionOf(state).name} · audit reflects the current model`;
+  $('researchConfirmed').textContent = currentResearchAudit.counts.confirmed;
+  $('researchActions').textContent = currentResearchAudit.counts.action;
+  $('researchReviews').textContent = currentResearchAudit.counts.review;
+  const list = $('researchAuditList'); list.replaceChildren();
+  for (const item of currentResearchAudit.items) {
+    const card = researchNode('article', `research-audit-item ${item.status}`);
+    card.append(
+      researchNode('strong', '', item.title),
+      researchNode('span', 'research-domain', `${item.domain} · ${item.status}`),
+      researchNode('p', '', item.evidence),
+      researchNode('p', 'research-next', 'Next: ' + item.next),
+    );
+    if (item.id === 'north' && !state.northConfirmed) {
+      const confirm = researchNode('button', '', `Confirm current north (${state.northDeg || 0}°)`);
+      confirm.onclick = () => {
+        state.northConfirmed = true;
+        renderResearchAudit(); markResearchHandoffStale();
+        toast('North marked as user-confirmed — recheck if plan orientation changes');
+      };
+      card.appendChild(confirm);
+    }
+    list.appendChild(card);
+  }
+}
+function renderResearchNotes() {
+  const list = $('researchNotes'); list.replaceChildren();
+  const notes = state.research?.notes || [];
+  if (!notes.length) {
+    list.appendChild(researchNode('div', 'muted small', 'No entries yet. Add only confirmed decisions, explicit assumptions or lessons worth reusing.'));
+    return;
+  }
+  notes.forEach(note => {
+    const card = researchNode('article', 'research-note');
+    card.append(researchNode('strong', '', note.role), researchNode('p', '', note.text));
+    const remove = researchNode('button', '', 'Remove');
+    remove.title = 'Remove this ledger entry';
+    remove.onclick = () => {
+      state.research.notes = state.research.notes.filter(n => n.id !== note.id);
+      renderResearchNotes(); markResearchHandoffStale();
+    };
+    card.appendChild(remove); list.appendChild(card);
+  });
+}
+function renderResearchRun() {
+  const run = state.research?.run;
+  const body = $('researchExperimentRows'); body.replaceChildren();
+  $('btnResearchCSV').disabled = !run;
+  $('btnResearchJSON').disabled = !run;
+  $('btnResearchView').disabled = !state.parking;
+  if (!run?.history?.length) {
+    const row = researchNode('tr'), cell = researchNode('td', 'research-empty', 'Run a study to populate the keep/discard ledger.');
+    cell.colSpan = 7; row.appendChild(cell); body.appendChild(row);
+    $('researchRunStatus').textContent = 'No study yet. The baseline will use current parking when present, otherwise 90° · two-way · south.';
+    $('researchSelected').textContent = 'Nothing selected.';
+    $('btnResearchApply').disabled = true;
+    return;
+  }
+  const best = researchCandidate(run, run.bestId);
+  const kept = run.history.filter(r => r.decision === 'keep').length;
+  $('researchRunStatus').textContent = `${run.history.length - 1} candidate options + baseline · ${run.iterations} iterations · seed ${run.seed} · ${kept} champion improvement${kept === 1 ? '' : 's'} · best ${best.id} at ${best.score.toFixed(3)} points`;
+  for (const experiment of run.history) {
+    const row = researchNode('tr');
+    if (experiment.id === run.bestId) row.classList.add('champion');
+    if (experiment.id === run.selectedId) row.classList.add('selected');
+    const values = [
+      experiment.id + (experiment.id === run.bestId ? ' ★' : ''), experiment.iteration,
+      `${experiment.params.angle}° · ${experiment.params.flow} · ${experiment.params.side} / ${experiment.params.target}`,
+      experiment.metrics.total, experiment.metrics.areaPerBay.toFixed(2), experiment.score.toFixed(3), experiment.decision.toUpperCase(),
+    ];
+    values.forEach((value, index) => row.appendChild(researchNode('td', index === 6 ? experiment.decision : '', String(value))));
+    row.title = experiment.reason;
+    row.onclick = () => { run.selectedId = experiment.id; renderResearchRun(); };
+    body.appendChild(row);
+  }
+  const selected = researchCandidate(run) || best;
+  if (selected) {
+    run.selectedId = selected.id;
+    const appliedToCurrent = run.applied?.candidateId === selected.id && state.parking &&
+      ['angle', 'flow', 'side', 'target'].every(key => state.parking[key] === selected.params[key]);
+    $('researchSelected').textContent = [
+      `${selected.id}${selected.id === best.id ? ' · CURRENT CHAMPION' : ''}`,
+      paramsLabel(selected.params),
+      `Score: ${selected.score.toFixed(3)} / 100`,
+      `Generated: ${selected.metrics.total} bays (${selected.metrics.accessible} accessible)`,
+      `Field: ${selected.metrics.area} m² · ${selected.metrics.areaPerBay} m²/bay`,
+      `Target fit: ${(selected.metrics.targetFit * 100).toFixed(0)}% · aisle ${selected.metrics.aisle} m`,
+      `Area index: ${selected.metrics.landEfficiency} · circulation index: ${selected.metrics.circulation}`,
+      '', selected.reason,
+      appliedToCurrent ? '\n✓ Applied to current project parking.' : '\nNot applied to the current parking layout.',
+    ].join('\n');
+  }
+  $('btnResearchApply').disabled = !selected;
+}
+function refreshResearchStudio() {
+  if (!state.research || !Array.isArray(state.research.notes)) state.research = { run: null, notes: [] };
+  renderResearchAudit(); renderResearchRun(); renderResearchNotes();
+}
+function generateResearchHandoff() {
+  currentResearchAudit = auditProject(state);
+  $('researchHandoffOutput').value = buildKimiHandoff(state, currentResearchAudit, state.research?.run, state.research?.notes || [], { includeSite: $('researchIncludeSite').checked });
+  $('researchHandoffOutput').dataset.stale = 'false';
+  $('btnResearchHandoff').textContent = 'Generate / refresh handoff';
+  $('btnResearchCopyHandoff').disabled = false;
+  $('btnResearchHandoffMD').disabled = false;
+}
+$('btnResearch').onclick = () => {
+  refreshResearchStudio(); setResearchTab('audit');
+  $('researchDlg').style.display = '';
+  if (!$('researchHandoffOutput').value) generateResearchHandoff();
+};
+$('btnResearchClose').onclick = () => { $('researchDlg').style.display = 'none'; };
+$('btnResearchRefresh').onclick = () => { renderResearchAudit(); markResearchHandoffStale(); toast('Audit refreshed from current project state'); };
+$('btnResearchRun').onclick = () => {
+  if (!state.walls.length) { toast('Add or import building geometry before running parking experiments'); return; }
+  try {
+    state.research.run = runParkingStudy(state, {
+      target: Number($('researchTarget').value), iterations: Number($('researchIterations').value),
+      priority: $('researchPriority').value, seed: Number($('researchSeed').value),
+    });
+    renderResearchRun(); markResearchHandoffStale();
+    toast(`Study complete: ${state.research.run.history.length - 1} alternatives measured · project unchanged`);
+  } catch (err) { toast('Research run failed: ' + err.message); }
+};
+$('btnResearchApply').onclick = () => {
+  const run = state.research?.run, selected = researchCandidate(run);
+  if (!selected) return;
+  pushUndo();
+  state.parking = autoParking(state, { ...selected.params });
+  run.applied = { candidateId: selected.id, appliedAt: new Date().toISOString() };
+  if (is3D) rebuild3D();
+  renderResearchRun(); renderResearchAudit(); markResearchHandoffStale();
+  toast(`${selected.id} applied: ${state.parking.field.total} bays · Ctrl+Z restores the previous parking`);
+};
+$('btnResearchView').onclick = () => {
+  if (!state.parking) return;
+  $('researchDlg').style.display = 'none';
+  if (!is3D) switchTab(true); else rebuild3D();
+};
+$('btnResearchNoteAdd').onclick = () => {
+  const text = $('researchNoteText').value.trim();
+  if (!text) { toast('Type a decision, constraint or lesson first'); return; }
+  state.research.notes.push({ id: Date.now(), role: $('researchNoteRole').value, text });
+  $('researchNoteText').value = '';
+  renderResearchNotes(); markResearchHandoffStale();
+};
+$('researchIncludeSite').addEventListener('change', markResearchHandoffStale);
+$('btnResearchHandoff').onclick = generateResearchHandoff;
+$('btnResearchCopyHandoff').onclick = async () => {
+  const text = $('researchHandoffOutput').value; if (!text) return;
+  try { await navigator.clipboard.writeText(text); toast('Kimi research handoff copied'); }
+  catch { downloadText(text, fileBase() + '_kimi-research-handoff.txt'); toast('Clipboard blocked — handoff downloaded as TXT'); }
+};
+$('btnResearchHandoffMD').onclick = () => {
+  const text = $('researchHandoffOutput').value; if (!text) return;
+  downloadText(text, fileBase() + '_kimi-research-handoff.md', 'text/markdown');
+  toast('Editable Kimi handoff downloaded');
+};
+$('btnResearchReport').onclick = () => {
+  currentResearchAudit = auditProject(state);
+  downloadText(buildResearchReport(state, currentResearchAudit, state.research?.run, state.research?.notes || []), fileBase() + '_research-report.md', 'text/markdown');
+  toast('Research and assumption report downloaded');
+};
+$('btnResearchCSV').onclick = () => {
+  const run = state.research?.run; if (!run) return;
+  downloadText(buildExperimentCSV(run), fileBase() + '_experiment-ledger.csv', 'text/csv;charset=utf-8');
+  toast('Complete keep/discard experiment ledger downloaded');
+};
+$('btnResearchJSON').onclick = () => {
+  currentResearchAudit = auditProject(state);
+  const data = buildResearchJSON(state, currentResearchAudit, state.research?.run, state.research?.notes || []);
+  downloadText(JSON.stringify(data, null, 2), fileBase() + '_research-selected-option.json', 'application/json');
+  toast('Research record and selected parking geometry downloaded · exact site omitted');
+};
+
 /* ================= SERVICES ASSISTANT ================= */
 $('btnAutoElec').onclick = () => {
   const r = autoElectrical(state);
@@ -1576,6 +1778,7 @@ $('visPark').addEventListener('change', () => { if (state.parking) { state.parki
 /* ================= MANUAL NORTH + ELEVATION IMPORT + FLAT SITE ================= */
 $('northDeg').addEventListener('change', e => {
   state.northDeg = Math.max(0, Math.min(360, parseFloat(e.target.value) || 0));
+  state.northConfirmed = true;
   if (is3D) rebuild3D();
   toast(`North set to ${state.northDeg}° clockwise from the top of the plan`);
 });
@@ -1687,5 +1890,6 @@ window.archiStudio = {
   updateBrowser: () => updateBrowser(),
   review: () => revisionResult,
   videoPackage: () => currentVideoPackage,
+  research: () => ({ audit: auditProject(state), run: state.research?.run || null, notes: state.research?.notes || [] }),
 };
 updateSun();
