@@ -1,0 +1,682 @@
+// app.js — 2D plan editor, project state, undo, import/calibration, save/load, UI glue.
+import { init3D, setProject, rebuild3D, tick3D, setMode, setPreset, setSun, setQuality, screenshot3D, resize3D } from './viewer3d.js';
+
+/* ================= STATE ================= */
+const state = {
+  projectName: 'Client Showhouse',
+  wallHeight: 2.7,
+  wallThickness: 0.15,
+  matWalls: 'white',
+  matFloor: 'oak',
+  walls: [],    // {id,x1,y1,x2,y2} metres
+  doors: [],    // {id,wallId,t,width,height}
+  windows: [],  // {id,wallId,t,width,sill,height}
+  rooms: [],    // {id,x,y,name,color}
+  planImage: null, // {dataURL,w,h}
+  imgMetersPerPixel: null, // calibration; null = assume image is 12 m wide
+};
+let nextId = 1;
+const uid = () => nextId++;
+
+const undoStack = [];
+function snapshot() {
+  return JSON.stringify({
+    walls: state.walls, doors: state.doors, windows: state.windows,
+    rooms: state.rooms, wallHeight: state.wallHeight, wallThickness: state.wallThickness,
+    imgMetersPerPixel: state.imgMetersPerPixel, planImage: state.planImage,
+  });
+}
+function pushUndo() { undoStack.push(snapshot()); if (undoStack.length > 60) undoStack.shift(); }
+function undo() {
+  const s = undoStack.pop();
+  if (!s) { toast('Nothing to undo'); return; }
+  const d = JSON.parse(s);
+  Object.assign(state, d);
+  selection = null;
+  rebuildAndRedraw(); updateProps();
+}
+
+/* ================= VIEW (2D) ================= */
+const canvas = document.getElementById('planCanvas');
+const ctx = canvas.getContext('2d');
+const view = { cx: 0, cy: 0, z: 60 }; // centre (metres), zoom px per metre
+let tool = 'select', gridOn = true;
+let selection = null;         // {type:'wall'|'door'|'window'|'room', id}
+let drag = null;              // drag descriptor
+let mouse = { x: 0, y: 0, wx: 0, wy: 0 };
+let pendingWall = null;       // {x1,y1} while drawing
+let typedLen = '';
+let calPoints = [];           // calibration clicks
+let measure = [];             // active measure clicks (0..2)
+let measures = [];            // committed measures
+let is3D = false;
+
+const ASSUMED_WIDTH = 12; // metres, when uncalibrated
+const mPerPx = () => state.planImage
+  ? (state.imgMetersPerPixel ?? ASSUMED_WIDTH / state.planImage.w)
+  : 1;
+
+function resize() {
+  const r = canvas.parentElement.getBoundingClientRect();
+  canvas.width = r.width * devicePixelRatio;
+  canvas.height = r.height * devicePixelRatio;
+  canvas.style.width = r.width + 'px';
+  canvas.style.height = r.height + 'px';
+}
+addEventListener('resize', resize); resize();
+
+const sx = wx => (wx - view.cx) * view.z + canvas.width / devicePixelRatio / 2;
+const sy = wy => (wy - view.cy) * view.z + canvas.height / devicePixelRatio / 2;
+const wx = px => (px - canvas.width / devicePixelRatio / 2) / view.z + view.cx;
+const wy = py => (py - canvas.height / devicePixelRatio / 2) / view.z + view.cy;
+
+function snap(p) {
+  if (!gridOn) return p;
+  // snap to existing wall endpoints first
+  for (const w of state.walls) {
+    for (const [ex, ey] of [[w.x1, w.y1], [w.x2, w.y2]]) {
+      if (Math.hypot(p.x - ex, p.y - ey) < 10 / view.z) return { x: ex, y: ey };
+    }
+  }
+  const g = 0.05;
+  return { x: Math.round(p.x / g) * g, y: Math.round(p.y / g) * g };
+}
+
+/* ================= DRAWING ================= */
+function draw() {
+  const dpr = devicePixelRatio;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const W = canvas.width / dpr, H = canvas.height / dpr;
+  ctx.fillStyle = '#17191d'; ctx.fillRect(0, 0, W, H);
+
+  drawGrid(W, H);
+
+  // imported plan image (centred on world origin)
+  if (state.planImage?.img) {
+    const im = state.planImage.img;
+    const wm = state.planImage.w * mPerPx(), hm = state.planImage.h * mPerPx();
+    ctx.globalAlpha = 0.85;
+    ctx.drawImage(im, sx(-wm / 2), sy(-hm / 2), wm * view.z, hm * view.z);
+    ctx.globalAlpha = 1;
+  }
+
+  // rooms
+  for (const r of state.rooms) {
+    ctx.beginPath(); ctx.arc(sx(r.x), sy(r.y), 14, 0, Math.PI * 2);
+    ctx.fillStyle = r.color || '#7fb3fa'; ctx.globalAlpha = 0.55; ctx.fill(); ctx.globalAlpha = 1;
+    ctx.fillStyle = '#e8eaed'; ctx.font = '12px Segoe UI'; ctx.textAlign = 'center';
+    ctx.fillText(r.name, sx(r.x), sy(r.y) - 20);
+    if (selection?.type === 'room' && selection.id === r.id) {
+      ctx.strokeStyle = '#4f8cff'; ctx.lineWidth = 2; ctx.stroke();
+    }
+  }
+
+  // walls
+  for (const w of state.walls) {
+    const T = state.wallThickness * view.z;
+    const ang = Math.atan2(w.y2 - w.y1, w.x2 - w.x1);
+    const len = Math.hypot(w.x2 - w.x1, w.y2 - w.y1);
+    const midx = (w.x1 + w.x2) / 2, midy = (w.y1 + w.y2) / 2;
+    ctx.save();
+    ctx.translate(sx(midx), sy(midy)); ctx.rotate(ang);
+    ctx.fillStyle = selection?.type === 'wall' && selection.id === w.id ? '#4f8cff' : '#d5d9e0';
+    ctx.fillRect(-len * view.z / 2, -T / 2, len * view.z, T);
+    ctx.restore();
+    // dimension label
+    ctx.fillStyle = '#9aa3af'; ctx.font = '11px Segoe UI'; ctx.textAlign = 'center';
+    ctx.fillText(len.toFixed(2) + ' m', sx(midx), sy(midy) - T / 2 - 5);
+    // endpoints
+    for (const [ex, ey] of [[w.x1, w.y1], [w.x2, w.y2]]) {
+      ctx.fillStyle = '#38c172'; ctx.fillRect(sx(ex) - 3, sy(ey) - 3, 6, 6);
+    }
+  }
+
+  // doors & windows
+  for (const d of state.doors) drawOpening(d, true);
+  for (const d of state.windows) drawOpening(d, false);
+
+  // committed measures
+  for (const m of measures) drawMeasureLine(m[0], m[1]);
+  if (measure.length === 1) drawMeasureLine(measure[0], { x: mouse.wx, y: mouse.wy }, true);
+
+  // pending wall rubber band
+  if (pendingWall) {
+    const end = wallEndPoint();
+    const ang = Math.atan2(end.y - pendingWall.y1, end.x - pendingWall.x1);
+    const len = Math.hypot(end.x - pendingWall.x1, end.y - pendingWall.y1);
+    const midx = (pendingWall.x1 + end.x) / 2, midy = (pendingWall.y1 + end.y) / 2;
+    ctx.save();
+    ctx.translate(sx(midx), sy(midy)); ctx.rotate(ang);
+    ctx.fillStyle = 'rgba(79,140,255,.55)';
+    ctx.fillRect(-len * view.z / 2, -state.wallThickness * view.z / 2, len * view.z, state.wallThickness * view.z);
+    ctx.restore();
+    ctx.fillStyle = '#4f8cff'; ctx.font = 'bold 13px Segoe UI'; ctx.textAlign = 'center';
+    ctx.fillText((typedLen ? typedLen + ' m (Enter)' : len.toFixed(2) + ' m'), sx(midx), sy(midy) - 16);
+    ctx.beginPath(); ctx.arc(sx(pendingWall.x1), sy(pendingWall.y1), 5, 0, Math.PI * 2);
+    ctx.fillStyle = '#38c172'; ctx.fill();
+  }
+
+  // calibration points
+  for (const p of calPoints) {
+    ctx.beginPath(); ctx.arc(sx(p.x), sy(p.y), 6, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffcc00'; ctx.fill();
+  }
+  if (calPoints.length === 1) drawMeasureLine(calPoints[0], { x: mouse.wx, y: mouse.wy }, true, '#ffcc00');
+}
+
+function drawGrid(W, H) {
+  const step = view.z >= 40 ? 0.1 : view.z >= 12 ? 0.5 : 1;
+  ctx.lineWidth = 1;
+  const x0 = Math.floor(wx(0) / step) * step, x1 = wx(W);
+  const y0 = Math.floor(wy(0) / step) * step, y1 = wy(H);
+  ctx.strokeStyle = '#23262c';
+  ctx.beginPath();
+  for (let x = x0; x < x1; x += step) { ctx.moveTo(sx(x), 0); ctx.lineTo(sx(x), H); }
+  for (let y = y0; y < y1; y += step) { ctx.moveTo(0, sy(y)); ctx.lineTo(W, sy(y)); }
+  ctx.stroke();
+  ctx.strokeStyle = '#2e3540';
+  ctx.beginPath();
+  ctx.moveTo(sx(0), 0); ctx.lineTo(sx(0), H);
+  ctx.moveTo(0, sy(0)); ctx.lineTo(W, sy(0));
+  ctx.stroke();
+}
+
+function drawOpening(d, isDoor) {
+  const w = state.walls.find(w => w.id === d.wallId);
+  if (!w) return;
+  const ang = Math.atan2(w.y2 - w.y1, w.x2 - w.x1);
+  const cx = w.x1 + (w.x2 - w.x1) * d.t, cy = w.y1 + (w.y2 - w.y1) * d.t;
+  const sel = selection && selection.id === d.id && selection.type !== 'wall';
+  ctx.save();
+  ctx.translate(sx(cx), sy(cy)); ctx.rotate(ang);
+  const half = d.width / 2 * view.z;
+  ctx.fillStyle = sel ? '#4f8cff' : isDoor ? '#e0a34a' : '#5ec4d8';
+  if (isDoor) {
+    // gap + swing arc
+    ctx.fillRect(-half, -state.wallThickness * view.z / 2 - 1, half * 2, state.wallThickness * view.z + 2);
+    ctx.strokeStyle = '#17191d'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(-half, 0, half * 2, 0, -Math.PI / 2, true); ctx.stroke();
+  } else {
+    ctx.fillRect(-half, -2, half * 2, 4);
+    ctx.fillRect(-half, -state.wallThickness * view.z / 2, half * 2, 2);
+    ctx.fillRect(-half, state.wallThickness * view.z / 2 - 2, half * 2, 2);
+  }
+  ctx.restore();
+}
+
+function drawMeasureLine(a, b, temp = false, color = '#38c172') {
+  ctx.strokeStyle = color; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
+  ctx.beginPath(); ctx.moveTo(sx(a.x), sy(a.y)); ctx.lineTo(sx(b.x), sy(b.y)); ctx.stroke();
+  ctx.setLineDash([]);
+  const len = Math.hypot(b.x - a.x, b.y - a.y);
+  ctx.fillStyle = color; ctx.font = 'bold 12px Segoe UI'; ctx.textAlign = 'center';
+  ctx.fillText(len.toFixed(2) + ' m', sx((a.x + b.x) / 2), sy((a.y + b.y) / 2) - 8);
+}
+
+/* ================= TOOL HELPERS ================= */
+const hints = {
+  select: 'Select: click to select, drag endpoints to reshape, drag walls/rooms to move, Del to delete.',
+  wall: 'Wall: click start, click end. Type a number + Enter for an exact length. Shift = free angle. Esc = cancel.',
+  door: 'Door: click on a wall to place a door (0.9 m wide, 2.1 m high).',
+  window: 'Window: click on a wall (1.2 m wide, sill 0.9 m, height 1.2 m).',
+  room: 'Room: click to drop a room label — name it in the dialog.',
+  measure: 'Measure: click two points. Measures stay until you switch tool.',
+  calibrate: 'Calibrate: click two points on the imported plan whose real distance you know.',
+};
+function setTool(t) {
+  tool = t;
+  document.querySelectorAll('.tool[data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === t));
+  document.getElementById('toolHint').textContent = hints[t] || '';
+  pendingWall = null; typedLen = ''; calPoints = []; measure = [];
+  if (t !== 'measure') measures = [];
+}
+
+function wallEndPoint() {
+  let p = snap({ x: mouse.wx, y: mouse.wy });
+  if (pendingWall && !mouse.shift) {
+    // axis lock within ~7 degrees
+    const dx = p.x - pendingWall.x1, dy = p.y - pendingWall.y1;
+    if (Math.abs(dy) < Math.abs(dx) * 0.12) p = { x: p.x, y: pendingWall.y1 };
+    else if (Math.abs(dx) < Math.abs(dy) * 0.12) p = { x: pendingWall.x1, y: p.y };
+  }
+  if (typedLen && pendingWall) {
+    const a = Math.atan2(mouse.wy - pendingWall.y1, mouse.wx - pendingWall.x1);
+    const L = parseFloat(typedLen) || 0;
+    return { x: pendingWall.x1 + Math.cos(a) * L, y: pendingWall.y1 + Math.sin(a) * L };
+  }
+  return p;
+}
+
+function nearestWall(p, tolPx = 12) {
+  let best = null, bestD = tolPx / view.z;
+  for (const w of state.walls) {
+    const dx = w.x2 - w.x1, dy = w.y2 - w.y1;
+    const L2 = dx * dx + dy * dy; if (L2 < 1e-6) continue;
+    let t = ((p.x - w.x1) * dx + (p.y - w.y1) * dy) / L2;
+    t = Math.max(0, Math.min(1, t));
+    const d = Math.hypot(p.x - (w.x1 + t * dx), p.y - (w.y1 + t * dy));
+    if (d < bestD) { bestD = d; best = { wall: w, t }; }
+  }
+  return best;
+}
+
+function hitTest(p) {
+  // endpoints
+  for (const w of state.walls) {
+    if (Math.hypot(p.x - w.x1, p.y - w.y1) < 10 / view.z) return { type: 'endpoint', wall: w, end: 1 };
+    if (Math.hypot(p.x - w.x2, p.y - w.y2) < 10 / view.z) return { type: 'endpoint', wall: w, end: 2 };
+  }
+  for (const arr of [state.doors, state.windows]) {
+    for (const d of arr) {
+      const w = state.walls.find(w => w.id === d.wallId); if (!w) continue;
+      const cx = w.x1 + (w.x2 - w.x1) * d.t, cy = w.y1 + (w.y2 - w.y1) * d.t;
+      if (Math.hypot(p.x - cx, p.y - cy) < 10 / view.z)
+        return { type: arr === state.doors ? 'door' : 'window', obj: d };
+    }
+  }
+  for (const r of state.rooms)
+    if (Math.hypot(p.x - r.x, p.y - r.y) < 14 / view.z) return { type: 'room', obj: r };
+  const nw = nearestWall(p);
+  if (nw) return { type: 'wall', obj: nw.wall };
+  return null;
+}
+
+/* ================= MOUSE EVENTS ================= */
+function evtPos(e) {
+  const r = canvas.getBoundingClientRect();
+  return { x: e.clientX - r.left, y: e.clientY - r.top };
+}
+let panning = null;
+
+canvas.addEventListener('mousedown', e => {
+  if (is3D) return;
+  const p = evtPos(e);
+  const wp = { x: wx(p.x), y: wy(p.y) };
+  const sp = snap(wp);
+
+  if (e.button === 1 || e.button === 2 || (tool === 'select' && e.altKey)) {
+    panning = { x: p.x, y: p.y, cx: view.cx, cy: view.cy }; return;
+  }
+
+  if (tool === 'wall') {
+    if (!pendingWall) { pendingWall = { x1: sp.x, y1: sp.y }; }
+    else {
+      const end = wallEndPoint();
+      if (Math.hypot(end.x - pendingWall.x1, end.y - pendingWall.y1) > 0.02) {
+        pushUndo();
+        state.walls.push({ id: uid(), x1: pendingWall.x1, y1: pendingWall.y1, x2: end.x, y2: end.y });
+        pendingWall = { x1: end.x, y1: end.y }; // chain next wall
+        typedLen = '';
+        rebuildAndRedraw();
+      }
+    }
+    return;
+  }
+
+  if (tool === 'door' || tool === 'window') {
+    const nw = nearestWall(wp, 20);
+    if (!nw) { toast('Click closer to a wall'); return; }
+    pushUndo();
+    if (tool === 'door')
+      state.doors.push({ id: uid(), wallId: nw.wall.id, t: nw.t, width: 0.9, height: 2.1 });
+    else
+      state.windows.push({ id: uid(), wallId: nw.wall.id, t: nw.t, width: 1.2, sill: 0.9, height: 1.2 });
+    rebuildAndRedraw(); return;
+  }
+
+  if (tool === 'room') {
+    const palette = ['#7fb3fa', '#fac97f', '#9be29b', '#e79bf0', '#f09b9b', '#9be2dd'];
+    askDialog('Room name', 'Living Room', name => {
+      if (!name) return;
+      pushUndo();
+      state.rooms.push({ id: uid(), x: sp.x, y: sp.y, name, color: palette[state.rooms.length % palette.length] });
+      rebuildAndRedraw();
+    });
+    return;
+  }
+
+  if (tool === 'measure') {
+    measure.push(sp);
+    if (measure.length === 2) { measures.push(measure); measure = []; }
+    return;
+  }
+
+  if (tool === 'calibrate') {
+    if (!state.planImage) { toast('Import a plan image first'); return; }
+    calPoints.push(wp);
+    if (calPoints.length === 2) {
+      const worldDist = Math.hypot(calPoints[1].x - calPoints[0].x, calPoints[1].y - calPoints[0].y);
+      const pxDist = worldDist / mPerPx();
+      if (pxDist < 1) { toast('Points too close'); calPoints = []; return; }
+      askDialog('Real distance between the two points (m)', '5.0', val => {
+        const real = parseFloat(val);
+        if (!(real > 0)) { calPoints = []; return; }
+        pushUndo();
+        state.imgMetersPerPixel = real / pxDist;
+        calPoints = [];
+        updateProps();
+        toast(`Calibrated: image is now ${(state.planImage.w * state.imgMetersPerPixel).toFixed(1)} m wide`);
+      });
+    }
+    return;
+  }
+
+  // select tool
+  const hit = hitTest(wp);
+  if (!hit) { selection = null; updateSelInfo(); return; }
+  if (hit.type === 'endpoint') {
+    selection = { type: 'wall', id: hit.wall.id };
+    drag = { kind: 'endpoint', wall: hit.wall, end: hit.end };
+    pushUndo();
+  } else if (hit.type === 'wall') {
+    selection = { type: 'wall', id: hit.obj.id };
+    drag = { kind: 'wall', wall: hit.obj, start: wp, orig: { ...hit.obj } };
+    pushUndo();
+  } else if (hit.type === 'door' || hit.type === 'window') {
+    selection = { type: hit.type, id: hit.obj.id };
+    drag = { kind: 'opening', obj: hit.obj };
+    pushUndo();
+  } else if (hit.type === 'room') {
+    selection = { type: 'room', id: hit.obj.id };
+    drag = { kind: 'room', obj: hit.obj, start: wp, orig: { x: hit.obj.x, y: hit.obj.y } };
+    pushUndo();
+  }
+  updateSelInfo();
+});
+
+canvas.addEventListener('mousemove', e => {
+  const p = evtPos(e);
+  mouse.x = p.x; mouse.y = p.y;
+  mouse.wx = wx(p.x); mouse.wy = wy(p.y);
+  mouse.shift = e.shiftKey;
+  document.getElementById('cursorPos').textContent =
+    `x ${mouse.wx.toFixed(2)} m · y ${mouse.wy.toFixed(2)} m · zoom ${view.z.toFixed(0)} px/m`;
+
+  if (panning) {
+    view.cx = panning.cx - (p.x - panning.x) / view.z;
+    view.cy = panning.cy - (p.y - panning.y) / view.z;
+    return;
+  }
+  if (drag) {
+    const sp = snap({ x: mouse.wx, y: mouse.wy });
+    if (drag.kind === 'endpoint') {
+      if (drag.end === 1) { drag.wall.x1 = sp.x; drag.wall.y1 = sp.y; }
+      else { drag.wall.x2 = sp.x; drag.wall.y2 = sp.y; }
+    } else if (drag.kind === 'wall') {
+      const dx = mouse.wx - drag.start.x, dy = mouse.wy - drag.start.y;
+      drag.wall.x1 = drag.orig.x1 + dx; drag.wall.y1 = drag.orig.y1 + dy;
+      drag.wall.x2 = drag.orig.x2 + dx; drag.wall.y2 = drag.orig.y2 + dy;
+    } else if (drag.kind === 'opening') {
+      const nw = nearestWall({ x: mouse.wx, y: mouse.wy }, 2000);
+      if (nw) { drag.obj.wallId = nw.wall.id; drag.obj.t = nw.t; }
+    } else if (drag.kind === 'room') {
+      drag.obj.x = drag.orig.x + (mouse.wx - drag.start.x);
+      drag.obj.y = drag.orig.y + (mouse.wy - drag.start.y);
+    }
+    scheduleRebuild();
+  }
+});
+
+addEventListener('mouseup', () => {
+  panning = null;
+  if (drag) { drag = null; updateSelInfo(); updateStats(); }
+});
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  const p = evtPos(e);
+  const before = { x: wx(p.x), y: wy(p.y) };
+  view.z = Math.max(2, Math.min(600, view.z * (e.deltaY < 0 ? 1.12 : 0.89)));
+  view.cx += before.x - wx(p.x);
+  view.cy += before.y - wy(p.y);
+}, { passive: false });
+
+canvas.addEventListener('dblclick', e => {
+  if (tool !== 'select') return;
+  const p = evtPos(e);
+  const hit = hitTest({ x: wx(p.x), y: wy(p.y) });
+  if (hit && (hit.type === 'door' || hit.type === 'window')) {
+    const o = hit.obj;
+    askDialog('Width (m)', String(o.width), v => {
+      const val = parseFloat(v); if (!(val > 0.1 && val < 5)) return;
+      pushUndo(); o.width = val; rebuildAndRedraw(); updateSelInfo();
+    });
+  } else if (hit?.type === 'room') {
+    askDialog('Room name', hit.obj.name, v => {
+      if (!v) return; pushUndo(); hit.obj.name = v; rebuildAndRedraw();
+    });
+  }
+});
+
+/* ================= KEYBOARD ================= */
+addEventListener('keydown', e => {
+  if (document.getElementById('dlg').style.display !== 'none') return;
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  if (is3D) return;
+
+  if (pendingWall && tool === 'wall') {
+    if (/^[0-9.,]$/.test(e.key)) { typedLen += e.key.replace(',', '.'); e.preventDefault(); return; }
+    if (e.key === 'Backspace') { typedLen = typedLen.slice(0, -1); e.preventDefault(); return; }
+    if (e.key === 'Enter') {
+      const end = wallEndPoint();
+      if (Math.hypot(end.x - pendingWall.x1, end.y - pendingWall.y1) > 0.02) {
+        pushUndo();
+        state.walls.push({ id: uid(), x1: pendingWall.x1, y1: pendingWall.y1, x2: end.x, y2: end.y });
+        pendingWall = { x1: end.x, y1: end.y }; typedLen = '';
+        rebuildAndRedraw();
+      }
+      return;
+    }
+  }
+  if (e.key === 'Escape') { pendingWall = null; typedLen = ''; calPoints = []; measure = []; return; }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); return; }
+  if (e.key === 'Delete' || e.key === 'Backspace') {
+    if (!selection) return;
+    pushUndo();
+    if (selection.type === 'wall') {
+      state.walls = state.walls.filter(w => w.id !== selection.id);
+      state.doors = state.doors.filter(d => d.wallId !== selection.id);
+      state.windows = state.windows.filter(d => d.wallId !== selection.id);
+    } else if (selection.type === 'door') state.doors = state.doors.filter(d => d.id !== selection.id);
+    else if (selection.type === 'window') state.windows = state.windows.filter(d => d.id !== selection.id);
+    else if (selection.type === 'room') state.rooms = state.rooms.filter(r => r.id !== selection.id);
+    selection = null; updateSelInfo(); rebuildAndRedraw(); return;
+  }
+  const k = e.key.toLowerCase();
+  const map = { v: 'select', w: 'wall', d: 'door', n: 'window', r: 'room', m: 'measure' };
+  if (map[k]) setTool(map[k]);
+});
+
+/* ================= UI: PROPS / STATS ================= */
+function updateSelInfo() {
+  const el = document.getElementById('selInfo');
+  if (!selection) { el.textContent = 'Nothing selected.'; return; }
+  if (selection.type === 'wall') {
+    const w = state.walls.find(w => w.id === selection.id);
+    if (!w) { el.textContent = '—'; return; }
+    el.textContent = `Wall · ${Math.hypot(w.x2 - w.x1, w.y2 - w.y1).toFixed(2)} m long · ${state.wallThickness} m thick · ${state.wallHeight} m high. Del to delete.`;
+  } else if (selection.type === 'door' || selection.type === 'window') {
+    const arr = selection.type === 'door' ? state.doors : state.windows;
+    const o = arr.find(d => d.id === selection.id);
+    if (!o) { el.textContent = '—'; return; }
+    el.textContent = `${selection.type === 'door' ? 'Door' : 'Window'} · ${o.width.toFixed(2)} m wide${selection.type === 'window' ? ` · sill ${o.sill} m · height ${o.height} m` : ` · height ${o.height} m`}. Double-click to change width. Drag along wall to move.`;
+  } else {
+    const r = state.rooms.find(r => r.id === selection.id);
+    el.textContent = r ? `Room: ${r.name}. Drag to move, double-click to rename.` : '—';
+  }
+}
+
+function updateStats() {
+  const total = state.walls.reduce((s, w) => s + Math.hypot(w.x2 - w.x1, w.y2 - w.y1), 0);
+  document.getElementById('stats').innerHTML =
+    `${state.walls.length} walls · ${total.toFixed(1)} m total<br>` +
+    `${state.doors.length} doors · ${state.windows.length} windows<br>` +
+    `${state.rooms.length} rooms`;
+}
+
+function updateProps() {
+  document.getElementById('scaleBadge').textContent = state.planImage
+    ? (state.imgMetersPerPixel ? 'scale: calibrated ✓' : 'scale: assumed (calibrate!)')
+    : 'scale: not set';
+  updateStats(); updateSelInfo();
+}
+
+/* ================= 3D GLUE ================= */
+let rebuildTimer = null;
+function scheduleRebuild() {
+  if (!is3D) return;
+  clearTimeout(rebuildTimer);
+  rebuildTimer = setTimeout(() => rebuild3D(), 250);
+}
+function rebuildAndRedraw() { updateStats(); scheduleRebuild(); }
+
+function switchTab(to3D) {
+  is3D = to3D;
+  document.getElementById('tab2d').classList.toggle('active', !to3D);
+  document.getElementById('tab3d').classList.toggle('active', to3D);
+  document.getElementById('planCanvas').style.display = to3D ? 'none' : '';
+  document.getElementById('view3d').style.display = to3D ? '' : 'none';
+  document.getElementById('planGroup').style.display = to3D ? 'none' : '';
+  document.getElementById('view3dGroup').style.display = to3D ? '' : 'none';
+  document.getElementById('toolbar').style.visibility = to3D ? 'hidden' : '';
+  document.getElementById('toolHint').textContent = to3D
+    ? 'Orbit: drag to rotate, wheel to zoom. Walk: WASD + mouse. Screenshot saves a PNG render.'
+    : hints[tool];
+  if (to3D) { setProject(state); resize3D(); rebuild3D(); resize(); }
+}
+
+/* ================= MAIN LOOP ================= */
+function loop() { if (!is3D) draw(); else tick3D(); requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+
+/* ================= DIALOG / TOAST ================= */
+let dlgCb = null;
+function askDialog(label, value, cb) {
+  document.getElementById('dlgLabel').textContent = label;
+  const inp = document.getElementById('dlgInput');
+  inp.value = value;
+  document.getElementById('dlg').style.display = '';
+  inp.focus(); inp.select();
+  dlgCb = cb;
+}
+function closeDlg(ok) {
+  document.getElementById('dlg').style.display = 'none';
+  const v = document.getElementById('dlgInput').value;
+  const cb = dlgCb; dlgCb = null;
+  if (ok && cb) cb(v);
+}
+document.getElementById('dlgOk').onclick = () => closeDlg(true);
+document.getElementById('dlgCancel').onclick = () => closeDlg(false);
+document.getElementById('dlgInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') closeDlg(true);
+  if (e.key === 'Escape') closeDlg(false);
+  e.stopPropagation();
+});
+function toast(msg) {
+  const t = document.createElement('div');
+  t.className = 'toast'; t.textContent = msg;
+  document.getElementById('toasts').appendChild(t);
+  setTimeout(() => t.remove(), 3100);
+}
+
+/* ================= SAVE / LOAD / IMPORT ================= */
+document.getElementById('btnSave').onclick = () => {
+  const data = { ...state, planImage: state.planImage ? { dataURL: state.planImage.dataURL, w: state.planImage.w, h: state.planImage.h } : null, nextId };
+  const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = state.projectName.replace(/\s+/g, '_') + '.astudio.json';
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast('Project saved');
+};
+document.getElementById('btnLoad').onclick = () => document.getElementById('fileLoad').click();
+document.getElementById('fileLoad').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  pushUndo();
+  const d = JSON.parse(await f.text());
+  for (const k of Object.keys(state)) if (k in d) state[k] = d[k];
+  nextId = d.nextId || 1000;
+  await loadPlanImage();
+  selection = null; pendingWall = null;
+  updateProps(); scheduleRebuild();
+  if (is3D) rebuild3D();
+  toast('Project loaded');
+  e.target.value = '';
+});
+
+document.getElementById('btnImport').onclick = () => document.getElementById('fileImport').click();
+document.getElementById('fileImport').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const dataURL = await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(f); });
+  pushUndo();
+  state.planImage = { dataURL, w: 0, h: 0 };
+  await loadPlanImage();
+  updateProps();
+  toast('Plan imported — now use Calibrate to set real-world scale');
+  setTool('calibrate');
+  e.target.value = '';
+});
+
+function loadPlanImage() {
+  return new Promise(res => {
+    if (!state.planImage?.dataURL) { state.planImage = null; res(); return; }
+    const img = new Image();
+    img.onload = () => {
+      state.planImage.img = img;
+      if (!state.planImage.w) { state.planImage.w = img.width; state.planImage.h = img.height; }
+      updateProps(); res();
+    };
+    img.onerror = () => { toast('Could not read image'); res(); };
+    img.src = state.planImage.dataURL;
+  });
+}
+
+/* ================= TOP BAR WIRING ================= */
+document.querySelectorAll('#toolbar .tool[data-tool], #btnCalibrate').forEach(b =>
+  b.addEventListener('click', () => setTool(b.dataset.tool)));
+document.getElementById('btnUndo').onclick = undo;
+document.getElementById('btnGrid').onclick = e => {
+  gridOn = !gridOn; e.currentTarget.classList.toggle('on', gridOn);
+};
+document.getElementById('tab2d').onclick = () => switchTab(false);
+document.getElementById('tab3d').onclick = () => switchTab(true);
+
+document.getElementById('propName').addEventListener('input', e => state.projectName = e.target.value);
+document.getElementById('propHeight').addEventListener('change', e => {
+  pushUndo(); state.wallHeight = Math.max(2, Math.min(6, parseFloat(e.target.value) || 2.7)); scheduleRebuild();
+});
+document.getElementById('propThick').addEventListener('change', e => {
+  pushUndo(); state.wallThickness = Math.max(0.05, Math.min(0.6, parseFloat(e.target.value) || 0.15)); scheduleRebuild();
+});
+document.getElementById('matWalls').addEventListener('change', e => { state.matWalls = e.target.value; if (is3D) rebuild3D(); });
+document.getElementById('matFloor').addEventListener('change', e => { state.matFloor = e.target.value; if (is3D) rebuild3D(); });
+
+document.getElementById('btnOrbit').onclick = () => {
+  setMode('orbit');
+  document.getElementById('btnOrbit').classList.add('active');
+  document.getElementById('btnWalk').classList.remove('active');
+  document.getElementById('walkHint').style.display = 'none';
+};
+document.getElementById('btnWalk').onclick = () => {
+  setMode('walk');
+  document.getElementById('btnWalk').classList.add('active');
+  document.getElementById('btnOrbit').classList.remove('active');
+  document.getElementById('walkHint').style.display = '';
+  toast('Click the 3D view to lock the mouse and walk');
+};
+document.getElementById('sunSlider').addEventListener('input', e => setSun(e.target.value / 100));
+document.getElementById('presetSel').addEventListener('change', e => setPreset(e.target.value));
+let highQ = false;
+document.getElementById('btnQuality').onclick = e => {
+  highQ = !highQ;
+  setQuality(highQ ? 'high' : 'draft');
+  e.target.textContent = highQ ? '✨ Quality: High' : '✨ Quality: Draft';
+};
+document.getElementById('btnShot').onclick = () => { screenshot3D(state.projectName.replace(/\s+/g, '_')); toast('Render saved as PNG'); };
+
+/* ================= BOOT ================= */
+setTool('select');
+init3D(document.getElementById('view3d'));
+setProject(state);
+updateProps();

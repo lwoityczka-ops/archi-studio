@@ -1,0 +1,9 @@
+{
+  "name": "archi-studio",
+  "version": "1.0.0",
+  "description": "Floorplan to 3D walkthrough and renders — one architectural presentation tool",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/dev.js"
+  }
+}
