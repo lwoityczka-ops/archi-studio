@@ -6,6 +6,7 @@ import { autoParking } from './parking.js';
 import { parseSchedule, generateLayout } from './layoutgen.js';
 import { parseVoiceBrief, suggestSpaces } from './voicegen.js';
 import { inspectPDF, renderPDFPage, parseDXF } from './importers.js';
+import { loadRevisionSource, compareRevisions, makeRevisionPreview, makeRevisionSheet, buildRevisionCSV, buildRevisionDXF, buildRevisionPDF } from './revisions.js';
 import { REGIONS, regionOf } from './regions.js';
 import { geocodeAddress, elevationGrid } from './site.js';
 import { SEASONS, sunTimes, formatHour } from './solar.js';
@@ -735,7 +736,7 @@ function switchTab(to3D) {
 /* ---------- ribbon ---------- */
 function setRibbon(name) {
   document.querySelectorAll('.rtab').forEach(b => b.classList.toggle('active', b.dataset.ribbon === name));
-  for (const p of ['model', 'site', 'visualize', 'services', 'export', 'project'])
+  for (const p of ['model', 'site', 'visualize', 'services', 'review', 'export', 'project'])
     document.getElementById('ribbon-' + p).style.display = p === name ? '' : 'none';
 }
 document.querySelectorAll('.rtab').forEach(b => b.addEventListener('click', () => setRibbon(b.dataset.ribbon)));
@@ -1260,6 +1261,189 @@ $('btnVoice').onclick = () => { setupDictation(); $('voiceDlg').style.display = 
 $('btnVoiceView').onclick = () => { $('voiceDlg').style.display = 'none'; };
 $('voiceClose').onclick = () => { stopDictation(); $('voiceDlg').style.display = 'none'; };
 
+/* ================= DRAWING REVISION REVIEW ================= */
+let revisionResult = null, revisionSelectedId = null, revisionBusy = false;
+
+function revisionError(message = '') {
+  $('revError').textContent = message;
+  $('revError').style.display = message ? '' : 'none';
+}
+function revisionBase() {
+  return ($('revTitle').value.trim() || state.projectName || 'drawing-revision-review')
+    .replace(/[<>:"/\\|?*]+/g, '-').replace(/\s+/g, '_').slice(0, 100);
+}
+function selectedRevision() {
+  return revisionResult?.changes.find(c => c.id === revisionSelectedId) || null;
+}
+function updateRevisionExports() {
+  for (const id of ['btnRevOverlay', 'btnRevChanges', 'btnRevDXF', 'btnRevPDF', 'btnRevCSV'])
+    $(id).disabled = !revisionResult || revisionBusy;
+}
+function setRevisionBusy(busy, message = '') {
+  revisionBusy = busy;
+  $('btnRevCompare').disabled = busy;
+  $('btnRevCompare').textContent = busy ? 'Working…' : 'Compare / re-run';
+  if (message) $('revStatusMsg').textContent = message;
+  updateRevisionExports();
+}
+function revisionDimensions(change) {
+  return revisionResult?.metersPerPixel
+    ? `${(change.w * revisionResult.metersPerPixel).toFixed(2)} × ${(change.h * revisionResult.metersPerPixel).toFixed(2)} m`
+    : `${Math.round(change.w)} × ${Math.round(change.h)} px`;
+}
+function renderRevisionPreview() {
+  if (!revisionResult) return;
+  const preview = makeRevisionPreview(revisionResult, revisionSelectedId);
+  const target = $('revisionCanvas');
+  target.width = preview.width; target.height = preview.height;
+  target.getContext('2d', { alpha: false }).drawImage(preview, 0, 0);
+}
+function renderRevisionRegister() {
+  const list = $('revChangeList');
+  list.replaceChildren();
+  if (!revisionResult) {
+    const empty = document.createElement('div'); empty.className = 'muted small'; empty.style.padding = '10px';
+    empty.textContent = 'Run a comparison to populate the register.'; list.appendChild(empty); return;
+  }
+  $('revRegisterTitle').textContent = `Change register (${revisionResult.changes.length})`;
+  if (!revisionResult.changes.length) {
+    const empty = document.createElement('div'); empty.className = 'muted small'; empty.style.padding = '10px';
+    empty.textContent = 'No regions passed the current noise filter. Check alignment or reduce Minimum change.'; list.appendChild(empty); return;
+  }
+  for (const change of revisionResult.changes) {
+    const button = document.createElement('button');
+    button.className = `rev-change ${change.type}${change.id === revisionSelectedId ? ' selected' : ''}`;
+    button.dataset.changeId = change.id;
+    const id = document.createElement('span'); id.className = 'rev-id'; id.textContent = change.id;
+    const type = document.createElement('span'); type.className = 'rev-type'; type.textContent = change.type.toUpperCase();
+    const size = document.createElement('span'); size.className = 'rev-size'; size.textContent = revisionDimensions(change);
+    button.append(id, type, size);
+    button.onclick = () => selectRevision(change.id);
+    list.appendChild(button);
+  }
+}
+function selectRevision(id) {
+  if (!revisionResult?.changes.some(c => c.id === id)) return;
+  revisionSelectedId = id;
+  const change = selectedRevision();
+  $('revSelectedInfo').textContent = `${change.id} · ${change.type.toUpperCase()} · ${revisionDimensions(change)} · ${change.pixels} changed pixels`;
+  $('revItemStatus').value = change.status || 'Open';
+  $('revItemComment').value = change.comment || '';
+  renderRevisionPreview(); renderRevisionRegister();
+}
+function clearRevisionPreview() {
+  revisionResult = null; revisionSelectedId = null;
+  const canvas = $('revisionCanvas'); canvas.width = 1000; canvas.height = 500;
+  const ctx = canvas.getContext('2d', { alpha: false }); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#65707b'; ctx.font = '18px Segoe UI'; ctx.textAlign = 'center';
+  ctx.fillText('Select two revisions and run Compare', 500, 250);
+  $('revSelectedInfo').textContent = 'No change selected.';
+  $('revItemComment').value = ''; $('revItemStatus').value = 'Open';
+  renderRevisionRegister(); updateRevisionExports();
+}
+function invalidateRevision() {
+  if (revisionBusy) return;
+  if (revisionResult) $('revStatusMsg').textContent = 'Inputs changed — re-run Compare before exporting.';
+  clearRevisionPreview();
+}
+async function downloadRevisionCanvas(canvas, filename) {
+  const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+  if (!blob) throw new Error('Could not create the PNG export');
+  downloadBlob(blob, filename);
+}
+
+$('btnReview').onclick = () => {
+  if ($('revTitle').value === 'Drawing Revision Review' && state.projectName)
+    $('revTitle').value = state.projectName + ' — Revision Review';
+  $('reviewDlg').style.display = '';
+  if (!revisionResult && !$('revChangeList').children.length) clearRevisionPreview();
+};
+$('btnRevClose').onclick = () => { $('reviewDlg').style.display = 'none'; };
+for (const id of ['revOldFile', 'revNewFile', 'revOldPage', 'revNewPage', 'revOffsetX', 'revOffsetY', 'revScale', 'revThreshold', 'revMinPixels', 'revDrawingWidth'])
+  $(id).addEventListener('change', invalidateRevision);
+$('revItemStatus').onchange = () => { const c = selectedRevision(); if (c) { c.status = $('revItemStatus').value; renderRevisionRegister(); } };
+$('revItemComment').oninput = () => { const c = selectedRevision(); if (c) c.comment = $('revItemComment').value; };
+$('btnRevPrev').onclick = () => {
+  if (!revisionResult?.changes.length) return;
+  const i = revisionResult.changes.findIndex(c => c.id === revisionSelectedId);
+  selectRevision(revisionResult.changes[(i <= 0 ? revisionResult.changes.length : i) - 1].id);
+};
+$('btnRevNext').onclick = () => {
+  if (!revisionResult?.changes.length) return;
+  const i = revisionResult.changes.findIndex(c => c.id === revisionSelectedId);
+  selectRevision(revisionResult.changes[(i + 1 + revisionResult.changes.length) % revisionResult.changes.length].id);
+};
+$('revisionCanvas').onclick = event => {
+  if (!revisionResult) return;
+  const rect = event.currentTarget.getBoundingClientRect();
+  const x = (event.clientX - rect.left) * revisionResult.width / rect.width;
+  const y = (event.clientY - rect.top) * revisionResult.height / rect.height;
+  const hit = [...revisionResult.changes].reverse().find(c => x >= c.x && x <= c.x + c.w && y >= c.y && y <= c.y + c.h);
+  if (hit) selectRevision(hit.id);
+};
+$('btnRevCompare').onclick = async () => {
+  const oldFile = $('revOldFile').files[0], newFile = $('revNewFile').files[0];
+  revisionError();
+  if (!oldFile || !newFile) { revisionError('Choose both an old and a new PDF/image revision.'); return; }
+  setRevisionBusy(true, 'Loading old revision…');
+  try {
+    const oldSource = await loadRevisionSource(oldFile, $('revOldPage').value);
+    setRevisionBusy(true, 'Loading new revision…');
+    const newSource = await loadRevisionSource(newFile, $('revNewPage').value);
+    setRevisionBusy(true, 'Comparing ink and grouping change regions…');
+    revisionResult = await compareRevisions(oldSource, newSource, {
+      offsetX: $('revOffsetX').value, offsetY: $('revOffsetY').value, scale: $('revScale').value,
+      threshold: $('revThreshold').value, minPixels: $('revMinPixels').value,
+      drawingWidthM: $('revDrawingWidth').value,
+    });
+    revisionSelectedId = revisionResult.changes[0]?.id || null;
+    renderRevisionPreview(); renderRevisionRegister();
+    if (revisionSelectedId) selectRevision(revisionSelectedId);
+    else {
+      $('revSelectedInfo').textContent = 'No change selected.';
+      $('revItemComment').value = ''; $('revItemStatus').value = 'Open';
+    }
+    const scale = revisionResult.metersPerPixel ? 'metric CAD markers enabled' : 'unitless CAD markers — enter a confirmed sheet width for metres';
+    $('revStatusMsg').textContent = `${revisionResult.changes.length} change region(s) · ${scale}${revisionResult.stats.truncated ? ' · capped at 120 largest regions' : ''}`;
+    toast(revisionResult.changes.length ? `Revision review ready: ${revisionResult.changes.length} numbered change regions` : 'Comparison complete — no regions passed the current filter');
+  } catch (err) {
+    revisionResult = null; revisionSelectedId = null;
+    revisionError(err.message || 'Revision comparison failed');
+    $('revStatusMsg').textContent = 'Comparison failed. Check both files and PDF page numbers.';
+  } finally { setRevisionBusy(false); }
+};
+$('btnRevOverlay').onclick = async () => {
+  if (!revisionResult) return;
+  await downloadRevisionCanvas(makeRevisionSheet(revisionResult, $('revTitle').value.trim(), 'overlay'), revisionBase() + '_old-blue_new-red.png');
+  toast('Old-blue / new-red overlay downloaded');
+};
+$('btnRevChanges').onclick = async () => {
+  if (!revisionResult) return;
+  await downloadRevisionCanvas(makeRevisionSheet(revisionResult, $('revTitle').value.trim(), 'changes'), revisionBase() + '_changes-drawing.png');
+  toast('Separate changes drawing downloaded');
+};
+$('btnRevDXF').onclick = () => {
+  if (!revisionResult) return;
+  downloadText(buildRevisionDXF(revisionResult), revisionBase() + '_change-markers.dxf', 'application/dxf');
+  toast(revisionResult.metersPerPixel ? 'Metric DXF markers downloaded for Archicad / Revit / AutoCAD' : 'Unitless DXF markers downloaded — confirm drawing scale in CAD');
+};
+$('btnRevCSV').onclick = () => {
+  if (!revisionResult) return;
+  downloadText(buildRevisionCSV(revisionResult), revisionBase() + '_change-register.csv', 'text/csv;charset=utf-8');
+  toast('Change register downloaded with status and comments');
+};
+$('btnRevPDF').onclick = async () => {
+  if (!revisionResult) return;
+  setRevisionBusy(true, 'Building full overlay and detailed PDF report…'); revisionError();
+  try {
+    const blob = await buildRevisionPDF(revisionResult, $('revTitle').value.trim() || 'Drawing Revision Review');
+    downloadBlob(blob, revisionBase() + '_review-report.pdf');
+    $('revStatusMsg').textContent = `PDF report downloaded · ${revisionResult.changes.length} registered region(s)`;
+    toast('Professional PDF review report downloaded');
+  } catch (err) { revisionError('PDF export failed: ' + err.message); }
+  finally { setRevisionBusy(false); }
+};
+
 /* ================= SERVICES ASSISTANT ================= */
 $('btnAutoElec').onclick = () => {
   const r = autoElectrical(state);
@@ -1403,6 +1587,7 @@ setTool('select');
 init3D(document.getElementById('view3d'));
 setProject(state);
 updateProps();
+clearRevisionPreview();
 
 // scripting / diagnostics hook
 window.archiStudio = {
@@ -1411,5 +1596,6 @@ window.archiStudio = {
   renderOnce: () => tick3D(),
   sun: () => getSunDebug(),
   updateBrowser: () => updateBrowser(),
+  review: () => revisionResult,
 };
 updateSun();

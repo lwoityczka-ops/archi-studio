@@ -33,6 +33,7 @@
     <button class="rtab" data-ribbon="site">Site</button>
     <button class="rtab" data-ribbon="visualize">Visualize</button>
     <button class="rtab" data-ribbon="services">Services</button>
+    <button class="rtab" data-ribbon="review">Review</button>
     <button class="rtab" data-ribbon="export">Export</button>
     <button class="rtab" data-ribbon="project">Project</button>
   </div>
@@ -147,6 +148,16 @@
       <button id="btnSchedule" title="Quantities + SANS-based design guidance as Markdown">📋 Schedule & guidance</button>
     </div>
     <span class="badge">Rule-based assistant · SANS 10142 / 10400-P conventions · schematic only — engineer sign-off required</span>
+  </div>
+
+  <div class="ribbon-panel" id="ribbon-review" style="display:none">
+    <div class="rgroup">
+      <button id="btnReview" title="Compare two PDF/image plan revisions, number changes and issue a coordinated review package">🟦🟥 Revision Compare</button>
+    </div>
+    <div class="rgroup">
+      <span class="badge"><b style="color:#72b7ff">OLD = BLUE</b> · <b style="color:#ff7777">NEW = RED</b> · common geometry = grey</span>
+    </div>
+    <span class="badge">Numbered boxes · changes drawing · DXF markers · PDF report · CSV register</span>
   </div>
 
   <div class="ribbon-panel" id="ribbon-export" style="display:none">
@@ -325,6 +336,63 @@ Passage: 1.5 x 10</textarea>
       <button id="btnVoiceView" style="display:none">View mock-up</button>
       <button id="voiceClose">Close</button>
     </div>
+  </div>
+</div>
+
+<!-- drawing revision comparison and coordinated change register -->
+<div id="reviewDlg" class="dlg-overlay" style="display:none">
+  <div class="dlg dlg-wide review-dialog">
+    <h3>Revision Compare &amp; Change Register</h3>
+    <div class="muted small">Overlay two plan revisions: <b style="color:#72b7ff">old is blue</b>, <b style="color:#ff7777">new is red</b>, common geometry is grey. Every detected region receives a numbered box for discussion and CAD coordination.</div>
+    <div class="review-files">
+      <div class="review-file review-old">
+        <strong>OLD / PREVIOUS REVISION</strong><label>PDF page <input id="revOldPage" type="number" min="1" value="1"></label>
+        <input id="revOldFile" type="file" accept=".pdf,application/pdf,image/*">
+      </div>
+      <div class="review-file review-new">
+        <strong>NEW / CURRENT REVISION</strong><label>PDF page <input id="revNewPage" type="number" min="1" value="1"></label>
+        <input id="revNewFile" type="file" accept=".pdf,application/pdf,image/*">
+      </div>
+    </div>
+    <div class="review-settings">
+      <label>Review / project title<input id="revTitle" type="text" value="Drawing Revision Review"></label>
+      <label>New X offset (px)<input id="revOffsetX" type="number" min="-500" max="500" step="1" value="0" title="Move the new drawing right to align it"></label>
+      <label>New Y offset (px)<input id="revOffsetY" type="number" min="-500" max="500" step="1" value="0" title="Move the new drawing down to align it"></label>
+      <label>New scale<input id="revScale" type="number" min="0.25" max="4" step="0.001" value="1"></label>
+      <label>Ink threshold<input id="revThreshold" type="number" min="80" max="250" step="5" value="215" title="Lower values ignore faint lines; higher values detect them"></label>
+      <label>Minimum change (px)<input id="revMinPixels" type="number" min="1" max="100000" step="10" value="60" title="Suppress tiny antialiasing/noise regions"></label>
+      <label>Confirmed sheet width (m)<input id="revDrawingWidth" type="number" min="0" step="0.01" placeholder="Optional"></label>
+    </div>
+    <div class="review-actions">
+      <button id="btnRevCompare">Compare / re-run</button>
+      <span id="revStatusMsg">Choose two revisions. PDF page numbers are independent.</span>
+    </div>
+    <div id="revError" class="import-error" style="display:none"></div>
+    <div class="review-legend">
+      <span style="--legend:#176fc1">Old / removed</span><span style="--legend:#df3434">New / added</span><span style="--legend:#a037b5">Modified</span><span style="--legend:#727980">Unchanged</span><span style="--legend:#ffad18">Selected</span>
+    </div>
+    <div class="review-layout">
+      <div class="review-viewport"><canvas id="revisionCanvas" width="1000" height="500"></canvas></div>
+      <aside class="review-sidebar">
+        <h4 id="revRegisterTitle">Change register</h4>
+        <div id="revChangeList"><div class="muted small" style="padding:10px">Run a comparison to populate the register.</div></div>
+        <div class="review-nav"><button id="btnRevPrev">← Previous</button><button id="btnRevNext">Next →</button></div>
+        <div class="review-selected">
+          <div id="revSelectedInfo" class="muted small">No change selected.</div>
+          <label>Review status<select id="revItemStatus"><option>Open</option><option>For discussion</option><option>Confirmed</option><option>Closed</option></select></label>
+          <label>Discussion comment<input id="revItemComment" type="text" placeholder="Decision / responsible person"></label>
+        </div>
+      </aside>
+    </div>
+    <div class="review-exports">
+      <button id="btnRevOverlay" disabled>🖼 Overlay PNG</button>
+      <button id="btnRevChanges" disabled>📐 Changes drawing PNG</button>
+      <button id="btnRevDXF" disabled>🧱 Change markers DXF</button>
+      <button id="btnRevPDF" disabled>📄 PDF review report</button>
+      <button id="btnRevCSV" disabled>📋 Change register CSV</button>
+      <span class="push-right"></span><button id="btnRevClose">Close</button>
+    </div>
+    <div class="muted small">Pixel-based PDF/raster comparison—not semantic BIM object comparison. Check alignment visually and verify every region against the source drawings. DXF contains numbered review markers only; with no confirmed sheet width it is explicitly unitless. Professional review remains required.</div>
   </div>
 </div>
 

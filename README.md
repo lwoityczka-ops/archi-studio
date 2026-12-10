@@ -1,6 +1,6 @@
 # ArchiStudio
 
-**One architectural presentation tool: PDF/DXF/image floorplan import → precise 2D layout → instant 3D → first-person walkthrough → render presets → CAD/3D/image exports.**
+**One architectural presentation tool: PDF/DXF/image floorplan import → precise 2D layout → instant 3D → first-person walkthrough → render presets → CAD/3D/image exports → coordinated drawing revision review.**
 
 Runs entirely in your browser on your laptop. No installation, no cloud, no account — all libraries are bundled locally so it also works **offline**.
 
@@ -36,6 +36,24 @@ Model ribbon → **📥 Import Plan** now accepts **JPG/PNG, PDF and ASCII DXF**
 
 Two small local fixtures, `examples/import-test.pdf` and `examples/import-test.dxf`, are included for testing page selection, units, layers and warnings.
 
+## Drawing revision review (Bluebeam-style old/new overlay)
+
+Review ribbon → **🟦🟥 Revision Compare** compares two **PDF/JPG/PNG** drawing revisions locally:
+
+1. Choose the old and new files and, for PDFs, their independent page numbers. The old revision is **blue**, the new revision is **red**, and coincident geometry is grey.
+2. Visually align the new revision with X/Y offsets and relative scale. Ink threshold and minimum changed-pixel controls suppress faint content and antialiasing noise. Changing an input disables stale exports until Compare is re-run.
+3. Review numbered `C01`, `C02`… bounding boxes classified as **added / removed / modified**. Click a box or register row, use Previous/Next, assign **Open / For discussion / Confirmed / Closed**, and record a discussion comment.
+4. Issue a coordinated review package:
+   - **Overlay PNG** — full old-blue/new-red plan with title, source filenames/pages, legend and numbered regions.
+   - **Changes drawing PNG** — clean separate sheet with faint common context, highlighted changes and a concise register.
+   - **Change markers DXF** — numbered rectangle and text entities on `REVIEW_ADDED`, `REVIEW_REMOVED`, `REVIEW_MODIFIED` and `REVIEW_LABELS` layers for import/link in Archicad, Revit or AutoCAD. This is a marker drawing, not converted BIM geometry.
+   - **PDF review report** — A3 landscape full overlay plus up to four readable change-detail crops per page, with status and comments.
+   - **Change register CSV** — region bounds, changed-pixel counts, optional metric dimensions, status and comments.
+
+Enter a **confirmed sheet width in metres** to produce metre-based marker coordinates (`$INSUNITS=6`). Otherwise the DXF is explicitly **unitless** (`$INSUNITS=0`) and region sizes remain in pixels; no scale is invented. Detection retains at most 120 regions and PDF detail crops at most 60, with volume notices where applicable.
+
+This is **pixel-based PDF/raster comparison**, not semantic BIM object comparison. Verify alignment and every marked region against the source drawings before professional reliance or construction. Public synthetic fixtures `examples/revision-old.pdf` and `examples/revision-new.pdf` exercise additions, removals and modified content.
+
 ## Sketch to Plan (hand-drawn sketches + written dimensions)
 
 Model ribbon → **✏️ Sketch to plan**:
@@ -70,7 +88,7 @@ This is a **concept mock-up and planning prompt**, not an AI claim of code-compl
 
 ## BIM-style workspace (Archicad / Revit familiar layout)
 
-- **Ribbon tabs** (Revit-style): **Model** (import, calibrate, undo, grid, zoom fit), **Site** (address/GPS, contours), **Visualize** (orbit/walk, sun study, presets, screenshots), **Project** (name, license).
+- **Ribbon tabs** (Revit-style): **Model** (import, calibrate, undo, grid, zoom fit), **Site** (address/GPS, contours), **Visualize** (orbit/walk, sun study, presets, screenshots), **Services**, **Review** (old/new comparison and change register), **Export**, **Project** (name, region, license).
 - **Left toolbox** (Archicad-style): Select, Wall, Door, Window, Room, Measure.
 - **Project Browser** (Revit-style): Views (Floor Plan / 3D / Walkthrough) plus a live element tree — every wall, door, window, room and the site. Click an element to select it and edit it in the Properties palette.
 - **Properties palette** (right): dimensions, materials, selection details, model stats.
@@ -168,7 +186,7 @@ The brief also includes a project-facts table and iteration tips (dusk variants,
 
 ## Commercial use
 
-**Yes — commercial use is allowed.** ArchiStudio is released under the **MIT License** (see `LICENSE`): you may use it for paid client presentations, commercial projects, modify it, and distribute it, with no royalties. Keep the license file and the OpenStreetMap / elevation-data attribution (already shown in the Site panel) with the app. The bundled PDF.js renderer is Apache-2.0 licensed; its license is included at `lib/pdf/LICENSE`.
+**Yes — commercial use is allowed.** ArchiStudio is released under the **MIT License** (see `LICENSE`): you may use it for paid client presentations, commercial projects, modify it, and distribute it, with no royalties. Keep the license file and the OpenStreetMap / elevation-data attribution (already shown in the Site panel) with the app. The bundled PDF.js renderer is Apache-2.0 licensed; its license is included at `lib/pdf/LICENSE`. The bundled jsPDF report writer is MIT licensed; its license is included at `lib/jspdf/LICENSE`.
 
 ## 2D editing tips
 
@@ -180,7 +198,7 @@ The brief also includes a project-facts table and iteration tips (dusk variants,
 
 This is a working presentation & concept-design tool, not a BIM authoring package:
 
-- Archicad/Revit interoperability is available through **PDF plan underlays, ASCII DXF linework and imported plan images**. Native DWG/IFC parsing and semantic BIM object mapping remain natural next steps.
+- Archicad/Revit interoperability is available through **PDF plan underlays, ASCII DXF linework, imported plan images and layered revision-marker DXF**. Native DWG/IFC parsing and semantic BIM object mapping remain natural next steps. Revision comparison is raster-based and requires visual alignment/review.
 - Veras-style AI rendering requires a cloud AI service and is not included; the built-in presets (lighting, materials, soft shadows, tone mapping) cover instant client-ready visuals offline.
 - Planned extensions: pitched roofs, stairs, furniture library, native DWG/IFC import and video walkthrough recording.
 
@@ -191,8 +209,9 @@ index.html          UI shell
 css/styles.css      theme
 js/app.js           2D plan editor, state, undo, calibration, save/load and import UI
 js/importers.js     PDF page rendering + ASCII DXF entities, units and layers
+js/revisions.js     Old/new pixel comparison, change regions, review sheets, DXF/CSV/PDF reports
 js/voicegen.js      Local voice/text brief parser, room defaults and missing-space suggestions
 js/viewer3d.js      Three.js scene, wall extrusion with openings, presets, walk mode, screenshots
-lib/                Three.js + controls + PDF.js (vendored for offline use)
+lib/                Three.js + controls + PDF.js + jsPDF (vendored for offline use)
 scripts/dev.js      zero-dependency static server
 ```
