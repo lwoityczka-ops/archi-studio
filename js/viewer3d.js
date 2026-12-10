@@ -99,6 +99,25 @@ export function setMode(m) {
 
 export function setQuality(q) { quality = q; applyEnvironment(); }
 export function setPreset(name) { preset = name; applyEnvironment(); }
+/* ---------- viewcube: preset camera views ---------- */
+export function setCameraView(key) {
+  const b = planBounds();
+  const cx = (b.minX + b.maxX) / 2, cz = -(b.minY + b.maxY) / 2;
+  const size = Math.max(b.maxX - b.minX, b.maxY - b.minY, 8);
+  const d = size * 1.2, h = Math.max(3, (project?.wallHeight || 2.7) * 1.4);
+  orbit.target.set(cx, 1, cz);
+  switch (key) {
+    case 'top':   camera.position.set(cx, d * 2, cz + 0.01); break;
+    case 'north': camera.position.set(cx, h, cz - d); break;
+    case 'south': camera.position.set(cx, h, cz + d); break;
+    case 'east':  camera.position.set(cx + d, h, cz); break;
+    case 'west':  camera.position.set(cx - d, h, cz); break;
+    default:      camera.position.set(cx + d, (project?.wallHeight || 2.7) * 3.2, cz + d * 1.2);
+  }
+  camera.lookAt(orbit.target);
+  orbit.update();
+}
+
 export function setSunTime(hours) { sunHours = hours; applyEnvironment(); }
 export function setSeason(key) { season = key; applyEnvironment(); }
 

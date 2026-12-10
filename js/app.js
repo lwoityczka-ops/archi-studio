@@ -1,5 +1,5 @@
 // app.js — 2D plan editor, project state, undo, import/calibration, save/load, UI glue.
-import { init3D, setProject, rebuild3D, tick3D, setMode, setPreset, setSunTime, setSeason, setQuality, screenshot3D, resize3D, getSunDebug } from './viewer3d.js';
+import { init3D, setProject, rebuild3D, tick3D, setMode, setPreset, setSunTime, setSeason, setQuality, screenshot3D, resize3D, getSunDebug, setCameraView } from './viewer3d.js';
 import { geocodeAddress, elevationGrid } from './site.js';
 import { SEASONS, sunTimes, formatHour } from './solar.js';
 
@@ -470,6 +470,8 @@ canvas.addEventListener('dblclick', e => {
 addEventListener('keydown', e => {
   if (document.getElementById('dlg').style.display !== 'none') return;
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); document.getElementById('btnSave').click(); return; }
+  if (e.key.toLowerCase() === 'f' && !e.ctrlKey && !e.metaKey) { zoomFit(); return; }
   if (is3D) return;
 
   if (pendingWall && tool === 'wall') {
@@ -508,7 +510,7 @@ addEventListener('keydown', e => {
 /* ================= UI: PROPS / STATS ================= */
 function updateSelInfo() {
   const el = document.getElementById('selInfo');
-  if (!selection) { el.textContent = 'Nothing selected.'; return; }
+  if (!selection) { el.textContent = 'Nothing selected.'; updateBrowser(); return; }
   if (selection.type === 'wall') {
     const w = state.walls.find(w => w.id === selection.id);
     if (!w) { el.textContent = '—'; return; }
@@ -522,6 +524,7 @@ function updateSelInfo() {
     const r = state.rooms.find(r => r.id === selection.id);
     el.textContent = r ? `Room: ${r.name}. Drag to move, double-click to rename.` : '—';
   }
+  updateBrowser();
 }
 
 function updateStats() {
@@ -530,7 +533,60 @@ function updateStats() {
     `${state.walls.length} walls · ${total.toFixed(1)} m total<br>` +
     `${state.doors.length} doors · ${state.windows.length} windows<br>` +
     `${state.rooms.length} rooms`;
+  updateBrowser();
 }
+
+/* ---------- project browser (Revit-style element tree) ---------- */
+function updateBrowser() {
+  const tree = document.getElementById('browserTree');
+  const esc = s => String(s).replace(/</g, '&lt;');
+  let html = '';
+  const item = (type, id, label) =>
+    `<div class="bitem${selection && selection.type === type && selection.id === id ? ' selected' : ''}" data-sel="${type}:${id}">${esc(label)}</div>`;
+
+  html += `<div class="bgroup">Walls (${state.walls.length})</div>`;
+  state.walls.forEach((w, i) => {
+    html += item('wall', w.id, `🧱 Wall ${i + 1} — ${Math.hypot(w.x2 - w.x1, w.y2 - w.y1).toFixed(2)} m`);
+  });
+  html += `<div class="bgroup">Doors (${state.doors.length}) · Windows (${state.windows.length})</div>`;
+  state.doors.forEach((d, i) => html += item('door', d.id, `🚪 Door ${i + 1} — ${d.width.toFixed(2)} m`));
+  state.windows.forEach((d, i) => html += item('window', d.id, `🪟 Window ${i + 1} — ${d.width.toFixed(2)} m`));
+  html += `<div class="bgroup">Rooms (${state.rooms.length})</div>`;
+  state.rooms.forEach(r => html += item('room', r.id, `🏠 ${r.name}`));
+  html += `<div class="bgroup">Site</div>`;
+  html += state.site
+    ? `<div class="bitem" data-ribbon-link="site">🌍 ${esc(state.site.address || `${state.site.lat.toFixed(4)}, ${state.site.lon.toFixed(4)}`)}</div>`
+    : `<div class="bitem dim" data-ribbon-link="site">No site — open the Site tab</div>`;
+  tree.innerHTML = html;
+}
+
+document.getElementById('browser').addEventListener('click', e => {
+  const el = e.target.closest('.bitem');
+  if (!el) return;
+  if (el.dataset.view) {
+    if (el.dataset.view === '2d') switchTab(false);
+    else {
+      switchTab(true);
+      if (el.dataset.view === 'walk') document.getElementById('btnWalk').click();
+    }
+    return;
+  }
+  if (el.dataset.ribbonLink) { setRibbon(el.dataset.ribbonLink); return; }
+  if (el.dataset.sel) {
+    const [type, id] = el.dataset.sel.split(':');
+    selection = { type, id: Number(id) };
+    if (is3D) switchTab(false);
+    updateSelInfo(); updateBrowser();
+  }
+});
+
+/* ---------- viewcube ---------- */
+document.getElementById('viewcube').addEventListener('click', e => {
+  const b = e.target.closest('button[data-cv]');
+  if (!b) return;
+  document.getElementById('btnOrbit').click(); // leave walk mode if active
+  setCameraView(b.dataset.cv);
+});
 
 function updateProps() {
   document.getElementById('scaleBadge').textContent = state.planImage
@@ -554,14 +610,39 @@ function switchTab(to3D) {
   document.getElementById('tab3d').classList.toggle('active', to3D);
   document.getElementById('planCanvas').style.display = to3D ? 'none' : '';
   document.getElementById('view3d').style.display = to3D ? '' : 'none';
-  document.getElementById('planGroup').style.display = to3D ? 'none' : '';
-  document.getElementById('view3dGroup').style.display = to3D ? '' : 'none';
-  document.getElementById('toolbar').style.visibility = to3D ? 'hidden' : '';
+  document.getElementById('viewcube').style.display = to3D ? '' : 'none';
   document.getElementById('toolHint').textContent = to3D
-    ? 'Orbit: drag to rotate, wheel to zoom. Walk: WASD + mouse. Screenshot saves a PNG render.'
+    ? 'Orbit: drag to rotate, wheel to zoom. ViewCube: Top / N / E / S / W. Walk: WASD + mouse.'
     : hints[tool];
+  setRibbon(to3D ? 'visualize' : 'model');
   if (to3D) { setProject(state); resize3D(); rebuild3D(); resize(); }
 }
+
+/* ---------- ribbon ---------- */
+function setRibbon(name) {
+  document.querySelectorAll('.rtab').forEach(b => b.classList.toggle('active', b.dataset.ribbon === name));
+  for (const p of ['model', 'site', 'visualize', 'project'])
+    document.getElementById('ribbon-' + p).style.display = p === name ? '' : 'none';
+}
+document.querySelectorAll('.rtab').forEach(b => b.addEventListener('click', () => setRibbon(b.dataset.ribbon)));
+
+/* ---------- zoom to fit ---------- */
+function zoomFit() {
+  if (is3D) { rebuild3D(); return; }
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  const eat = (x, y) => { minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y); };
+  for (const w of state.walls) { eat(w.x1, w.y1); eat(w.x2, w.y2); }
+  for (const r of state.rooms) eat(r.x, r.y);
+  if (state.planImage?.img) {
+    const wm = state.planImage.w * mPerPx() / 2, hm = state.planImage.h * mPerPx() / 2;
+    eat(-wm, -hm); eat(wm, hm);
+  }
+  if (!isFinite(minX)) { view.cx = 0; view.cy = 0; view.z = 60; return; }
+  view.cx = (minX + maxX) / 2; view.cy = (minY + maxY) / 2;
+  const W = canvas.width / devicePixelRatio, H = canvas.height / devicePixelRatio;
+  view.z = Math.max(2, Math.min(400, Math.min(W / (maxX - minX + 4), H / (maxY - minY + 4)) * 0.9));
+}
+document.getElementById('btnFit').onclick = zoomFit;
 
 /* ================= MAIN LOOP ================= */
 function loop() { if (!is3D) draw(); else tick3D(); requestAnimationFrame(loop); }

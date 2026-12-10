@@ -4,6 +4,15 @@
 
 Runs entirely in your browser on your laptop. No installation, no cloud, no account — all libraries are bundled locally so it also works **offline**.
 
+## BIM-style workspace (Archicad / Revit familiar layout)
+
+- **Ribbon tabs** (Revit-style): **Model** (import, calibrate, undo, grid, zoom fit), **Site** (address/GPS, contours), **Visualize** (orbit/walk, sun study, presets, screenshots), **Project** (name, license).
+- **Left toolbox** (Archicad-style): Select, Wall, Door, Window, Room, Measure.
+- **Project Browser** (Revit-style): Views (Floor Plan / 3D / Walkthrough) plus a live element tree — every wall, door, window, room and the site. Click an element to select it and edit it in the Properties palette.
+- **Properties palette** (right): dimensions, materials, selection details, model stats.
+- **ViewCube** (3D, top-right): one-click **Top / N / E / S / W / Home** camera views.
+- **Navigation shortcuts**: `F` = zoom to fit, `Ctrl+S` = save, `Ctrl+Z` = undo, mouse wheel = zoom, right-drag = pan, `V W D N R M` = tools.
+
 ## Run
 
 ```bash
