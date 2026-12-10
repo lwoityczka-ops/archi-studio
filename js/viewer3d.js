@@ -3,15 +3,18 @@ import * as THREE from 'three';
 import { OrbitControls } from '../lib/OrbitControls.js';
 import { PointerLockControls } from '../lib/PointerLockControls.js';
 import { buildSiteObject } from './site.js';
+import { SEASONS, solarPosition } from './solar.js';
 
 let renderer, scene, camera, orbit, walk;
 let sunLight, hemiLight, ambientLight, floorMesh, ceilingMesh;
 let wallGroup, roomGroup, lightGroup;
 let siteGroup = null, siteSig = '';
+let compassGroup = null, sunPathGroup = null;
+let sunHours = 12.5, season = 'dec';
+const DEFAULT_LATLON = { lat: -26.2041, lon: 28.0473 }; // used until a site is set
 let project = null;
 let quality = 'draft';
 let preset = 'day';
-let sunT = 0.55;
 let mode = 'orbit';
 const keys = {};
 
@@ -96,7 +99,19 @@ export function setMode(m) {
 
 export function setQuality(q) { quality = q; applyEnvironment(); }
 export function setPreset(name) { preset = name; applyEnvironment(); }
-export function setSun(t) { sunT = t; applyEnvironment(); }
+export function setSunTime(hours) { sunHours = hours; applyEnvironment(); }
+export function setSeason(key) { season = key; applyEnvironment(); }
+
+function siteLatLon() {
+  return project?.site ? { lat: project.site.lat, lon: project.site.lon } : DEFAULT_LATLON;
+}
+
+export function getSunDebug() {
+  const { lat, lon } = siteLatLon();
+  const p = solarPosition(lat, SEASONS[season].day, sunHours);
+  return { lat, lon, season, hours: sunHours, azimuth: p.azimuth, elevation: p.elevation,
+    compass: compassGroup ? compassGroup.children.filter(o => o.userData.label).map(o => o.userData.label) : [] };
+}
 
 function boundsCenter() {
   const b = planBounds();
@@ -231,6 +246,7 @@ export function rebuild3D() {
   camera.position.set(c.x + Math.max(9, (b.maxX - b.minX) * 1.4), project.wallHeight * 3.2, c.z + Math.max(9, (b.maxY - b.minY) * 1.6));
 
   syncSite();
+  buildCompass();
   applyEnvironment();
 }
 
@@ -245,6 +261,85 @@ function syncSite() {
     siteGroup = buildSiteObject(s, s.showContours !== false);
     scene.add(siteGroup);
   }
+}
+
+/* ---------- sun path arc + current sun marker ---------- */
+function buildSunPath(cx, cz, lat) {
+  if (sunPathGroup) { scene.remove(sunPathGroup); disposeGroup(sunPathGroup); }
+  sunPathGroup = new THREE.Group();
+  const R = 45;
+  const pts = [];
+  for (let h = 4; h <= 20; h += 0.25) {
+    const p = solarPosition(lat, SEASONS[season].day, h);
+    if (p.elevation <= 0) continue;
+    const az = p.azimuth * Math.PI / 180, el = p.elevation * Math.PI / 180;
+    pts.push(new THREE.Vector3(
+      cx + Math.sin(az) * Math.cos(el) * R,
+      Math.sin(el) * R,
+      cz - Math.cos(az) * Math.cos(el) * R
+    ));
+  }
+  if (pts.length > 1) {
+    const line = new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(pts),
+      new THREE.LineBasicMaterial({ color: 0xffcc66, transparent: true, opacity: 0.8, fog: false })
+    );
+    sunPathGroup.add(line);
+  }
+  // current sun position marker
+  const now = solarPosition(lat, SEASONS[season].day, sunHours);
+  if (now.elevation > 0) {
+    const az = now.azimuth * Math.PI / 180, el = now.elevation * Math.PI / 180;
+    const sun = new THREE.Mesh(
+      new THREE.SphereGeometry(1.3, 20, 20),
+      new THREE.MeshBasicMaterial({ color: 0xffdd55, fog: false })
+    );
+    sun.position.set(cx + Math.sin(az) * Math.cos(el) * R, Math.sin(el) * R, cz - Math.cos(az) * Math.cos(el) * R);
+    sunPathGroup.add(sun);
+  }
+  scene.add(sunPathGroup);
+}
+
+/* ---------- compass: N / E / S / W ground markers + north arrow ---------- */
+function textSprite(text, color) {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d');
+  g.font = 'bold 84px Segoe UI, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.strokeStyle = 'rgba(0,0,0,.65)'; g.lineWidth = 9; g.strokeText(text, 64, 68);
+  g.fillStyle = color; g.fillText(text, 64, 68);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: new THREE.CanvasTexture(c), transparent: true, fog: false, depthTest: false,
+  }));
+  sp.scale.set(2.6, 2.6, 1);
+  sp.userData.label = text;
+  return sp;
+}
+
+function buildCompass() {
+  if (compassGroup) { scene.remove(compassGroup); disposeGroup(compassGroup); }
+  compassGroup = new THREE.Group();
+  const b = planBounds();
+  const cx = (b.minX + b.maxX) / 2, cz = -(b.minY + b.maxY) / 2;
+  const R = project.site
+    ? project.site.size * 0.32
+    : Math.max(b.maxX - b.minX, b.maxY - b.minY) / 2 + 6;
+
+  const markers = [
+    ['N', '#ff5555', cx, cz - R],   // north = -z
+    ['E', '#ffffff', cx + R, cz],   // east  = +x
+    ['S', '#ffffff', cx, cz + R],
+    ['W', '#ffffff', cx - R, cz],
+  ];
+  for (const [label, color, x, z] of markers) {
+    const sp = textSprite(label, color);
+    sp.position.set(x, 1.2, z);
+    compassGroup.add(sp);
+  }
+  const arrow = new THREE.ArrowHelper(
+    new THREE.Vector3(0, 0, -1), new THREE.Vector3(cx, 0.25, cz), R * 0.8, 0xff5555, 1.6, 0.9
+  );
+  compassGroup.add(arrow);
+  scene.add(compassGroup);
 }
 
 function disposeGroup(g) {
@@ -265,19 +360,29 @@ function applyEnvironment() {
     : new THREE.Fog(P.bg, P.fog[0], P.fog[1]);
   renderer.toneMappingExposure = P.exp;
 
-  // sun position from slider: east -> west arc
-  const az = THREE.MathUtils.lerp(-1.35, 1.35, sunT);      // radians across the sky
-  const el = 0.35 + 0.75 * Math.sin(sunT * Math.PI);          // higher at midday
-  const R = 40;
+  // real solar position for the site's latitude and the selected date / solar time
+  const { lat } = siteLatLon();
+  const sp = solarPosition(lat, SEASONS[season].day, sunHours);
+  const az = sp.azimuth * Math.PI / 180, el = sp.elevation * Math.PI / 180;
+  const R = 45;
   const b = planBounds();
   const cx = (b.minX + b.maxX) / 2, cy = (b.minY + b.maxY) / 2;
-  sunLight.position.set(cx + Math.sin(az) * R * Math.cos(el), R * Math.sin(el), -cy + Math.cos(az) * R * Math.cos(el));
+  const dir = new THREE.Vector3(
+    Math.sin(az) * Math.cos(el),   // east  = +x
+    Math.sin(el),                  // up    = +y
+    -Math.cos(az) * Math.cos(el)   // north = -z
+  );
+  sunLight.position.set(cx + dir.x * R, Math.max(1, dir.y * R), -cy + dir.z * R);
   sunLight.target.position.set(cx, 0, -cy);
   sunLight.color.set(P.sun);
-  sunLight.intensity = P.sunI;
 
-  hemiLight.intensity = P.hemiI;
-  ambientLight.intensity = P.ambI;
+  // daylight fades realistically as the sun approaches / drops below the horizon
+  const dayFactor = Math.max(0, Math.min(1, Math.sin(el) * 3));
+  sunLight.intensity = P.sunI * dayFactor;
+  hemiLight.intensity = P.hemiI * (0.2 + 0.8 * dayFactor);
+  ambientLight.intensity = P.ambI * (0.3 + 0.7 * dayFactor);
+
+  buildSunPath(cx, -cy, lat);
 
   // night: warm interior lamps on
   const nightOn = preset === 'night';

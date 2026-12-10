@@ -42,6 +42,14 @@ This feature needs internet (only while geocoding / downloading elevations). Sou
 - Geocoding: Nominatim — data © OpenStreetMap contributors, ODbL.
 - Elevation: Mapzen Terrarium terrain tiles, AWS Open Data Registry.
 
+## Geographic sun study & compass
+
+- The sun follows **real solar geometry**: once a site is set, its latitude drives the sun path (Johannesburg is the default until then).
+- **Season selector**: 21 Dec / 20 Mar / 21 Jun — summer & winter **solstices** and the equinox, correct for either hemisphere (noon sun is due **north** in South Africa, due **south** in Europe).
+- **Time slider** (04:00–20:00 solar time) moves the sun along its arc; lighting dims realistically towards sunrise/sunset, and the readout shows the day's **sunrise / sunset** times.
+- A **sun-path arc** and a yellow **sun marker** show the day's trajectory in 3D — ideal for shadow/overhang studies and for showing clients north-facing living areas.
+- **Compass emphasis**: red **N** / white **E S W** markers and a **red north arrow** in 3D, plus a fixed **north arrow** on the 2D plan (plan north is always up).
+
 ## Commercial use
 
 **Yes — commercial use is allowed.** ArchiStudio is released under the **MIT License** (see `LICENSE`): you may use it for paid client presentations, commercial projects, modify it, and distribute it, with no royalties. Keep the license file and the OpenStreetMap / elevation-data attribution (already shown in the Site panel) with the app.

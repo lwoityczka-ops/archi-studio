@@ -30,9 +30,15 @@
     <button id="btnOrbit" class="tab active" title="Orbit / fly camera">🔄 Orbit</button>
     <button id="btnWalk" class="tab" title="First-person walkthrough (WASD + mouse)">🚶 Walk</button>
     <span class="sep"></span>
-    <label class="mini">Sun
-      <input type="range" id="sunSlider" min="0" max="100" value="55">
+    <select id="seasonSel" title="Sun-study date: summer / winter solstice and equinox for the site's hemisphere">
+      <option value="dec">☀ 21 Dec</option>
+      <option value="mar">☀ 20 Mar</option>
+      <option value="jun">☀ 21 Jun</option>
+    </select>
+    <label class="mini">Time
+      <input type="range" id="sunSlider" min="0" max="100" value="53">
     </label>
+    <span id="sunInfo" class="badge" title="Solar time · sunrise / sunset for the site's latitude">12:30</span>
     <select id="presetSel" title="Lighting / render preset">
       <option value="day">☀️ Day</option>
       <option value="sunset">🌇 Sunset</option>

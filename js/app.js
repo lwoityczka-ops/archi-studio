@@ -1,6 +1,7 @@
 // app.js — 2D plan editor, project state, undo, import/calibration, save/load, UI glue.
-import { init3D, setProject, rebuild3D, tick3D, setMode, setPreset, setSun, setQuality, screenshot3D, resize3D } from './viewer3d.js';
+import { init3D, setProject, rebuild3D, tick3D, setMode, setPreset, setSunTime, setSeason, setQuality, screenshot3D, resize3D, getSunDebug } from './viewer3d.js';
 import { geocodeAddress, elevationGrid } from './site.js';
+import { SEASONS, sunTimes, formatHour } from './solar.js';
 
 /* ================= STATE ================= */
 const state = {
@@ -164,6 +165,20 @@ function draw() {
     ctx.fillStyle = '#ffcc00'; ctx.fill();
   }
   if (calPoints.length === 1) drawMeasureLine(calPoints[0], { x: mouse.wx, y: mouse.wy }, true, '#ffcc00');
+
+  drawNorthArrow(W);
+}
+
+// fixed north indicator — plan north is always up (-y)
+function drawNorthArrow(W) {
+  const x = W - 40, y = 60;
+  ctx.save();
+  ctx.strokeStyle = '#ff5555'; ctx.fillStyle = '#ff5555'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(x, y + 28); ctx.lineTo(x, y - 18); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x, y - 26); ctx.lineTo(x - 7, y - 12); ctx.lineTo(x + 7, y - 12); ctx.closePath(); ctx.fill();
+  ctx.font = 'bold 16px Segoe UI'; ctx.textAlign = 'center';
+  ctx.fillText('N', x, y - 34);
+  ctx.restore();
 }
 
 function drawGrid(W, H) {
@@ -604,6 +619,7 @@ document.getElementById('fileLoad').addEventListener('change', async e => {
   selection = null; pendingWall = null;
   updateProps(); scheduleRebuild();
   if (is3D) rebuild3D();
+  updateSun();
   toast('Project loaded');
   e.target.value = '';
 });
@@ -668,7 +684,17 @@ document.getElementById('btnWalk').onclick = () => {
   document.getElementById('walkHint').style.display = '';
   toast('Click the 3D view to lock the mouse and walk');
 };
-document.getElementById('sunSlider').addEventListener('input', e => setSun(e.target.value / 100));
+function updateSun() {
+  const hours = 4 + document.getElementById('sunSlider').value / 100 * 16; // 04:00–20:00 solar time
+  setSunTime(hours);
+  const lat = state.site ? state.site.lat : -26.2041;
+  const t = sunTimes(lat, SEASONS[document.getElementById('seasonSel').value].day);
+  document.getElementById('sunInfo').textContent = t.polar
+    ? `${formatHour(hours)} · polar ${t.polar}`
+    : `${formatHour(hours)} · ↑${formatHour(t.sunrise)} ↓${formatHour(t.sunset)}`;
+}
+document.getElementById('sunSlider').addEventListener('input', updateSun);
+document.getElementById('seasonSel').addEventListener('change', () => { setSeason(document.getElementById('seasonSel').value); updateSun(); });
 document.getElementById('presetSel').addEventListener('change', e => setPreset(e.target.value));
 let highQ = false;
 document.getElementById('btnQuality').onclick = e => {
@@ -712,6 +738,7 @@ $('btnSite').onclick = async () => {
     };
     toast(`Site ready — elevation ${g.min.toFixed(0)}–${g.max.toFixed(0)} m above sea level`);
     if (!is3D) switchTab(true); else rebuild3D();
+    updateSun();
   } catch (err) { toast(err.message); }
   finally { $('btnSite').disabled = false; $('btnSite').textContent = '🌍 Build site & contours'; }
 };
@@ -747,4 +774,6 @@ window.archiStudio = {
   state,
   rebuild3D: () => rebuild3D(),
   renderOnce: () => tick3D(),
+  sun: () => getSunDebug(),
 };
+updateSun();
