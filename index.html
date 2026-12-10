@@ -43,6 +43,7 @@
       <button id="btnCalibrate" class="tool" data-tool="calibrate" title="Click two points on an imported plan, then type the real distance">📏 Calibrate</button>
       <span id="scaleBadge" class="badge">scale: not set</span>
       <button id="btnSketch" title="Hand-drawn sketch + written room dimensions → accurate CAD layout">✏️ Sketch to plan</button>
+      <button id="btnVoice" title="Dictate or describe rooms, counts and positions → editable concept mock-up + missing-space suggestions">🎙 Voice to mock-up</button>
     </div>
     <div class="rgroup">
       <button id="btnUndo" title="Undo (Ctrl+Z)">↩️ Undo</button>
@@ -297,6 +298,32 @@ Passage: 1.5 x 10</textarea>
     <div class="dlg-btns">
       <button id="btnGenLayout">🧱 Generate layout</button>
       <button id="sketchClose">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- voice note / natural-language brief to concept mock-up -->
+<div id="voiceDlg" class="dlg-overlay" style="display:none">
+  <div class="dlg dlg-wide voice-dialog">
+    <h3 style="margin-bottom:4px">🎙 Voice note to mock-up</h3>
+    <div class="muted small">Describe room counts, positions and architectural features. Dictation uses your browser's speech service when available and may require internet; ArchiStudio does not save audio. You can always type or paste instead.</div>
+    <div class="voice-controls">
+      <button id="btnMic">🎙 Start dictation</button>
+      <span id="voiceStatus" class="muted small">Checking microphone support…</span>
+    </div>
+    <label class="muted" for="voiceBrief">Project brief</label>
+    <textarea id="voiceBrief" rows="6" spellcheck="true">Two boardrooms for 12 people to the north, four offices to the east, reception at the entrance, a kitchenette to the west, and a central passage with large windows.</textarea>
+    <div class="muted small">Try: “2 boardrooms to the north, 4 offices to the east, reception at the entrance, an accessible WC near reception and a 1.8 m central passage.” Explicit sizes such as “boardroom 6 x 8” override defaults.</div>
+    <button id="btnVoiceGenerate">🧱 Generate / rebuild mock-up</button>
+    <div id="voicePreview" class="import-summary" style="display:none"></div>
+    <div id="voiceSuggestions" style="display:none">
+      <h4>Optional items you may have forgotten</h4>
+      <div class="muted small">Concept prompts only—not a compliance checklist. Accept an item to rebuild the editable layout, or add parking directly.</div>
+      <div id="voiceSuggestionList"></div>
+    </div>
+    <div class="dlg-btns">
+      <button id="btnVoiceView" style="display:none">View mock-up</button>
+      <button id="voiceClose">Close</button>
     </div>
   </div>
 </div>

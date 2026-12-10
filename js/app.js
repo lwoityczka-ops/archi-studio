@@ -4,6 +4,7 @@ import { downloadText, downloadBlob, buildDXF, buildAIBrief } from './exporters.
 import { autoElectrical, autoDrainage, servicesSchedule } from './services.js';
 import { autoParking } from './parking.js';
 import { parseSchedule, generateLayout } from './layoutgen.js';
+import { parseVoiceBrief, suggestSpaces } from './voicegen.js';
 import { inspectPDF, renderPDFPage, parseDXF } from './importers.js';
 import { REGIONS, regionOf } from './regions.js';
 import { geocodeAddress, elevationGrid } from './site.js';
@@ -26,6 +27,8 @@ const state = {
   planImage: null, // {dataURL,w,h}
   imgMetersPerPixel: null, // calibration; null = assume image is 12 m wide
   importMeta: null, // source format, PDF page or DXF units/layers/warnings
+  voiceBrief: '', // natural-language mock-up brief; audio itself is never stored
+  voiceMeta: null, // parsed rooms/features and disclosed dimension assumptions
   site: null, // {address,lat,lon,size,interval,showContours,n,values,min,max}
   northDeg: 0, // manual north: clockwise angle of true north from the top of the plan
   elevations: [], // imported elevation drawings {id,side,name,dataURL,heightM,visible}
@@ -41,6 +44,7 @@ function snapshot() {
     walls: state.walls, doors: state.doors, windows: state.windows,
     rooms: state.rooms, wallHeight: state.wallHeight, wallThickness: state.wallThickness,
     imgMetersPerPixel: state.imgMetersPerPixel, planImage: state.planImage, importMeta: state.importMeta,
+    voiceBrief: state.voiceBrief, voiceMeta: state.voiceMeta,
   });
 }
 function pushUndo() { undoStack.push(snapshot()); if (undoStack.length > 60) undoStack.shift(); }
@@ -805,6 +809,9 @@ document.getElementById('fileLoad').addEventListener('change', async e => {
   const d = JSON.parse(await f.text());
   for (const k of Object.keys(state)) if (k in d) state[k] = d[k];
   if (!('importMeta' in d)) state.importMeta = null;
+  if (!('voiceBrief' in d)) state.voiceBrief = '';
+  if (!('voiceMeta' in d)) state.voiceMeta = null;
+  $('voiceBrief').value = state.voiceBrief || DEFAULT_VOICE_BRIEF;
   nextId = d.nextId || 1000;
   await loadPlanImage();
   syncSiteUI();
@@ -1112,6 +1119,146 @@ $('btnGenLayout').onclick = () => {
   updateProps();
   toast(`Layout generated: ${state.rooms.length} spaces · ${state.walls.length} walls · ${gen.totalArea.toFixed(1)} m² — export DXF for AutoCAD/Revit`);
 };
+
+/* ================= VOICE NOTE TO MOCK-UP ================= */
+const DEFAULT_VOICE_BRIEF = $('voiceBrief').value;
+let voiceRooms = [], voiceFeatures = {}, voiceWarnings = [], voiceAccepted = new Set();
+let recognition = null, dictating = false, dictationBase = '', dictationFinal = '';
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+function stopDictation() {
+  if (recognition && dictating) recognition.stop();
+}
+function setupDictation() {
+  if (!SpeechRecognition) {
+    $('voiceStatus').textContent = 'Live dictation is not supported here — type or paste the brief instead.';
+    $('btnMic').disabled = true;
+    return;
+  }
+  $('voiceStatus').textContent = 'Microphone ready · browser speech service may require internet.';
+  if (recognition) return;
+  recognition = new SpeechRecognition();
+  recognition.lang = 'en-ZA';
+  recognition.continuous = true;
+  recognition.interimResults = true;
+  recognition.onstart = () => {
+    dictating = true;
+    $('btnMic').textContent = '⏹ Stop dictation';
+    $('btnMic').classList.add('listening');
+    $('voiceStatus').textContent = 'Listening… describe rooms, counts and positions.';
+  };
+  recognition.onresult = event => {
+    let interim = '';
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      const phrase = event.results[i][0].transcript;
+      if (event.results[i].isFinal) dictationFinal += phrase + ' ';
+      else interim += phrase;
+    }
+    $('voiceBrief').value = [dictationBase, dictationFinal.trim(), interim.trim()].filter(Boolean).join(' ');
+  };
+  recognition.onerror = event => {
+    $('voiceStatus').textContent = event.error === 'not-allowed'
+      ? 'Microphone permission denied — type or paste the brief instead.'
+      : `Dictation stopped (${event.error}) — the typed brief is preserved.`;
+  };
+  recognition.onend = () => {
+    dictating = false;
+    $('btnMic').textContent = '🎙 Start dictation';
+    $('btnMic').classList.remove('listening');
+    if (!$('voiceStatus').textContent.includes('denied')) $('voiceStatus').textContent = 'Dictation stopped · review the text, then generate.';
+  };
+}
+$('btnMic').onclick = () => {
+  setupDictation();
+  if (!recognition) return;
+  if (dictating) { stopDictation(); return; }
+  try {
+    dictationBase = $('voiceBrief').value.trim();
+    dictationFinal = '';
+    recognition.start();
+  } catch { toast('Dictation is already starting — please wait'); }
+};
+
+function applyVoiceLayout() {
+  const gen = generateLayout(voiceRooms, nextId, voiceFeatures);
+  if (!gen.walls.length) { toast('Nothing to generate — add at least one supported room'); return null; }
+  pushUndo();
+  const palette = ['#7fb3fa', '#fac97f', '#9be29b', '#e79bf0', '#f09b9b', '#9be2dd'];
+  state.walls = gen.walls;
+  state.doors = gen.doors;
+  state.windows = gen.windows;
+  state.rooms = gen.rooms.map((r, i) => ({ id: r.id, x: r.x, y: r.y, name: r.name, color: palette[i % palette.length] }));
+  state.voiceBrief = $('voiceBrief').value;
+  state.voiceMeta = { rooms: voiceRooms, features: voiceFeatures, assumptions: voiceWarnings };
+  state.importMeta = null;
+  nextId = gen.nextId;
+  selection = null;
+  if (is3D) switchTab(false);
+  zoomFit(); updateProps();
+  return gen;
+}
+function renderVoiceReview(gen) {
+  const area = gen ? ` · ${gen.totalArea.toFixed(1)} m²` : '';
+  $('voicePreview').style.display = '';
+  $('voicePreview').textContent = [
+    `Editable mock-up: ${voiceRooms.length} requested spaces + central passage${area}`,
+    ...voiceRooms.map(r => `${r.name}: ${r.w} × ${r.l} m · ${r.zone}${r.xPreference ? ' / ' + r.xPreference : ''} · ${r.dimensionSource}`),
+    ...voiceWarnings.map(w => `⚠ ${w}`),
+  ].join('\n');
+  const suggestions = suggestSpaces(voiceRooms, voiceFeatures).filter(s => !voiceAccepted.has(s.key));
+  $('voiceSuggestions').style.display = '';
+  const list = $('voiceSuggestionList');
+  list.replaceChildren();
+  for (const suggestion of suggestions) {
+    const row = document.createElement('div'); row.className = 'suggestion-item';
+    const copy = document.createElement('div'); copy.className = 'suggestion-copy';
+    const title = document.createElement('strong'); title.textContent = suggestion.label;
+    const reason = document.createElement('span'); reason.textContent = suggestion.reason;
+    const place = document.createElement('span'); place.textContent = 'Suggested position: ' + suggestion.placement;
+    copy.append(title, reason, place);
+    const add = document.createElement('button');
+    add.textContent = suggestion.action === 'parking' ? 'Add parking' : 'Add & rebuild';
+    add.onclick = () => {
+      voiceAccepted.add(suggestion.key);
+      if (suggestion.room) {
+        voiceRooms.push({ ...suggestion.room });
+        const updated = applyVoiceLayout();
+        renderVoiceReview(updated);
+        toast(`${suggestion.label} added — one Undo restores the previous mock-up`);
+      } else if (suggestion.feature) {
+        voiceFeatures[suggestion.feature] = true;
+        const updated = applyVoiceLayout();
+        renderVoiceReview(updated);
+        toast('Second passage exit added — fire escape design still requires professional review');
+      } else if (suggestion.action === 'parking') {
+        state.parking = autoParking(state, { angle: 90, flow: 'two-way', side: 'S', target: 30 });
+        if (is3D) rebuild3D();
+        renderVoiceReview(null);
+        toast('Parking and traffic flow added on the south side — visible when you close this dialog');
+      }
+    };
+    row.append(copy, add); list.appendChild(row);
+  }
+  if (!suggestions.length) list.textContent = 'No additional high-priority omissions detected. Review storage, accessibility, fire design and services with the project team.';
+  $('btnVoiceView').style.display = '';
+}
+$('btnVoiceGenerate').onclick = () => {
+  stopDictation();
+  const parsed = parseVoiceBrief($('voiceBrief').value.trim());
+  if (!parsed.rooms.length) { toast(parsed.warnings[0]); return; }
+  voiceRooms = parsed.rooms;
+  voiceFeatures = parsed.features;
+  voiceWarnings = parsed.warnings;
+  voiceAccepted = new Set();
+  const gen = applyVoiceLayout();
+  if (gen) {
+    renderVoiceReview(gen);
+    toast(`Mock-up generated: ${state.rooms.length} spaces · ${state.walls.length} walls — review sizes and optional suggestions`);
+  }
+};
+$('btnVoice').onclick = () => { setupDictation(); $('voiceDlg').style.display = ''; };
+$('btnVoiceView').onclick = () => { $('voiceDlg').style.display = 'none'; };
+$('voiceClose').onclick = () => { stopDictation(); $('voiceDlg').style.display = 'none'; };
 
 /* ================= SERVICES ASSISTANT ================= */
 $('btnAutoElec').onclick = () => {

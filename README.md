@@ -54,6 +54,20 @@ Model ribbon → **✏️ Sketch to plan**:
 3. **Generate layout** — ArchiStudio builds a **dimensionally accurate model**: a double-loaded corridor with rooms on both sides of the passage, a door from every room to the passage, an exterior window per room, a main entrance, and named room labels with floor areas. Everything remains fully editable (drag, resize, delete, undo).
 4. **Export DXF** for **AutoCAD / Revit**, GLB for 3D tools, or render PNGs / AI briefs for clients.
 
+## Voice note to concept mock-up
+
+Model ribbon → **🎙 Voice to mock-up**:
+
+1. **Start dictation** or type/paste a project brief. Dictation uses the browser's Web Speech API (`en-ZA`), requires microphone permission and may use an online browser speech service. ArchiStudio does **not save audio**. If recognition is unavailable, the complete typed workflow still works offline.
+2. Describe **counts, room types and positions**, for example:
+   > Two boardrooms for 12 people to the north, four offices to the east, reception at the entrance, an accessible WC near reception, and a 1.8 m central passage.
+3. **Generate / rebuild mock-up** creates an editable corridor-based layout with walls, doors, exterior windows, room names and a main entrance at the east end. North is plan-up; east/west preferences control room order along each side.
+4. Review **Optional items you may have forgotten**—reception, waiting, accessible WC, kitchenette, storage, print/copy, IT/server, staff break space, a second passage exit and commercial parking. Each includes a proposed position and reason; nothing is inserted until accepted. Room/exit suggestions rebuild the model with one-step Undo; parking uses the existing traffic-flow assistant.
+
+The transparent local parser supports number words or digits, common office/residential room types, compass zones, explicit dimensions such as `boardroom 6 x 8`, large glazing and a second exit. Explicit dimensions take priority. Meeting/training seating can derive a **conceptual** room size at approximately 2.2 m² per person; all other default dimensions are clearly marked as assumptions and remain editable. The original text brief, parsed rooms, features and assumptions are saved in the project.
+
+This is a **concept mock-up and planning prompt**, not an AI claim of code-compliant planning. Confirm room sizes, furniture/circulation, accessibility, fire escapes and local authority requirements with the project team.
+
 ## BIM-style workspace (Archicad / Revit familiar layout)
 
 - **Ribbon tabs** (Revit-style): **Model** (import, calibrate, undo, grid, zoom fit), **Site** (address/GPS, contours), **Visualize** (orbit/walk, sun study, presets, screenshots), **Project** (name, license).
@@ -177,6 +191,7 @@ index.html          UI shell
 css/styles.css      theme
 js/app.js           2D plan editor, state, undo, calibration, save/load and import UI
 js/importers.js     PDF page rendering + ASCII DXF entities, units and layers
+js/voicegen.js      Local voice/text brief parser, room defaults and missing-space suggestions
 js/viewer3d.js      Three.js scene, wall extrusion with openings, presets, walk mode, screenshots
 lib/                Three.js + controls + PDF.js (vendored for offline use)
 scripts/dev.js      zero-dependency static server

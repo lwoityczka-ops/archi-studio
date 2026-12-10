@@ -29,7 +29,7 @@ export function parseSchedule(text) {
  * rooms on both sides of a central passage, every room with a passage door
  * and an exterior window. Walls are shared/deduplicated. Units: metres.
  */
-export function generateLayout(rooms, startId = 1) {
+export function generateLayout(rooms, startId = 1, options = {}) {
   let id = startId;
   const uid = () => id++;
   const walls = [], doors = [], windows = [], roomPts = [];
@@ -44,14 +44,24 @@ export function generateLayout(rooms, startId = 1) {
     return w;
   };
 
-  const PASSAGE = 1.5;
-  // greedy balance: next room goes to the row with the smaller total width
+  const PASSAGE = options.corridorWidth || 1.5;
+  // Optional voice-brief zones: plan north is +Y; otherwise retain balanced rows.
   const rows = { N: { cursor: 0, rooms: [] }, S: { cursor: 0, rooms: [] } };
   for (const r of rooms) {
     if (/passage|corridor|hallway/i.test(r.name)) continue; // the passage itself is generated
-    const row = rows.N.cursor <= rows.S.cursor ? rows.N : rows.S;
+    let row;
+    if (r.zone === 'N') row = rows.S;       // positive-Y row
+    else if (r.zone === 'S') row = rows.N;  // negative-Y row
+    else row = rows.N.cursor <= rows.S.cursor ? rows.N : rows.S;
     row.rooms.push({ ...r, x: row.cursor });
     row.cursor += r.w;
+  }
+  // East/west preferences control ordering without changing the balanced default.
+  const xRank = { W: 0, E: 2 };
+  for (const row of Object.values(rows)) {
+    row.rooms.sort((a, b) => (xRank[a.xPreference] ?? 1) - (xRank[b.xPreference] ?? 1));
+    row.cursor = 0;
+    for (const r of row.rooms) { r.x = row.cursor; row.cursor += r.w; }
   }
 
   for (const [side, row] of Object.entries(rows)) {
@@ -64,16 +74,18 @@ export function generateLayout(rooms, startId = 1) {
       const far = addWall(x1, yFar, x2, yFar);               // exterior wall
       addWall(x1, yNear, x1, yFar);                          // partitions
       addWall(x2, yNear, x2, yFar);
-      if (near) doors.push({ id: uid(), wallId: near.id, t: 0.5, width: 0.9, height: 2.1 });
-      if (far) windows.push({ id: uid(), wallId: far.id, t: 0.5, width: Math.min(1.5, r.w * 0.5), sill: 0.9, height: 1.2 });
+      if (near) doors.push({ id: uid(), wallId: near.id, t: 0.5, width: r.doorWidth || 0.9, height: 2.1 });
+      if (far && !r.noWindow) windows.push({ id: uid(), wallId: far.id, t: 0.5,
+        width: r.windowWidth ? Math.min(r.windowWidth, r.w * 0.7) : Math.min(1.5, r.w * 0.5), sill: 0.9, height: 1.2 });
       roomPts.push({ id: uid(), x: (x1 + x2) / 2, y: (yNear + yFar) / 2, name: r.name, area: r.w * r.l });
     }
   }
 
-  // passage end caps + main entrance door on the west end
+  // Passage end caps: main entrance at the east; optional second exit at the west.
   const endX = Math.max(rows.N.cursor, rows.S.cursor);
   if (endX > 0) {
-    addWall(0, 0, 0, PASSAGE);
+    const west = addWall(0, 0, 0, PASSAGE);
+    if (west && options.secondExit) doors.push({ id: uid(), wallId: west.id, t: 0.5, width: 1.0, height: 2.1 });
     const east = addWall(endX, 0, endX, PASSAGE);
     if (east) doors.push({ id: uid(), wallId: east.id, t: 0.5, width: 1.0, height: 2.1 });
     roomPts.push({ id: uid(), x: endX / 2, y: PASSAGE / 2, name: 'Passage', area: endX * PASSAGE });
