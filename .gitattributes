@@ -1,0 +1,7 @@
+# Preserve drawing, image and model files byte-for-byte across platforms.
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.glb binary
+*.skill binary
