@@ -51,6 +51,12 @@ This feature needs internet (only while geocoding / downloading elevations). Sou
 - Geocoding: Nominatim — data © OpenStreetMap contributors, ODbL.
 - Elevation: Mapzen Terrarium terrain tiles, AWS Open Data Registry.
 
+## Manual fallbacks (works even offline / without data)
+
+- **Manual North** — if your plan is not north-up (or you have no site data), set **North ↻** in the Site ribbon: the clockwise angle of true north from the top of the plan. The 2D north arrow, 3D compass markers and the **entire sun study rotate accordingly**.
+- **Elevation drawing import** (Model ribbon) — import front/side elevation or section images (JPG/PNG), choose the side (**N / S / E / W**) and the real drawing height in metres. Each becomes a **vertical reference plane** on that side of the building in 3D — trace over it just like in Archicad/Revit. Manage them in the Project Browser (👁 show/hide, ✕ remove); they rotate with manual north and are saved in the project.
+- **Flat site (offline)** — no elevation download? Enter GPS + a known elevation (m ASL) and click **Flat site** to get an offline terrain for the sun study. Error messages suggest these fallbacks automatically when a download or address lookup fails.
+
 ## Export center (ribbon → Export)
 
 | Export | Use it for |

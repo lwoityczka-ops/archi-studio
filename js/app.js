@@ -20,6 +20,8 @@ const state = {
   planImage: null, // {dataURL,w,h}
   imgMetersPerPixel: null, // calibration; null = assume image is 12 m wide
   site: null, // {address,lat,lon,size,interval,showContours,n,values,min,max}
+  northDeg: 0, // manual north: clockwise angle of true north from the top of the plan
+  elevations: [], // imported elevation drawings {id,side,name,dataURL,heightM,visible}
 };
 let nextId = 1;
 const uid = () => nextId++;
@@ -172,10 +174,13 @@ function draw() {
   drawNorthArrow(W);
 }
 
-// fixed north indicator — plan north is always up (-y)
+// fixed north indicator — plan north defaults to up, adjustable via North ↻ (manual fallback)
 function drawNorthArrow(W) {
   const x = W - 40, y = 60;
   ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate((state.northDeg || 0) * Math.PI / 180);
+  ctx.translate(-x, -y);
   ctx.strokeStyle = '#ff5555'; ctx.fillStyle = '#ff5555'; ctx.lineWidth = 2.5;
   ctx.beginPath(); ctx.moveTo(x, y + 28); ctx.lineTo(x, y - 18); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(x, y - 26); ctx.lineTo(x - 7, y - 12); ctx.lineTo(x + 7, y - 12); ctx.closePath(); ctx.fill();
@@ -556,6 +561,10 @@ function updateBrowser() {
   state.windows.forEach((d, i) => html += item('window', d.id, `🪟 Window ${i + 1} — ${d.width.toFixed(2)} m`));
   html += `<div class="bgroup">Rooms (${state.rooms.length})</div>`;
   state.rooms.forEach(r => html += item('room', r.id, `🏠 ${r.name}`));
+  html += `<div class="bgroup">Elevations (${state.elevations.length})</div>`;
+  state.elevations.forEach(el => {
+    html += `<div class="bitem" data-elvis="${el.id}" title="Click to show/hide in 3D">${el.visible === false ? '🚫' : '👁'} ${el.side} — ${esc(el.name)} <span data-eldel="${el.id}" title="Remove" style="float:right;cursor:pointer">✕</span></div>`;
+  });
   html += `<div class="bgroup">Site</div>`;
   html += state.site
     ? `<div class="bitem" data-ribbon-link="site">🌍 ${esc(state.site.address || `${state.site.lat.toFixed(4)}, ${state.site.lon.toFixed(4)}`)}</div>`
@@ -575,6 +584,21 @@ document.getElementById('browser').addEventListener('click', e => {
     return;
   }
   if (el.dataset.ribbonLink) { setRibbon(el.dataset.ribbonLink); return; }
+  const del = e.target.closest('[data-eldel]');
+  if (del) {
+    state.elevations = state.elevations.filter(x => x.id !== Number(del.dataset.eldel));
+    if (is3D) rebuild3D();
+    updateBrowser(); return;
+  }
+  if (el.dataset.elvis) {
+    const item = state.elevations.find(x => x.id === Number(el.dataset.elvis));
+    if (item) {
+      item.visible = item.visible === false;
+      if (is3D) rebuild3D();
+      updateBrowser();
+    }
+    return;
+  }
   if (el.dataset.sel) {
     const [type, id] = el.dataset.sel.split(':');
     selection = { type, id: Number(id) };
@@ -836,6 +860,45 @@ $('btnCopyAI').onclick = async () => {
   }
 };
 
+/* ================= MANUAL NORTH + ELEVATION IMPORT + FLAT SITE ================= */
+$('northDeg').addEventListener('change', e => {
+  state.northDeg = Math.max(0, Math.min(360, parseFloat(e.target.value) || 0));
+  if (is3D) rebuild3D();
+  toast(`North set to ${state.northDeg}° clockwise from the top of the plan`);
+});
+
+$('btnFlatSite').onclick = () => {
+  const lat = parseFloat($('siteLat').value), lon = parseFloat($('siteLon').value);
+  if (!(lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180)) {
+    toast('Enter GPS coordinates first (they drive the sun study)'); return;
+  }
+  const elev = parseFloat($('flatElev').value) || 0;
+  const size = parseInt($('siteSize').value, 10);
+  const n = 8, values = new Array(n * n).fill(elev);
+  state.site = {
+    address: $('siteAddress').value.trim() + ' (flat)', lat, lon, size,
+    interval: parseFloat($('siteInterval').value), showContours: false,
+    n, values, min: elev, max: elev,
+  };
+  if (!is3D) switchTab(true); else rebuild3D();
+  updateSun();
+  toast(`Flat site created at ${elev} m ASL (offline mode — no contours on flat ground)`);
+};
+
+$('btnElImport').onclick = () => $('fileElevation').click();
+$('fileElevation').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const dataURL = await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(f); });
+  state.elevations.push({
+    id: uid(), side: $('elSide').value, name: f.name,
+    dataURL, heightM: Math.max(1, parseFloat($('elHeight').value) || 3), visible: true,
+  });
+  toast(`${$('elSide').value} elevation imported — shown as a reference plane in 3D`);
+  if (!is3D) switchTab(true); else rebuild3D();
+  updateBrowser();
+  e.target.value = '';
+});
+
 /* ================= SITE & CONTOURS ================= */
 $('btnGeocode').onclick = async () => {
   const q = $('siteAddress').value.trim();
@@ -846,7 +909,7 @@ $('btnGeocode').onclick = async () => {
     $('siteLat').value = r.lat.toFixed(6);
     $('siteLon').value = r.lon.toFixed(6);
     toast('Found: ' + r.label.slice(0, 80));
-  } catch (err) { toast(err.message); }
+  } catch (err) { toast(err.message + ' — or type the GPS coordinates manually'); }
   finally { $('btnGeocode').disabled = false; }
 };
 
@@ -869,7 +932,7 @@ $('btnSite').onclick = async () => {
     toast(`Site ready — elevation ${g.min.toFixed(0)}–${g.max.toFixed(0)} m above sea level`);
     if (!is3D) switchTab(true); else rebuild3D();
     updateSun();
-  } catch (err) { toast(err.message); }
+  } catch (err) { toast(err.message + ' — offline? Use “Flat site” instead'); }
   finally { $('btnSite').disabled = false; $('btnSite').textContent = '🌍 Build site & contours'; }
 };
 
@@ -884,6 +947,7 @@ $('siteContours').addEventListener('change', () => {
 });
 
 function syncSiteUI() {
+  $('northDeg').value = state.northDeg || 0;
   if (!state.site) return;
   $('siteAddress').value = state.site.address || '';
   $('siteLat').value = state.site.lat;
@@ -905,5 +969,6 @@ window.archiStudio = {
   rebuild3D: () => rebuild3D(),
   renderOnce: () => tick3D(),
   sun: () => getSunDebug(),
+  updateBrowser: () => updateBrowser(),
 };
 updateSun();

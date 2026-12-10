@@ -10,7 +10,13 @@ let renderer, scene, camera, orbit, walk;
 let sunLight, hemiLight, ambientLight, floorMesh, ceilingMesh;
 let wallGroup, roomGroup, lightGroup;
 let siteGroup = null, siteSig = '';
-let compassGroup = null, sunPathGroup = null;
+let compassGroup = null, sunPathGroup = null, elevGroup = null;
+
+// rotate an x/z offset by the user's manual north angle (clockwise from plan-up)
+function northRotate(x, z) {
+  const θ = (project?.northDeg || 0) * Math.PI / 180;
+  return [x * Math.cos(θ) - z * Math.sin(θ), x * Math.sin(θ) + z * Math.cos(θ)];
+}
 let sunHours = 12.5, season = 'dec';
 const DEFAULT_LATLON = { lat: -26.2041, lon: 28.0473 }; // used until a site is set
 let project = null;
@@ -267,7 +273,45 @@ export function rebuild3D() {
 
   syncSite();
   buildCompass();
+  buildElevations();
   applyEnvironment();
+}
+
+/* ---------- imported elevation drawings as vertical reference planes ---------- */
+function buildElevations() {
+  if (elevGroup) { scene.remove(elevGroup); disposeGroup(elevGroup); }
+  elevGroup = new THREE.Group();
+  const b = planBounds();
+  const cx = (b.minX + b.maxX) / 2, cz = -(b.minY + b.maxY) / 2;
+
+  for (const el of (project.elevations || [])) {
+    if (el.visible === false) continue;
+    const img = new Image();
+    img.onload = () => {
+      const h = el.heightM || 3;
+      const w = h * (img.width / img.height);
+      const tex = new THREE.CanvasTexture(img);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      const mesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(w, h),
+        new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, transparent: true, fog: false })
+      );
+      mesh.position.y = h / 2;
+      // place on the requested side, just outside the building; rotate with manual north
+      const off = 0.5;
+      let x = cx, z = cz, ry = 0;
+      if (el.side === 'N') { z = -b.minY - off; }
+      else if (el.side === 'S') { z = -b.maxY + off; }
+      else if (el.side === 'E') { x = b.maxX + off; ry = Math.PI / 2; }
+      else { x = b.minX - off; ry = Math.PI / 2; }
+      const [rx, rz] = northRotate(x - cx, z - cz);
+      mesh.position.x = cx + rx; mesh.position.z = cz + rz;
+      mesh.rotation.y = ry + (project.northDeg || 0) * Math.PI / 180;
+      elevGroup.add(mesh);
+    };
+    img.src = el.dataURL;
+  }
+  scene.add(elevGroup);
 }
 
 /* ---------- site terrain ---------- */
@@ -293,11 +337,8 @@ function buildSunPath(cx, cz, lat) {
     const p = solarPosition(lat, SEASONS[season].day, h);
     if (p.elevation <= 0) continue;
     const az = p.azimuth * Math.PI / 180, el = p.elevation * Math.PI / 180;
-    pts.push(new THREE.Vector3(
-      cx + Math.sin(az) * Math.cos(el) * R,
-      Math.sin(el) * R,
-      cz - Math.cos(az) * Math.cos(el) * R
-    ));
+    const [ox, oz] = northRotate(Math.sin(az) * Math.cos(el) * R, -Math.cos(az) * Math.cos(el) * R);
+    pts.push(new THREE.Vector3(cx + ox, Math.sin(el) * R, cz + oz));
   }
   if (pts.length > 1) {
     const line = new THREE.Line(
@@ -314,7 +355,8 @@ function buildSunPath(cx, cz, lat) {
       new THREE.SphereGeometry(1.3, 20, 20),
       new THREE.MeshBasicMaterial({ color: 0xffdd55, fog: false })
     );
-    sun.position.set(cx + Math.sin(az) * Math.cos(el) * R, Math.sin(el) * R, cz - Math.cos(az) * Math.cos(el) * R);
+    const [sx2, sz2] = northRotate(Math.sin(az) * Math.cos(el) * R, -Math.cos(az) * Math.cos(el) * R);
+    sun.position.set(cx + sx2, Math.sin(el) * R, cz + sz2);
     sunPathGroup.add(sun);
   }
   scene.add(sunPathGroup);
@@ -350,13 +392,15 @@ function buildCompass() {
     ['S', '#ffffff', cx, cz + R],
     ['W', '#ffffff', cx - R, cz],
   ];
-  for (const [label, color, x, z] of markers) {
+  for (const [label, color, ox0, oz0] of markers) {
+    const [ox, oz] = northRotate(ox0 - cx, oz0 - cz);
     const sp = textSprite(label, color);
-    sp.position.set(x, 1.2, z);
+    sp.position.set(cx + ox, 1.2, cz + oz);
     compassGroup.add(sp);
   }
+  const [ax, az2] = northRotate(0, -1);
   const arrow = new THREE.ArrowHelper(
-    new THREE.Vector3(0, 0, -1), new THREE.Vector3(cx, 0.25, cz), R * 0.8, 0xff5555, 1.6, 0.9
+    new THREE.Vector3(ax, 0, az2), new THREE.Vector3(cx, 0.25, cz), R * 0.8, 0xff5555, 1.6, 0.9
   );
   compassGroup.add(arrow);
   scene.add(compassGroup);
@@ -392,6 +436,7 @@ function applyEnvironment() {
     Math.sin(el),                  // up    = +y
     -Math.cos(az) * Math.cos(el)   // north = -z
   );
+  [dir.x, dir.z] = northRotate(dir.x, dir.z); // manual north offset applies to the sun too
   sunLight.position.set(cx + dir.x * R, Math.max(1, dir.y * R), -cy + dir.z * R);
   sunLight.target.position.set(cx, 0, -cy);
   sunLight.color.set(P.sun);

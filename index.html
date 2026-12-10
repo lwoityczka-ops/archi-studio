@@ -47,6 +47,17 @@
       <button id="btnGrid" class="on" title="Toggle snap grid">🔲 Grid</button>
       <button id="btnFit" title="Zoom to fit (F)">🔍 Zoom Fit</button>
     </div>
+    <div class="rgroup" title="Import elevation / section drawings as vertical reference planes in 3D">
+      <select id="elSide">
+        <option value="N">N elevation</option>
+        <option value="S">S elevation</option>
+        <option value="E">E elevation</option>
+        <option value="W">W elevation</option>
+      </select>
+      <input id="elHeight" type="number" value="3" min="1" max="30" step="0.5" title="Real drawing height (m)" style="width:60px"> m
+      <button id="btnElImport">🖼 Import elevation</button>
+      <input type="file" id="fileElevation" accept="image/*" hidden>
+    </div>
   </div>
 
   <div class="ribbon-panel" id="ribbon-site" style="display:none">
@@ -71,6 +82,13 @@
       <label class="mini"><input type="checkbox" id="siteContours" checked> Contours</label>
       <button id="btnSite" title="Fetch real elevation data and build the 3D site with contours">🌍 Build site</button>
       <button id="btnSiteClear" title="Remove site">✖</button>
+    </div>
+    <div class="rgroup" title="Manual fallbacks — no internet needed">
+      <label class="mini" title="If your plan is not north-up: enter the clockwise angle of true north from the top of the plan">North ↻
+        <input id="northDeg" type="number" min="0" max="360" step="5" value="0" style="width:58px">°
+      </label>
+      <input id="flatElev" type="number" placeholder="m ASL" title="Known site elevation, metres above sea level" style="width:76px">
+      <button id="btnFlatSite" title="Offline fallback: create a flat site at a known elevation">🏔 Flat site</button>
     </div>
     <span class="badge">Internet needed · © OpenStreetMap contributors · Elevation: Mapzen / AWS Open Data</span>
   </div>
