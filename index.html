@@ -32,6 +32,7 @@
     <button class="rtab active" data-ribbon="model">Model</button>
     <button class="rtab" data-ribbon="site">Site</button>
     <button class="rtab" data-ribbon="visualize">Visualize</button>
+    <button class="rtab" data-ribbon="services">Services</button>
     <button class="rtab" data-ribbon="export">Export</button>
     <button class="rtab" data-ribbon="project">Project</button>
   </div>
@@ -117,6 +118,22 @@
       <button id="btnQuality" title="Toggle draft / high-quality render mode">✨ Quality: Draft</button>
       <button id="btnShot" title="Save the current 3D view as a PNG image">📸 Screenshot</button>
     </div>
+  </div>
+
+  <div class="ribbon-panel" id="ribbon-services" style="display:none">
+    <div class="rgroup">
+      <button id="btnAutoElec" title="Lights per room, 2 outlets per room, switches at doors, DB at entrance">⚡ Auto electrical</button>
+      <button id="btnAutoDrain" title="Wet-room soil points, 110 mm sewer routed downhill, manholes, downpipes & gullies">💧 Auto drainage</button>
+      <button id="btnServicesClear" title="Remove all services">🧹 Clear</button>
+    </div>
+    <div class="rgroup">
+      <label class="mini"><input type="checkbox" id="visElec" checked> Electrical</label>
+      <label class="mini"><input type="checkbox" id="visDrain" checked> Drainage</label>
+    </div>
+    <div class="rgroup">
+      <button id="btnSchedule" title="Quantities + SANS-based design guidance as Markdown">📋 Schedule & guidance</button>
+    </div>
+    <span class="badge">Rule-based assistant · SANS 10142 / 10400-P conventions · schematic only — engineer sign-off required</span>
   </div>
 
   <div class="ribbon-panel" id="ribbon-export" style="display:none">

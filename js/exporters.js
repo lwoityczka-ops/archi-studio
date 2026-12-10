@@ -20,8 +20,8 @@ export function buildDXF(p) {
 
   push(0, 'SECTION', 2, 'HEADER', 9, '$INSUNITS', 70, 6, 9, '$MEASUREMENT', 70, 1, 0, 'ENDSEC'); // metres
   // layer table
-  push(0, 'SECTION', 2, 'TABLES', 0, 'TABLE', 2, 'LAYER', 70, 4);
-  for (const [name, color] of [['WALLS', 7], ['OPENINGS', 3], ['ROOMS', 5], ['SITE', 2]]) {
+  push(0, 'SECTION', 2, 'TABLES', 0, 'TABLE', 2, 'LAYER', 70, 6);
+  for (const [name, color] of [['WALLS', 7], ['OPENINGS', 3], ['ROOMS', 5], ['SITE', 2], ['ELECTRICAL', 1], ['DRAINAGE', 30]]) {
     push(0, 'LAYER', 2, name, 70, 0, 62, color, 6, 'CONTINUOUS');
   }
   push(0, 'ENDTAB', 0, 'ENDSEC');
@@ -32,6 +32,9 @@ export function buildDXF(p) {
   };
   const text = (x, y, h, str, layer) => {
     push(0, 'TEXT', 8, layer, 10, x.toFixed(4), 20, y.toFixed(4), 30, 0, 40, h, 1, str);
+  };
+  const circle = (x, y, r, layer) => {
+    push(0, 'CIRCLE', 8, layer, 10, x.toFixed(4), 20, y.toFixed(4), 30, 0, 40, r);
   };
 
   const T = p.wallThickness;
@@ -80,6 +83,19 @@ export function buildDXF(p) {
   if (p.site) {
     text(-p.site.size / 2, p.site.size / 2 + 2, 1.0,
       `SITE ${p.site.lat.toFixed(5)}, ${p.site.lon.toFixed(5)} (north = +Y)`, 'SITE');
+  }
+  // services: electrical points + drainage network on their own layers
+  if (p.services) {
+    for (const it of p.services.electrical.items) {
+      circle(it.x, it.y, 0.15, 'ELECTRICAL');
+      text(it.x + 0.2, it.y + 0.2, 0.18, { light: 'LIGHT', outlet: 'SOCKET 300AFF', switch: 'SWITCH 1200AFF', db: 'DB 1800AFF' }[it.type] || it.type, 'ELECTRICAL');
+    }
+    for (const l of p.services.drainage.lines)
+      line(l.pts[0].x, l.pts[0].y, l.pts[1].x, l.pts[1].y, 'DRAINAGE');
+    for (const it of p.services.drainage.items) {
+      circle(it.x, it.y, it.type === 'manhole' ? 0.35 : 0.12, 'DRAINAGE');
+      text(it.x + 0.25, it.y - 0.25, 0.18, { manhole: 'MH', downpipe: 'DP', gully: 'GULLY', soil: 'SOIL 110' }[it.type] || it.type, 'DRAINAGE');
+    }
   }
   push(0, 'ENDSEC', 0, 'EOF');
   return out.join('\n') + '\n';

@@ -10,7 +10,7 @@ let renderer, scene, camera, orbit, walk;
 let sunLight, hemiLight, ambientLight, floorMesh, ceilingMesh;
 let wallGroup, roomGroup, lightGroup;
 let siteGroup = null, siteSig = '';
-let compassGroup = null, sunPathGroup = null, elevGroup = null;
+let compassGroup = null, sunPathGroup = null, elevGroup = null, servicesGroup = null;
 
 // rotate an x/z offset by the user's manual north angle (clockwise from plan-up)
 function northRotate(x, z) {
@@ -274,7 +274,49 @@ export function rebuild3D() {
   syncSite();
   buildCompass();
   buildElevations();
+  buildServices();
   applyEnvironment();
+}
+
+/* ---------- electrical & drainage markers ---------- */
+function buildServices() {
+  if (servicesGroup) { scene.remove(servicesGroup); disposeGroup(servicesGroup); }
+  servicesGroup = new THREE.Group();
+  const e = project.services?.electrical, d = project.services?.drainage;
+  const H = project.wallHeight;
+  const box = (w, h, t, color) => new THREE.Mesh(new THREE.BoxGeometry(w, h, t), new THREE.MeshStandardMaterial({ color }));
+  const cyl = (r, h, color) => new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 16), new THREE.MeshStandardMaterial({ color }));
+
+  if (e?.visible) for (const it of e.items) {
+    let m;
+    if (it.type === 'light') {
+      m = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 12),
+        new THREE.MeshStandardMaterial({ color: 0xffe08a, emissive: 0xffcc55, emissiveIntensity: 0.8 }));
+      m.position.set(it.x, H - 0.15, -it.y);
+    } else if (it.type === 'outlet') { m = box(0.09, 0.09, 0.05, 0x38c172); m.position.set(it.x, 0.3, -it.y); }
+    else if (it.type === 'switch') { m = box(0.08, 0.12, 0.04, 0xff9f43); m.position.set(it.x, 1.2, -it.y); }
+    else if (it.type === 'db') { m = box(0.45, 0.6, 0.15, 0xbb3333); m.position.set(it.x, 1.6, -it.y); }
+    if (m) servicesGroup.add(m);
+  }
+
+  if (d?.visible) {
+    for (const l of d.lines) {
+      const g = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(l.pts[0].x, 0.06, -l.pts[0].y),
+        new THREE.Vector3(l.pts[1].x, 0.06, -l.pts[1].y),
+      ]);
+      servicesGroup.add(new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0xa5693a })));
+    }
+    for (const it of d.items) {
+      let m;
+      if (it.type === 'manhole') { m = cyl(0.35, 0.06, 0xa5693a); m.position.set(it.x, 0.03, -it.y); }
+      else if (it.type === 'downpipe') { m = cyl(0.05, H, 0x4aa8ff); m.position.set(it.x, H / 2, -it.y); }
+      else if (it.type === 'gully') { m = cyl(0.2, 0.1, 0x5ec4d8); m.position.set(it.x, 0.05, -it.y); }
+      else if (it.type === 'soil') { m = cyl(0.08, 0.3, 0xa5693a); m.position.set(it.x, 0.15, -it.y); }
+      if (m) servicesGroup.add(m);
+    }
+  }
+  scene.add(servicesGroup);
 }
 
 /* ---------- imported elevation drawings as vertical reference planes ---------- */
@@ -523,7 +565,7 @@ export function exportGLB() {
   return new Promise((resolve, reject) => {
     const group = new THREE.Group();
     group.name = 'ArchiStudio';
-    for (const g of [wallGroup, floorMesh, ceilingMesh, roomGroup, siteGroup]) {
+    for (const g of [wallGroup, floorMesh, ceilingMesh, roomGroup, siteGroup, servicesGroup]) {
       if (g) group.add(g.clone(true));
     }
     new GLTFExporter().parse(

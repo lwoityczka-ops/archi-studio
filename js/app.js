@@ -1,6 +1,7 @@
 // app.js — 2D plan editor, project state, undo, import/calibration, save/load, UI glue.
 import { init3D, setProject, rebuild3D, tick3D, setMode, setPreset, setSunTime, setSeason, setQuality, screenshot3D, resize3D, getSunDebug, setCameraView, exportGLB } from './viewer3d.js';
 import { downloadText, downloadBlob, buildDXF, buildAIBrief } from './exporters.js';
+import { autoElectrical, autoDrainage, servicesSchedule } from './services.js';
 import { geocodeAddress, elevationGrid } from './site.js';
 import { SEASONS, sunTimes, formatHour } from './solar.js';
 
@@ -22,6 +23,7 @@ const state = {
   site: null, // {address,lat,lon,size,interval,showContours,n,values,min,max}
   northDeg: 0, // manual north: clockwise angle of true north from the top of the plan
   elevations: [], // imported elevation drawings {id,side,name,dataURL,heightM,visible}
+  services: { electrical: { items: [], visible: true }, drainage: { items: [], lines: [], visible: true } },
 };
 let nextId = 1;
 const uid = () => nextId++;
@@ -172,6 +174,48 @@ function draw() {
   if (calPoints.length === 1) drawMeasureLine(calPoints[0], { x: mouse.wx, y: mouse.wy }, true, '#ffcc00');
 
   drawNorthArrow(W);
+  drawServices();
+}
+
+/* ---------- 2D services symbols ---------- */
+function drawServices() {
+  const e = state.services.electrical, d = state.services.drainage;
+  const sym = (x, y, drawFn) => { ctx.save(); ctx.translate(sx(x), sy(y)); drawFn(); ctx.restore(); };
+  if (e.visible) for (const it of e.items) {
+    sym(it.x, it.y, () => {
+      if (it.type === 'light') {
+        ctx.strokeStyle = '#ffd54a'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(0, 0, 6, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-4, -4); ctx.lineTo(4, 4); ctx.moveTo(-4, 4); ctx.lineTo(4, -4); ctx.stroke();
+      } else if (it.type === 'outlet') {
+        ctx.fillStyle = '#38c172'; ctx.fillRect(-3, -3, 6, 6);
+      } else if (it.type === 'switch') {
+        ctx.fillStyle = '#ff9f43';
+        ctx.beginPath(); ctx.moveTo(0, -5); ctx.lineTo(5, 4); ctx.lineTo(-5, 4); ctx.closePath(); ctx.fill();
+      } else if (it.type === 'db') {
+        ctx.fillStyle = '#ff5555'; ctx.fillRect(-6, -4, 12, 8);
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 7px Segoe UI'; ctx.textAlign = 'center'; ctx.fillText('DB', 0, 2.5);
+      }
+    });
+  }
+  if (d.visible) {
+    ctx.strokeStyle = '#a5693a'; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+    for (const l of d.lines) {
+      ctx.beginPath();
+      ctx.moveTo(sx(l.pts[0].x), sy(l.pts[0].y));
+      ctx.lineTo(sx(l.pts[1].x), sy(l.pts[1].y));
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    for (const it of d.items) {
+      sym(it.x, it.y, () => {
+        if (it.type === 'manhole') { ctx.strokeStyle = '#a5693a'; ctx.lineWidth = 2; ctx.strokeRect(-5, -5, 10, 10); }
+        else if (it.type === 'downpipe') { ctx.fillStyle = '#4aa8ff'; ctx.fillRect(-3, -3, 6, 6); }
+        else if (it.type === 'gully') { ctx.strokeStyle = '#5ec4d8'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(0, 0, 4, 0, Math.PI * 2); ctx.stroke(); }
+        else if (it.type === 'soil') { ctx.fillStyle = '#a5693a'; ctx.beginPath(); ctx.arc(0, 0, 4, 0, Math.PI * 2); ctx.fill(); }
+      });
+    }
+  }
 }
 
 // fixed north indicator — plan north defaults to up, adjustable via North ↻ (manual fallback)
@@ -648,7 +692,7 @@ function switchTab(to3D) {
 /* ---------- ribbon ---------- */
 function setRibbon(name) {
   document.querySelectorAll('.rtab').forEach(b => b.classList.toggle('active', b.dataset.ribbon === name));
-  for (const p of ['model', 'site', 'visualize', 'export', 'project'])
+  for (const p of ['model', 'site', 'visualize', 'services', 'export', 'project'])
     document.getElementById('ribbon-' + p).style.display = p === name ? '' : 'none';
 }
 document.querySelectorAll('.rtab').forEach(b => b.addEventListener('click', () => setRibbon(b.dataset.ribbon)));
@@ -858,6 +902,33 @@ $('btnCopyAI').onclick = async () => {
     downloadText(prompt, fileBase() + '_AI_prompt.txt');
     toast('Clipboard blocked — prompt downloaded as TXT instead');
   }
+};
+
+/* ================= SERVICES ASSISTANT ================= */
+$('btnAutoElec').onclick = () => {
+  const r = autoElectrical(state);
+  state.services.electrical.items = r.items;
+  if (is3D) rebuild3D();
+  toast(r.note + ' — lights, outlets, switches, DB (schematic)');
+};
+$('btnAutoDrain').onclick = () => {
+  const r = autoDrainage(state);
+  state.services.drainage.items = r.items;
+  state.services.drainage.lines = r.lines;
+  if (is3D) rebuild3D();
+  toast(r.note);
+};
+$('btnServicesClear').onclick = () => {
+  state.services.electrical.items = [];
+  state.services.drainage.items = []; state.services.drainage.lines = [];
+  if (is3D) rebuild3D();
+  toast('Services cleared');
+};
+$('visElec').addEventListener('change', () => { state.services.electrical.visible = $('visElec').checked; if (is3D) rebuild3D(); });
+$('visDrain').addEventListener('change', () => { state.services.drainage.visible = $('visDrain').checked; if (is3D) rebuild3D(); });
+$('btnSchedule').onclick = () => {
+  downloadText(servicesSchedule(state), fileBase() + '_services.md', 'text/markdown');
+  toast('Services schedule + design guidance downloaded');
 };
 
 /* ================= MANUAL NORTH + ELEVATION IMPORT + FLAT SITE ================= */

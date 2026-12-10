@@ -57,6 +57,18 @@ This feature needs internet (only while geocoding / downloading elevations). Sou
 - **Elevation drawing import** (Model ribbon) — import front/side elevation or section images (JPG/PNG), choose the side (**N / S / E / W**) and the real drawing height in metres. Each becomes a **vertical reference plane** on that side of the building in 3D — trace over it just like in Archicad/Revit. Manage them in the Project Browser (👁 show/hide, ✕ remove); they rotate with manual north and are saved in the project.
 - **Flat site (offline)** — no elevation download? Enter GPS + a known elevation (m ASL) and click **Flat site** to get an offline terrain for the sun study. Error messages suggest these fallbacks automatically when a download or address lookup fails.
 
+## Smart services assistant (ribbon → Services)
+
+A rule-based MEP assistant that enhances the building with schematic electrical and drainage layouts:
+
+- **⚡ Auto electrical** — a ceiling light per room, **2 socket outlets per room** on separate walls (300 mm AFF), a light switch beside every door (1 200 mm AFF), and a **distribution board** near the main entrance. Falls back to per-wall outlets if no rooms are named.
+- **💧 Auto drainage** — soil/waste points at wet rooms (Kitchen, Bathroom, Toilet, Laundry…), a **110 mm sewer trunk routed downhill using the real site terrain gradient** (or a default fall if no site), laterals with **manholes at every junction, the boundary and every 25 m**, plus **downpipes and gullies at external corners**.
+- **2D & 3D symbols** for every point, with per-system visibility toggles; everything is saved in the project.
+- **DXF export** includes `ELECTRICAL` and `DRAINAGE` layers with labels (MH, DP, SOCKET 300AFF…).
+- **📋 Schedule & guidance** downloads quantities (points, pipe lengths, manholes) **and SANS 10142-1 / 10400-P design guidance** — mounting heights, circuit rules, sewer gradients (1:60), manhole spacing, stormwater-away-from-foundations.
+
+Schematic design aid only — a registered electrician / engineer and the local authority must sign off before construction.
+
 ## Export center (ribbon → Export)
 
 | Export | Use it for |
