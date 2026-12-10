@@ -32,6 +32,7 @@
     <button class="rtab active" data-ribbon="model">Model</button>
     <button class="rtab" data-ribbon="site">Site</button>
     <button class="rtab" data-ribbon="visualize">Visualize</button>
+    <button class="rtab" data-ribbon="export">Export</button>
     <button class="rtab" data-ribbon="project">Project</button>
   </div>
 
@@ -98,6 +99,26 @@
       <button id="btnQuality" title="Toggle draft / high-quality render mode">✨ Quality: Draft</button>
       <button id="btnShot" title="Save the current 3D view as a PNG image">📸 Screenshot</button>
     </div>
+  </div>
+
+  <div class="ribbon-panel" id="ribbon-export" style="display:none">
+    <div class="rgroup">
+      <select id="shotScale" title="Render resolution multiplier">
+        <option value="1">PNG 1×</option>
+        <option value="2" selected>PNG 2×</option>
+        <option value="4">PNG 4×</option>
+      </select>
+      <button id="btnShotHQ" title="High-resolution render of the current 3D view">📸 Render</button>
+    </div>
+    <div class="rgroup">
+      <button id="btnExportGLB" title="3D model for Blender, Twinmotion, D5 Render, SketchUp viewers">🧊 Model .glb</button>
+      <button id="btnExportDXF" title="2D plan for Archicad, Revit, AutoCAD — walls, openings, room names, metres">📐 Plan .dxf</button>
+    </div>
+    <div class="rgroup">
+      <button id="btnExportAI" title="Download a ready-to-paste photorealistic enhancement brief generated from this model">🤖 AI brief .md</button>
+      <button id="btnCopyAI" title="Copy the AI enhancement prompt to the clipboard">📋 Copy prompt</button>
+    </div>
+    <span class="badge">GLB → Blender / Twinmotion / D5 · DXF → Archicad / Revit / AutoCAD · AI brief → Gemini “Nano Banana” / ChatGPT</span>
   </div>
 
   <div class="ribbon-panel" id="ribbon-project" style="display:none">

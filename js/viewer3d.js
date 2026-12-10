@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from '../lib/OrbitControls.js';
 import { PointerLockControls } from '../lib/PointerLockControls.js';
+import { GLTFExporter } from '../lib/exporters/GLTFExporter.js';
 import { buildSiteObject } from './site.js';
 import { SEASONS, solarPosition } from './solar.js';
 
@@ -458,13 +459,33 @@ export function tick3D() {
   renderer.render(scene, camera);
 }
 
-export function screenshot3D(name = 'render') {
+export function screenshot3D(name = 'render', scale = 1) {
+  const prevRatio = renderer.getPixelRatio();
+  if (scale > 1) renderer.setPixelRatio(Math.min(devicePixelRatio * scale, 4));
   renderer.render(scene, camera);
   renderer.domElement.toBlob(blob => {
+    if (scale > 1) { renderer.setPixelRatio(prevRatio); renderer.render(scene, camera); }
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = `${name}.png`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  });
+}
+
+/* ---------- GLB export: the actual model (walls, floor, ceiling, rooms, site) ---------- */
+export function exportGLB() {
+  return new Promise((resolve, reject) => {
+    const group = new THREE.Group();
+    group.name = 'ArchiStudio';
+    for (const g of [wallGroup, floorMesh, ceilingMesh, roomGroup, siteGroup]) {
+      if (g) group.add(g.clone(true));
+    }
+    new GLTFExporter().parse(
+      group,
+      result => resolve(result),   // ArrayBuffer (binary glTF)
+      err => reject(err),
+      { binary: true }
+    );
   });
 }

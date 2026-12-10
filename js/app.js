@@ -1,7 +1,10 @@
 // app.js — 2D plan editor, project state, undo, import/calibration, save/load, UI glue.
-import { init3D, setProject, rebuild3D, tick3D, setMode, setPreset, setSunTime, setSeason, setQuality, screenshot3D, resize3D, getSunDebug, setCameraView } from './viewer3d.js';
+import { init3D, setProject, rebuild3D, tick3D, setMode, setPreset, setSunTime, setSeason, setQuality, screenshot3D, resize3D, getSunDebug, setCameraView, exportGLB } from './viewer3d.js';
+import { downloadText, downloadBlob, buildDXF, buildAIBrief } from './exporters.js';
 import { geocodeAddress, elevationGrid } from './site.js';
 import { SEASONS, sunTimes, formatHour } from './solar.js';
+
+const $ = id => document.getElementById(id);
 
 /* ================= STATE ================= */
 const state = {
@@ -621,7 +624,7 @@ function switchTab(to3D) {
 /* ---------- ribbon ---------- */
 function setRibbon(name) {
   document.querySelectorAll('.rtab').forEach(b => b.classList.toggle('active', b.dataset.ribbon === name));
-  for (const p of ['model', 'site', 'visualize', 'project'])
+  for (const p of ['model', 'site', 'visualize', 'export', 'project'])
     document.getElementById('ribbon-' + p).style.display = p === name ? '' : 'none';
 }
 document.querySelectorAll('.rtab').forEach(b => b.addEventListener('click', () => setRibbon(b.dataset.ribbon)));
@@ -785,9 +788,55 @@ document.getElementById('btnQuality').onclick = e => {
 };
 document.getElementById('btnShot').onclick = () => { screenshot3D(state.projectName.replace(/\s+/g, '_')); toast('Render saved as PNG'); };
 
-/* ================= SITE & CONTOURS ================= */
-const $ = id => document.getElementById(id);
+/* ================= EXPORT CENTER ================= */
+const fileBase = () => state.projectName.replace(/\s+/g, '_');
 
+$('btnShotHQ').onclick = () => {
+  if (!is3D) { toast('Switch to 3D first, frame your view, then render'); switchTab(true); return; }
+  screenshot3D(fileBase(), parseInt($('shotScale').value, 10));
+  toast('High-res PNG render downloaded');
+};
+
+$('btnExportGLB').onclick = async () => {
+  if (!state.walls.length) { toast('Draw some walls first'); return; }
+  try {
+    if (!is3D) switchTab(true);
+    const buf = await exportGLB();
+    downloadBlob(new Blob([buf], { type: 'model/gltf-binary' }), fileBase() + '.glb');
+    toast('GLB model downloaded — open in Blender, Twinmotion or D5');
+  } catch (err) { toast('GLB export failed: ' + err.message); }
+};
+
+$('btnExportDXF').onclick = () => {
+  if (!state.walls.length) { toast('Draw some walls first'); return; }
+  downloadText(buildDXF(state), fileBase() + '.dxf', 'application/dxf');
+  toast('DXF plan downloaded — import into Archicad / Revit / AutoCAD (metres)');
+};
+
+const aiBrief = () => buildAIBrief(state, {
+  season: $('seasonSel').value,
+  hours: 4 + $('sunSlider').value / 100 * 16,
+  preset: $('presetSel').value,
+  quality: highQ ? 'high' : 'draft',
+});
+
+$('btnExportAI').onclick = () => {
+  downloadText(aiBrief(), fileBase() + '_AI_brief.md', 'text/markdown');
+  toast('AI brief downloaded — attach your PNG render in Gemini / ChatGPT and paste the prompt');
+};
+
+$('btnCopyAI').onclick = async () => {
+  const prompt = aiBrief().split('## PASTE THIS PROMPT (with the render attached)')[1].split('---')[0].trim();
+  try {
+    await navigator.clipboard.writeText(prompt);
+    toast('AI prompt copied — paste it with your render in Nano Banana / Gemini');
+  } catch {
+    downloadText(prompt, fileBase() + '_AI_prompt.txt');
+    toast('Clipboard blocked — prompt downloaded as TXT instead');
+  }
+};
+
+/* ================= SITE & CONTOURS ================= */
 $('btnGeocode').onclick = async () => {
   const q = $('siteAddress').value.trim();
   if (!q) { toast('Type an address first'); return; }

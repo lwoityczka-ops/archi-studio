@@ -51,6 +51,20 @@ This feature needs internet (only while geocoding / downloading elevations). Sou
 - Geocoding: Nominatim — data © OpenStreetMap contributors, ODbL.
 - Elevation: Mapzen Terrarium terrain tiles, AWS Open Data Registry.
 
+## Export center (ribbon → Export)
+
+| Export | Use it for |
+|---|---|
+| **PNG render (1× / 2× / 4×)** | High-resolution image of the current 3D view — client proposals, visual checks |
+| **Model .glb** | The real 3D model (walls, openings, floor, ceiling, rooms, site terrain) — open in Blender, Twinmotion, D5 Render, SketchUp viewers, Windows 3D Viewer |
+| **Plan .dxf** | 2D CAD plan in **metres** — walls on `WALLS`, openings on `OPENINGS`, room names on `ROOMS` — import into Archicad, Revit, AutoCAD |
+| **AI brief .md / Copy prompt** | A ready-to-paste **photorealistic enhancement prompt generated from your actual model** (geometry, materials, rooms, site, solstice sun) for Gemini **"Nano Banana"**, ChatGPT and other image LLMs |
+
+**AI workflow:** Export a PNG render → attach it in Gemini / ChatGPT → paste the copied prompt.
+The LLM is instructed to keep your exact geometry, openings and camera angle while adding
+photorealistic materials, furniture, landscaping and correct hemisphere-specific shadows.
+The brief also includes a project-facts table and iteration tips (dusk variants, style changes).
+
 ## Geographic sun study & compass
 
 - The sun follows **real solar geometry**: once a site is set, its latitude drives the sun path (Johannesburg is the default until then).
