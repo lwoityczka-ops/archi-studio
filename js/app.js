@@ -1,5 +1,6 @@
 // app.js — 2D plan editor, project state, undo, import/calibration, save/load, UI glue.
 import { init3D, setProject, rebuild3D, tick3D, setMode, setPreset, setSun, setQuality, screenshot3D, resize3D } from './viewer3d.js';
+import { geocodeAddress, elevationGrid } from './site.js';
 
 /* ================= STATE ================= */
 const state = {
@@ -14,6 +15,7 @@ const state = {
   rooms: [],    // {id,x,y,name,color}
   planImage: null, // {dataURL,w,h}
   imgMetersPerPixel: null, // calibration; null = assume image is 12 m wide
+  site: null, // {address,lat,lon,size,interval,showContours,n,values,min,max}
 };
 let nextId = 1;
 const uid = () => nextId++;
@@ -598,6 +600,7 @@ document.getElementById('fileLoad').addEventListener('change', async e => {
   for (const k of Object.keys(state)) if (k in d) state[k] = d[k];
   nextId = d.nextId || 1000;
   await loadPlanImage();
+  syncSiteUI();
   selection = null; pendingWall = null;
   updateProps(); scheduleRebuild();
   if (is3D) rebuild3D();
@@ -675,8 +678,73 @@ document.getElementById('btnQuality').onclick = e => {
 };
 document.getElementById('btnShot').onclick = () => { screenshot3D(state.projectName.replace(/\s+/g, '_')); toast('Render saved as PNG'); };
 
+/* ================= SITE & CONTOURS ================= */
+const $ = id => document.getElementById(id);
+
+$('btnGeocode').onclick = async () => {
+  const q = $('siteAddress').value.trim();
+  if (!q) { toast('Type an address first'); return; }
+  $('btnGeocode').disabled = true;
+  try {
+    const r = await geocodeAddress(q);
+    $('siteLat').value = r.lat.toFixed(6);
+    $('siteLon').value = r.lon.toFixed(6);
+    toast('Found: ' + r.label.slice(0, 80));
+  } catch (err) { toast(err.message); }
+  finally { $('btnGeocode').disabled = false; }
+};
+
+$('btnSite').onclick = async () => {
+  const lat = parseFloat($('siteLat').value), lon = parseFloat($('siteLon').value);
+  if (!(lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180)) {
+    toast('Enter valid GPS coordinates (or use Find address)'); return;
+  }
+  const size = parseInt($('siteSize').value, 10);
+  const interval = parseFloat($('siteInterval').value);
+  $('btnSite').disabled = true;
+  $('btnSite').textContent = '⏳ Downloading elevation…';
+  try {
+    const g = await elevationGrid(lat, lon, size);
+    state.site = {
+      address: $('siteAddress').value.trim(), lat, lon, size, interval,
+      showContours: $('siteContours').checked,
+      n: g.n, values: g.values, min: g.min, max: g.max,
+    };
+    toast(`Site ready — elevation ${g.min.toFixed(0)}–${g.max.toFixed(0)} m above sea level`);
+    if (!is3D) switchTab(true); else rebuild3D();
+  } catch (err) { toast(err.message); }
+  finally { $('btnSite').disabled = false; $('btnSite').textContent = '🌍 Build site & contours'; }
+};
+
+$('btnSiteClear').onclick = () => {
+  state.site = null;
+  if (is3D) rebuild3D();
+  toast('Site removed');
+};
+
+$('siteContours').addEventListener('change', () => {
+  if (state.site) { state.site.showContours = $('siteContours').checked; if (is3D) rebuild3D(); }
+});
+
+function syncSiteUI() {
+  if (!state.site) return;
+  $('siteAddress').value = state.site.address || '';
+  $('siteLat').value = state.site.lat;
+  $('siteLon').value = state.site.lon;
+  $('siteSize').value = state.site.size;
+  $('siteInterval').value = state.site.interval;
+  $('siteContours').checked = state.site.showContours !== false;
+}
+
 /* ================= BOOT ================= */
 setTool('select');
 init3D(document.getElementById('view3d'));
 setProject(state);
 updateProps();
+
+// scripting / diagnostics hook
+window.archiStudio = {
+  state,
+  rebuild3D: () => rebuild3D(),
+  renderOnce: () => tick3D(),
+};

@@ -30,6 +30,22 @@ Requires Node.js (any recent version). No `npm install` needed — zero dependen
    - **Screenshot** exports the current view as a PNG to show or send to the customer.
 8. **Save** downloads a `.astudio.json` project file (including the imported plan image). **Open** restores it later.
 
+## Site & contours (real-world terrain)
+
+1. Open the **Site & Contours** panel.
+2. Type a **Google-style address** and click **Find address**, or enter **GPS coordinates** (latitude / longitude) directly.
+3. Choose the site size (200 / 400 / 800 m) and contour interval (0.5–5 m).
+4. Click **Build site & contours** — the app downloads real elevation data and generates a 3D terrain mesh with contour lines and a red site marker under your building. The building floor automatically sits at the site-centre elevation.
+5. The site is saved inside your project file, so it reloads **without another download**.
+
+This feature needs internet (only while geocoding / downloading elevations). Sources, no API keys needed:
+- Geocoding: Nominatim — data © OpenStreetMap contributors, ODbL.
+- Elevation: Mapzen Terrarium terrain tiles, AWS Open Data Registry.
+
+## Commercial use
+
+**Yes — commercial use is allowed.** ArchiStudio is released under the **MIT License** (see `LICENSE`): you may use it for paid client presentations, commercial projects, modify it, and distribute it, with no royalties. Keep the license file and the OpenStreetMap / elevation-data attribution (already shown in the Site panel) with the app.
+
 ## 2D editing tips
 
 - **Select (V)**: drag green endpoints to reshape walls, drag a wall body to move it, **Del** to delete.

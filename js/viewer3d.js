@@ -2,10 +2,12 @@
 import * as THREE from 'three';
 import { OrbitControls } from '../lib/OrbitControls.js';
 import { PointerLockControls } from '../lib/PointerLockControls.js';
+import { buildSiteObject } from './site.js';
 
 let renderer, scene, camera, orbit, walk;
 let sunLight, hemiLight, ambientLight, floorMesh, ceilingMesh;
 let wallGroup, roomGroup, lightGroup;
+let siteGroup = null, siteSig = '';
 let project = null;
 let quality = 'draft';
 let preset = 'day';
@@ -43,7 +45,7 @@ export function init3D(container) {
   container.appendChild(renderer.domElement);
 
   scene = new THREE.Scene();
-  camera = new THREE.PerspectiveCamera(60, container.clientWidth / container.clientHeight, 0.05, 500);
+  camera = new THREE.PerspectiveCamera(60, container.clientWidth / container.clientHeight, 0.05, 3000);
 
   hemiLight = new THREE.HemisphereLight(0xffffff, 0x445566, 0.6);
   scene.add(hemiLight);
@@ -228,7 +230,21 @@ export function rebuild3D() {
   orbit.target.copy(new THREE.Vector3(c.x, project.wallHeight / 2, c.z));
   camera.position.set(c.x + Math.max(9, (b.maxX - b.minX) * 1.4), project.wallHeight * 3.2, c.z + Math.max(9, (b.maxY - b.minY) * 1.6));
 
+  syncSite();
   applyEnvironment();
+}
+
+/* ---------- site terrain ---------- */
+function syncSite() {
+  const s = project.site;
+  const sig = s ? [s.lat, s.lon, s.size, s.interval, s.showContours, s.n, s.min, s.max].join('|') : '';
+  if (sig === siteSig) return;
+  siteSig = sig;
+  if (siteGroup) { scene.remove(siteGroup); disposeGroup(siteGroup); siteGroup = null; }
+  if (s) {
+    siteGroup = buildSiteObject(s, s.showContours !== false);
+    scene.add(siteGroup);
+  }
 }
 
 function disposeGroup(g) {
@@ -244,7 +260,9 @@ function applyEnvironment() {
   const P = PRESETS[preset] || PRESETS.day;
 
   scene.background = new THREE.Color(P.bg);
-  scene.fog = new THREE.Fog(P.bg, P.fog[0], P.fog[1]);
+  scene.fog = project.site
+    ? new THREE.Fog(P.bg, 60, Math.max(600, project.site.size * 2.2))
+    : new THREE.Fog(P.bg, P.fog[0], P.fog[1]);
   renderer.toneMappingExposure = P.exp;
 
   // sun position from slider: east -> west arc

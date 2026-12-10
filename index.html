@@ -90,6 +90,33 @@
     </select>
   </label>
 
+  <h3>Site &amp; Contours</h3>
+  <label>Address / place <input id="siteAddress" type="text" placeholder="e.g. 12 Main Rd, Sandton"></label>
+  <button id="btnGeocode" title="Look up GPS coordinates for the address (OpenStreetMap)">🔎 Find address</button>
+  <div class="row2">
+    <label>Latitude <input id="siteLat" type="text" placeholder="-26.1076"></label>
+    <label>Longitude <input id="siteLon" type="text" placeholder="28.0567"></label>
+  </div>
+  <label>Site size
+    <select id="siteSize">
+      <option value="200">200 × 200 m</option>
+      <option value="400" selected>400 × 400 m</option>
+      <option value="800">800 × 800 m</option>
+    </select>
+  </label>
+  <label>Contour interval
+    <select id="siteInterval">
+      <option value="0.5">0.5 m</option>
+      <option value="1" selected>1 m</option>
+      <option value="2">2 m</option>
+      <option value="5">5 m</option>
+    </select>
+  </label>
+  <label class="check"><input type="checkbox" id="siteContours" checked> Show contour lines</label>
+  <button id="btnSite" title="Fetch real elevation data and build the 3D site with contours">🌍 Build site &amp; contours</button>
+  <button id="btnSiteClear">✖ Remove site</button>
+  <div class="muted small">Needs internet. Geocoding © OpenStreetMap contributors (ODbL). Elevation: Mapzen terrain tiles, AWS Open Data.</div>
+
   <h3>Selection</h3>
   <div id="selInfo" class="muted">Nothing selected.</div>
 
