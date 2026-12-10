@@ -3,6 +3,7 @@ import { init3D, setProject, rebuild3D, tick3D, setMode, setPreset, setSunTime, 
 import { downloadText, downloadBlob, buildDXF, buildAIBrief } from './exporters.js';
 import { autoElectrical, autoDrainage, servicesSchedule } from './services.js';
 import { autoParking } from './parking.js';
+import { parseSchedule, generateLayout } from './layoutgen.js';
 import { geocodeAddress, elevationGrid } from './site.js';
 import { SEASONS, sunTimes, formatHour } from './solar.js';
 
@@ -552,7 +553,8 @@ canvas.addEventListener('dblclick', e => {
 /* ================= KEYBOARD ================= */
 addEventListener('keydown', e => {
   if (document.getElementById('dlg').style.display !== 'none') return;
-  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  if (document.getElementById('sketchDlg').style.display !== 'none') return;
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); document.getElementById('btnSave').click(); return; }
   if (e.key.toLowerCase() === 'f' && !e.ctrlKey && !e.metaKey) { zoomFit(); return; }
   if (is3D) return;
@@ -933,6 +935,37 @@ $('btnCopyAI').onclick = async () => {
     downloadText(prompt, fileBase() + '_AI_prompt.txt');
     toast('Clipboard blocked — prompt downloaded as TXT instead');
   }
+};
+
+/* ================= SKETCH TO PLAN ================= */
+$('btnSketch').onclick = () => { $('sketchDlg').style.display = ''; };
+$('sketchClose').onclick = () => { $('sketchDlg').style.display = 'none'; };
+$('btnSketchImage').onclick = () => {
+  $('sketchDlg').style.display = 'none';
+  $('fileImport').click(); // existing import flow: image underlay + calibrate
+};
+
+$('btnGenLayout').onclick = () => {
+  const { rooms, errors } = parseSchedule($('roomSchedule').value);
+  if (errors.length) { toast('Could not read: "' + errors[0] + '" — use e.g. Room 1: 4 x 5'); return; }
+  if (!rooms.length) { toast('Add at least one room with dimensions'); return; }
+  const gen = generateLayout(rooms, nextId);
+  if (!gen.walls.length) { toast('Nothing to generate — check the schedule'); return; }
+
+  pushUndo(); // one undo restores the previous model
+  const palette = ['#7fb3fa', '#fac97f', '#9be29b', '#e79bf0', '#f09b9b', '#9be2dd'];
+  state.walls = gen.walls;
+  state.doors = gen.doors;
+  state.windows = gen.windows;
+  state.rooms = gen.rooms.map((r, i) => ({ id: r.id, x: r.x, y: r.y, name: r.name, color: palette[i % palette.length] }));
+  nextId = gen.nextId;
+  selection = null;
+
+  $('sketchDlg').style.display = 'none';
+  if (is3D) switchTab(false);
+  zoomFit();
+  updateProps();
+  toast(`Layout generated: ${state.rooms.length} spaces · ${state.walls.length} walls · ${gen.totalArea.toFixed(1)} m² — export DXF for AutoCAD/Revit`);
 };
 
 /* ================= SERVICES ASSISTANT ================= */

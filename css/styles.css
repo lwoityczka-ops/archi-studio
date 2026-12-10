@@ -124,6 +124,12 @@ kbd { background: var(--panel2); border: 1px solid var(--line); border-radius: 4
 }
 .dlg { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; width: 260px; display: flex; flex-direction: column; gap: 10px; }
 .dlg label { color: var(--muted); font-size: 12px; }
+.dlg-wide { width: 480px; }
+.dlg-wide h3 { font-size: 15px; }
+#roomSchedule {
+  background: var(--panel2); color: var(--text); border: 1px solid var(--line);
+  border-radius: 6px; padding: 8px; font: 13px/1.6 Consolas, monospace; resize: vertical;
+}
 .dlg input { font-size: 16px; padding: 8px; }
 .dlg-btns { display: flex; gap: 8px; justify-content: flex-end; }
 #dlgOk { background: var(--accent); border-color: var(--accent); color: #fff; }

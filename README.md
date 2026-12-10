@@ -4,6 +4,24 @@
 
 Runs entirely in your browser on your laptop. No installation, no cloud, no account — all libraries are bundled locally so it also works **offline**.
 
+## Sketch to Plan (hand-drawn sketches + written dimensions)
+
+Model ribbon → **✏️ Sketch to plan**:
+
+1. **Import a photo of your hand-drawn sketch** (optional) — it becomes an underlay; use **Calibrate** on any dimension written on the sketch to set true scale.
+2. **Type the room schedule** exactly as noted on the drawing, one room per line:
+   ```
+   Room 1: 4 x 5
+   Room 2: 3.5 x 4
+   Boardroom: 6 x 8
+   Kitchen: 3 x 4
+   Bathroom: 2.5 x 3
+   Passage: 1.5 x 10
+   ```
+   Flexible input: `Room 1 4x5`, `Boardroom 6×8`, decimal commas, `#` comments all work.
+3. **Generate layout** — ArchiStudio builds a **dimensionally accurate model**: a double-loaded corridor with rooms on both sides of the passage, a door from every room to the passage, an exterior window per room, a main entrance, and named room labels with floor areas. Everything remains fully editable (drag, resize, delete, undo).
+4. **Export DXF** for **AutoCAD / Revit**, GLB for 3D tools, or render PNGs / AI briefs for clients.
+
 ## BIM-style workspace (Archicad / Revit familiar layout)
 
 - **Ribbon tabs** (Revit-style): **Model** (import, calibrate, undo, grid, zoom fit), **Site** (address/GPS, contours), **Visualize** (orbit/walk, sun study, presets, screenshots), **Project** (name, license).
