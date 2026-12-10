@@ -132,7 +132,14 @@ kbd { background: var(--panel2); border: 1px solid var(--line); border-radius: 4
 }
 .dlg input { font-size: 16px; padding: 8px; }
 .dlg-btns { display: flex; gap: 8px; justify-content: flex-end; }
-#dlgOk { background: var(--accent); border-color: var(--accent); color: #fff; }
+#dlgOk, #btnImportConfirm { background: var(--accent); border-color: var(--accent); color: #fff; }
+#importDlg .dlg-wide { width: 540px; max-width: calc(100vw - 32px); max-height: calc(100vh - 32px); overflow-y: auto; }
+#importDlg .row2 { margin: 8px 0; }
+#importDlg .row2 label { display: flex; flex-direction: column; gap: 4px; }
+#importDlg input[type=text], #importDlg input[type=number], #importDlg select { width: 100%; margin-top: 4px; }
+.import-summary { background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 8px; margin: 8px 0; color: var(--muted); font-size: 11px; line-height: 1.55; max-height: 150px; overflow-y: auto; white-space: pre-wrap; }
+.import-error { background: rgba(255,85,85,.12); border: 1px solid #a54545; border-radius: 6px; padding: 8px; color: #ffaaaa; font-size: 12px; }
+button:disabled { opacity: .55; cursor: wait; }
 
 /* ---------- toasts ---------- */
 #toasts { position: fixed; bottom: 40px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 6px; z-index: 200; }

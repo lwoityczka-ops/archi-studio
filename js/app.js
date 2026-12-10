@@ -4,6 +4,7 @@ import { downloadText, downloadBlob, buildDXF, buildAIBrief } from './exporters.
 import { autoElectrical, autoDrainage, servicesSchedule } from './services.js';
 import { autoParking } from './parking.js';
 import { parseSchedule, generateLayout } from './layoutgen.js';
+import { inspectPDF, renderPDFPage, parseDXF } from './importers.js';
 import { REGIONS, regionOf } from './regions.js';
 import { geocodeAddress, elevationGrid } from './site.js';
 import { SEASONS, sunTimes, formatHour } from './solar.js';
@@ -24,6 +25,7 @@ const state = {
   rooms: [],    // {id,x,y,name,color}
   planImage: null, // {dataURL,w,h}
   imgMetersPerPixel: null, // calibration; null = assume image is 12 m wide
+  importMeta: null, // source format, PDF page or DXF units/layers/warnings
   site: null, // {address,lat,lon,size,interval,showContours,n,values,min,max}
   northDeg: 0, // manual north: clockwise angle of true north from the top of the plan
   elevations: [], // imported elevation drawings {id,side,name,dataURL,heightM,visible}
@@ -38,7 +40,7 @@ function snapshot() {
   return JSON.stringify({
     walls: state.walls, doors: state.doors, windows: state.windows,
     rooms: state.rooms, wallHeight: state.wallHeight, wallThickness: state.wallThickness,
-    imgMetersPerPixel: state.imgMetersPerPixel, planImage: state.planImage,
+    imgMetersPerPixel: state.imgMetersPerPixel, planImage: state.planImage, importMeta: state.importMeta,
   });
 }
 function pushUndo() { undoStack.push(snapshot()); if (undoStack.length > 60) undoStack.shift(); }
@@ -633,7 +635,7 @@ function updateBrowser() {
 
   html += `<div class="bgroup">Walls (${state.walls.length})</div>`;
   state.walls.forEach((w, i) => {
-    html += item('wall', w.id, `🧱 Wall ${i + 1} — ${Math.hypot(w.x2 - w.x1, w.y2 - w.y1).toFixed(2)} m`);
+    html += item('wall', w.id, `🧱 Wall ${i + 1} — ${Math.hypot(w.x2 - w.x1, w.y2 - w.y1).toFixed(2)} m${w.layer ? ' · ' + w.layer : ''}`);
   });
   html += `<div class="bgroup">Doors (${state.doors.length}) · Windows (${state.windows.length})</div>`;
   state.doors.forEach((d, i) => html += item('door', d.id, `🚪 Door ${i + 1} — ${d.width.toFixed(2)} m`));
@@ -695,9 +697,11 @@ document.getElementById('viewcube').addEventListener('click', e => {
 });
 
 function updateProps() {
-  document.getElementById('scaleBadge').textContent = state.planImage
-    ? (state.imgMetersPerPixel ? 'scale: calibrated ✓' : 'scale: assumed (calibrate!)')
-    : 'scale: not set';
+  document.getElementById('scaleBadge').textContent = state.importMeta?.kind === 'dxf'
+    ? `DXF: ${state.importMeta.unitLabel} → m ✓`
+    : state.planImage
+      ? (state.imgMetersPerPixel ? 'scale: calibrated ✓' : 'scale: assumed (calibrate!)')
+      : 'scale: not set';
   updateStats(); updateSelInfo();
 }
 
@@ -800,6 +804,7 @@ document.getElementById('fileLoad').addEventListener('change', async e => {
   pushUndo();
   const d = JSON.parse(await f.text());
   for (const k of Object.keys(state)) if (k in d) state[k] = d[k];
+  if (!('importMeta' in d)) state.importMeta = null;
   nextId = d.nextId || 1000;
   await loadPlanImage();
   syncSiteUI();
@@ -812,17 +817,148 @@ document.getElementById('fileLoad').addEventListener('change', async e => {
 });
 
 document.getElementById('btnImport').onclick = () => document.getElementById('fileImport').click();
-document.getElementById('fileImport').addEventListener('change', async e => {
-  const f = e.target.files[0]; if (!f) return;
-  const dataURL = await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(f); });
+
+let pendingImport = null;
+function importError(message = '') {
+  $('importError').textContent = message;
+  $('importError').style.display = message ? '' : 'none';
+}
+function setImportBusy(busy) {
+  $('btnImportConfirm').disabled = busy;
+  $('btnImportCancel').disabled = busy;
+  $('btnImportConfirm').textContent = busy ? 'Importing…' : 'Import';
+}
+function closeImportDialog() {
+  if (pendingImport?.pdf) pendingImport.pdf.destroy().catch(() => {});
+  pendingImport = null;
+  $('importDlg').style.display = 'none';
+  importError();
+  setImportBusy(false);
+}
+function dxfOptions() {
+  return {
+    unitOverride: $('dxfUnit').value,
+    layerFilter: $('dxfLayerFilter').value.split(',').map(s => s.trim()).filter(Boolean),
+  };
+}
+function refreshDXFPreview() {
+  if (pendingImport?.kind !== 'dxf') return;
+  importError();
+  try {
+    const result = parseDXF(pendingImport.text, dxfOptions());
+    pendingImport.preview = result;
+    const s = result.stats;
+    const lines = [
+      `Units: ${s.detectedUnit} → ${s.unitLabel}${s.unitAssumed ? ' (assumed)' : ''}`,
+      `Geometry: ${s.importedSegments} of ${s.totalSegments} supported segments · ${s.widthM.toFixed(2)} × ${s.heightM.toFixed(2)} m`,
+      `Layers: ${s.layers.join(', ') || '—'}`,
+      ...result.warnings.map(w => `⚠ ${w}`),
+    ];
+    $('dxfSummary').textContent = lines.join('\n');
+  } catch (err) {
+    pendingImport.preview = null;
+    $('dxfSummary').textContent = 'Choose a manual unit override or check the layer filter.';
+    importError(err.message || String(err));
+  }
+}
+async function importImageFile(file) {
+  const dataURL = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error('Could not read the image file'));
+    reader.readAsDataURL(file);
+  });
   pushUndo();
   state.planImage = { dataURL, w: 0, h: 0 };
+  state.imgMetersPerPixel = null;
+  state.importMeta = { kind: 'image', name: file.name };
   await loadPlanImage();
-  updateProps();
+  updateProps(); zoomFit();
   toast('Plan imported — now use Calibrate to set real-world scale');
   setTool('calibrate');
-  e.target.value = '';
+}
+
+document.getElementById('fileImport').addEventListener('change', async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const extension = file.name.split('.').pop().toLowerCase();
+    if (extension === 'pdf' || file.type === 'application/pdf') {
+      const inspected = await inspectPDF(file);
+      pendingImport = { kind: 'pdf', file, ...inspected };
+      $('importTitle').textContent = '📄 Import PDF drawing';
+      $('importFileName').textContent = file.name;
+      $('pdfImportOptions').style.display = '';
+      $('dxfImportOptions').style.display = 'none';
+      $('pdfPage').max = inspected.numPages;
+      $('pdfPage').value = 1;
+      $('pdfPageInfo').textContent = `${inspected.numPages} page${inspected.numPages === 1 ? '' : 's'} found. Large sheets are automatically capped at 4096 px.`;
+      $('importDlg').style.display = '';
+    } else if (extension === 'dxf') {
+      pendingImport = { kind: 'dxf', file, text: await file.text(), preview: null };
+      $('importTitle').textContent = '📐 Import ASCII DXF linework';
+      $('importFileName').textContent = file.name;
+      $('pdfImportOptions').style.display = 'none';
+      $('dxfImportOptions').style.display = '';
+      $('dxfUnit').value = 'auto';
+      $('dxfLayerFilter').value = '';
+      $('dxfMode').value = 'append';
+      $('importDlg').style.display = '';
+      refreshDXFPreview();
+    } else if (file.type.startsWith('image/') || /^(jpe?g|png|gif|webp|bmp)$/.test(extension)) {
+      await importImageFile(file);
+    } else {
+      throw new Error('Choose a JPG, PNG, PDF or ASCII DXF file.');
+    }
+  } catch (err) {
+    if (pendingImport?.pdf) pendingImport.pdf.destroy().catch(() => {});
+    pendingImport = null;
+    $('importDlg').style.display = 'none';
+    toast(err.message || String(err));
+  } finally {
+    e.target.value = '';
+  }
 });
+
+$('dxfUnit').addEventListener('change', refreshDXFPreview);
+$('dxfLayerFilter').addEventListener('change', refreshDXFPreview);
+$('btnImportCancel').onclick = closeImportDialog;
+$('btnImportConfirm').onclick = async () => {
+  const current = pendingImport;
+  if (!current) return;
+  importError(); setImportBusy(true);
+  try {
+    if (current.kind === 'pdf') {
+      const rendered = await renderPDFPage(current.pdf, Number($('pdfPage').value), Number($('pdfScale').value));
+      pushUndo();
+      state.planImage = { dataURL: rendered.dataURL, w: rendered.w, h: rendered.h };
+      state.imgMetersPerPixel = null;
+      state.importMeta = { kind: 'pdf', name: current.file.name, page: rendered.page, numPages: rendered.numPages, resolutionScale: rendered.scale };
+      await loadPlanImage();
+      updateProps(); zoomFit(); setTool('calibrate');
+      toast(`PDF page ${rendered.page} imported — calibrate one known dimension`);
+    } else {
+      const result = parseDXF(current.text, dxfOptions());
+      pushUndo();
+      if ($('dxfMode').value === 'replace') {
+        state.walls = []; state.doors = []; state.windows = []; selection = null;
+      }
+      const imported = result.walls.map(w => ({ ...w, id: uid() }));
+      state.walls.push(...imported);
+      state.importMeta = {
+        kind: 'dxf', name: current.file.name, unit: result.stats.unit,
+        unitLabel: result.stats.unitLabel, unitAssumed: result.stats.unitAssumed,
+        layers: result.stats.layers, importedSegments: imported.length, warnings: result.warnings,
+      };
+      rebuildAndRedraw(); updateProps(); zoomFit(); setTool('select');
+      toast(`Imported ${imported.length} DXF segments from ${result.stats.unitLabel}${result.warnings.length ? ` · ${result.warnings.length} warning(s)` : ''}`);
+    }
+    closeImportDialog();
+  } catch (err) {
+    importError(err.message || String(err));
+    setImportBusy(false);
+  }
+};
 
 function loadPlanImage() {
   return new Promise(res => {

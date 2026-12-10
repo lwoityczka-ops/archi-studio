@@ -22,7 +22,7 @@
     <button id="btnSave" title="Save project — Ctrl+S">💾 Save</button>
     <button id="btnLoad" title="Open a project file">📂 Open</button>
     <input type="file" id="fileLoad" accept=".json,application/json" hidden>
-    <input type="file" id="fileImport" accept="image/*" hidden>
+    <input type="file" id="fileImport" accept="image/*,.pdf,application/pdf,.dxf" hidden>
   </div>
 </header>
 
@@ -39,7 +39,7 @@
 
   <div class="ribbon-panel" id="ribbon-model">
     <div class="rgroup">
-      <button id="btnImport" title="Import a floorplan image (JPG/PNG) and calibrate its scale">📥 Import Plan</button>
+      <button id="btnImport" title="Import JPG/PNG, a PDF drawing page, or editable ASCII DXF linework">📥 Import Plan</button>
       <button id="btnCalibrate" class="tool" data-tool="calibrate" title="Click two points on an imported plan, then type the real distance">📏 Calibrate</button>
       <span id="scaleBadge" class="badge">scale: not set</span>
       <button id="btnSketch" title="Hand-drawn sketch + written room dimensions → accurate CAD layout">✏️ Sketch to plan</button>
@@ -297,6 +297,36 @@ Passage: 1.5 x 10</textarea>
     <div class="dlg-btns">
       <button id="btnGenLayout">🧱 Generate layout</button>
       <button id="sketchClose">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- PDF / DXF import options -->
+<div id="importDlg" class="dlg-overlay" style="display:none">
+  <div class="dlg dlg-wide">
+    <h3 id="importTitle" style="margin-bottom:4px">Import plan</h3>
+    <div id="importFileName" class="muted small"></div>
+    <div id="pdfImportOptions" style="display:none">
+      <div class="row2">
+        <label>PDF page<input id="pdfPage" type="number" min="1" value="1"></label>
+        <label>Drawing resolution<select id="pdfScale"><option value="1.5">Standard</option><option value="2" selected>High</option><option value="3">Ultra</option></select></label>
+      </div>
+      <div id="pdfPageInfo" class="muted small"></div>
+      <div class="muted small">The selected vector/raster PDF page becomes a high-resolution image underlay. Use <b>Calibrate</b> with one known dimension after import; PDF geometry is not converted into walls.</div>
+    </div>
+    <div id="dxfImportOptions" style="display:none">
+      <div class="row2">
+        <label>Source units<select id="dxfUnit"><option value="auto">Auto ($INSUNITS)</option><option value="m">Metres</option><option value="mm">Millimetres</option><option value="cm">Centimetres</option><option value="in">Inches</option><option value="ft">Feet</option><option value="km">Kilometres</option></select></label>
+        <label>Existing geometry<select id="dxfMode"><option value="append">Append to model</option><option value="replace">Replace walls/openings</option></select></label>
+      </div>
+      <label>Layer filter (optional, comma-separated)<input id="dxfLayerFilter" type="text" placeholder="All supported layers"></label>
+      <div id="dxfSummary" class="import-summary"></div>
+      <div class="muted small">Supported: LINE, LWPOLYLINE, POLYLINE, CIRCLE and ARC. Segments become editable walls on their original layer names. Blocks, hatches and other unsupported entities are reported; text/dimensions are not converted into semantic BIM objects.</div>
+    </div>
+    <div id="importError" class="import-error" style="display:none"></div>
+    <div class="dlg-btns">
+      <button id="btnImportConfirm">Import</button>
+      <button id="btnImportCancel">Cancel</button>
     </div>
   </div>
 </div>

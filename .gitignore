@@ -1,0 +1,3 @@
+# Client-private project files and source plans stay local.
+*.astudio.json
+examples/office-ground-floor.png

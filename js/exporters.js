@@ -21,8 +21,13 @@ export function buildDXF(p) {
 
   push(0, 'SECTION', 2, 'HEADER', 9, '$INSUNITS', 70, 6, 9, '$MEASUREMENT', 70, 1, 0, 'ENDSEC'); // metres
   // layer table
-  push(0, 'SECTION', 2, 'TABLES', 0, 'TABLE', 2, 'LAYER', 70, 7);
-  for (const [name, color] of [['WALLS', 7], ['OPENINGS', 3], ['ROOMS', 5], ['SITE', 2], ['ELECTRICAL', 1], ['DRAINAGE', 30], ['PARKING', 7]]) {
+  const layers = [['WALLS', 7], ['OPENINGS', 3], ['ROOMS', 5], ['SITE', 2], ['ELECTRICAL', 1], ['DRAINAGE', 30], ['PARKING', 7]];
+  for (const w of p.walls) {
+    const name = String(w.layer || 'WALLS');
+    if (!layers.some(([existing]) => existing.toUpperCase() === name.toUpperCase())) layers.push([name, 7]);
+  }
+  push(0, 'SECTION', 2, 'TABLES', 0, 'TABLE', 2, 'LAYER', 70, layers.length);
+  for (const [name, color] of layers) {
     push(0, 'LAYER', 2, name, 70, 0, 62, color, 6, 'CONTINUOUS');
   }
   push(0, 'ENDTAB', 0, 'ENDSEC');
@@ -47,8 +52,9 @@ export function buildDXF(p) {
     const nx = -uy * T / 2, ny = ux * T / 2; // half-thickness normal (DXF y-up matches plan y-up)
     const A = [w.x1 + nx, w.y1 + ny], B = [w.x2 + nx, w.y2 + ny];
     const C = [w.x2 - nx, w.y2 - ny], D = [w.x1 - nx, w.y1 - ny];
-    line(...A, ...B, 'WALLS'); line(...B, ...C, 'WALLS');
-    line(...C, ...D, 'WALLS'); line(...D, ...A, 'WALLS');
+    const wallLayer = String(w.layer || 'WALLS');
+    line(...A, ...B, wallLayer); line(...B, ...C, wallLayer);
+    line(...C, ...D, wallLayer); line(...D, ...A, wallLayer);
 
     // openings: jambs + leaf/frame lines
     const openings = [

@@ -1,6 +1,6 @@
 # ArchiStudio
 
-**One architectural presentation tool: floorplan → precise 2D layout → instant 3D → first-person walkthrough → render presets → PNG image export.**
+**One architectural presentation tool: PDF/DXF/image floorplan import → precise 2D layout → instant 3D → first-person walkthrough → render presets → CAD/3D/image exports.**
 
 Runs entirely in your browser on your laptop. No installation, no cloud, no account — all libraries are bundled locally so it also works **offline**.
 
@@ -14,6 +14,27 @@ Runs entirely in your browser on your laptop. No installation, no cloud, no acco
 - Metric throughout, municipal-approval reminders in schedules.
 
 For worldwide use, switch Region to **Europe/UK** (Eurocodes, IEC 60364/BS 7671, EN 12056), **United States** (IBC/IRC, NEC, IPC/UPC), **Australia/NZ** (NCC, AS/NZS 3000/3500) or **International** — schedules, default sun location and AI brief facts adapt accordingly. The region is saved in the project file.
+
+## Native PDF & DXF import
+
+Model ribbon → **📥 Import Plan** now accepts **JPG/PNG, PDF and ASCII DXF**. Files are processed locally in the browser; no upload or account is required.
+
+### PDF drawing pages
+
+- Choose any page in a multipage PDF and Standard / High / Ultra raster resolution. Very large sheets are capped at 4096 px to protect browser memory.
+- Vector and raster PDF content is rendered faithfully by the bundled **PDF.js** renderer, which also works offline.
+- The page becomes a plan underlay. Use **Calibrate** with one known dimension before relying on measurements; PDF import does not claim to convert PDF vectors into semantic walls.
+- Source filename, page number and render scale are saved in the project.
+
+### ASCII DXF linework
+
+- Imports **LINE, LWPOLYLINE, POLYLINE, CIRCLE and ARC** entities as editable wall segments centred on the drawing origin.
+- Reads **`$INSUNITS`** automatically for millimetres, centimetres, metres, kilometres, inches and feet; a manual unit override is available. Unitless files are explicitly marked as assumed metres.
+- Optional comma-separated **layer filter**; original layer names stay visible in the Project Browser and are preserved on DXF re-export.
+- Append to the current model or replace its walls/openings. Supported extents and unsupported-entity warnings are shown before import.
+- Circles/arcs are tessellated; polyline bulges are flattened with a warning. Blocks/INSERT, hatches, splines and other unsupported entities are skipped and reported. Explode blocks and save as **ASCII DXF** for more complete linework. Binary DXF, text dimensions and semantic BIM objects are not converted.
+
+Two small local fixtures, `examples/import-test.pdf` and `examples/import-test.dxf`, are included for testing page selection, units, layers and warnings.
 
 ## Sketch to Plan (hand-drawn sketches + written dimensions)
 
@@ -54,7 +75,7 @@ Requires Node.js (any recent version). No `npm install` needed — zero dependen
 
 ## Workflow for a client presentation
 
-1. **Import Plan** — upload a photo/scan/screenshot of an existing floorplan (JPG/PNG), e.g. exported from Archicad or Revit.
+1. **Import Plan** — upload a PDF drawing page, ASCII DXF linework, or a photo/scan/screenshot (JPG/PNG) exported from Archicad or Revit. PDF/images require scale calibration; DXF uses detected or manually selected units.
 2. **Calibrate** — click two points on the plan whose real distance you know (a dimensioned wall), enter the real metres. The whole plan is now true-to-scale.
 3. **Wall tool (W)** — trace the plan. Click start, click end; walls chain automatically. Type an exact length (e.g. `4.2`) + **Enter** to force a dimension. Hold **Shift** for free angles. Scroll to zoom, right-drag to pan.
 4. **Door (D) / Window (N)** — click on a wall to place. Double-click to change width, drag along the wall to reposition.
@@ -133,7 +154,7 @@ The brief also includes a project-facts table and iteration tips (dusk variants,
 
 ## Commercial use
 
-**Yes — commercial use is allowed.** ArchiStudio is released under the **MIT License** (see `LICENSE`): you may use it for paid client presentations, commercial projects, modify it, and distribute it, with no royalties. Keep the license file and the OpenStreetMap / elevation-data attribution (already shown in the Site panel) with the app.
+**Yes — commercial use is allowed.** ArchiStudio is released under the **MIT License** (see `LICENSE`): you may use it for paid client presentations, commercial projects, modify it, and distribute it, with no royalties. Keep the license file and the OpenStreetMap / elevation-data attribution (already shown in the Site panel) with the app. The bundled PDF.js renderer is Apache-2.0 licensed; its license is included at `lib/pdf/LICENSE`.
 
 ## 2D editing tips
 
@@ -145,17 +166,18 @@ The brief also includes a project-facts table and iteration tips (dusk variants,
 
 This is a working presentation & concept-design tool, not a BIM authoring package:
 
-- Archicad/Revit interoperability is via **imported plan images** (export any plan view as PNG/JPG). IFC/DWG parsing is a natural next step.
+- Archicad/Revit interoperability is available through **PDF plan underlays, ASCII DXF linework and imported plan images**. Native DWG/IFC parsing and semantic BIM object mapping remain natural next steps.
 - Veras-style AI rendering requires a cloud AI service and is not included; the built-in presets (lighting, materials, soft shadows, tone mapping) cover instant client-ready visuals offline.
-- Planned extensions: pitched roofs, stairs, furniture library, PDF plan import, video walkthrough recording.
+- Planned extensions: pitched roofs, stairs, furniture library, native DWG/IFC import and video walkthrough recording.
 
 ## Project structure
 
 ```
 index.html          UI shell
 css/styles.css      theme
-js/app.js           2D plan editor, state, undo, calibration, save/load
+js/app.js           2D plan editor, state, undo, calibration, save/load and import UI
+js/importers.js     PDF page rendering + ASCII DXF entities, units and layers
 js/viewer3d.js      Three.js scene, wall extrusion with openings, presets, walk mode, screenshots
-lib/                Three.js + controls (vendored for offline use)
+lib/                Three.js + controls + PDF.js (vendored for offline use)
 scripts/dev.js      zero-dependency static server
 ```
