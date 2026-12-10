@@ -1,5 +1,6 @@
 // exporters.js — DXF plan writer, AI enhancement brief, download/clipboard helpers.
 import { SEASONS, formatHour } from './solar.js';
+import { regionOf } from './regions.js';
 
 export function downloadBlob(blob, filename) {
   const a = document.createElement('a');
@@ -168,6 +169,7 @@ invent extra buildings, or change the camera angle.
 | Item | Value |
 |---|---|
 | Project | ${p.projectName} |
+| Region | ${regionOf(p).name} |
 | Walls | ${p.walls.length} (${total.toFixed(1)} m total) |
 | Wall height / thickness | ${p.wallHeight} m / ${p.wallThickness} m |
 | Doors / windows | ${p.doors.length} / ${p.windows.length} |

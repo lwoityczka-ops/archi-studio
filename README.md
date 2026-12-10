@@ -4,6 +4,17 @@
 
 Runs entirely in your browser on your laptop. No installation, no cloud, no account — all libraries are bundled locally so it also works **offline**.
 
+## Regions: South Africa first, worldwide-ready
+
+**South Africa is the default region** (Project ribbon → Region):
+
+- **SANS standards** in all schedules and guidance: SANS 10400 (building), SANS 10142-1 (electrical), SANS 10400-P (drainage).
+- **Address search is ZA-biased** (`countrycodes=za`) so "Sandton City" resolves locally first — worldwide search still works, and typing a country name removes the bias automatically.
+- **Johannesburg** is the default sun-study location until a site is set (southern-hemisphere sun due north at noon).
+- Metric throughout, municipal-approval reminders in schedules.
+
+For worldwide use, switch Region to **Europe/UK** (Eurocodes, IEC 60364/BS 7671, EN 12056), **United States** (IBC/IRC, NEC, IPC/UPC), **Australia/NZ** (NCC, AS/NZS 3000/3500) or **International** — schedules, default sun location and AI brief facts adapt accordingly. The region is saved in the project file.
+
 ## Sketch to Plan (hand-drawn sketches + written dimensions)
 
 Model ribbon → **✏️ Sketch to plan**:

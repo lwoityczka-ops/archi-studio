@@ -4,6 +4,7 @@ import { downloadText, downloadBlob, buildDXF, buildAIBrief } from './exporters.
 import { autoElectrical, autoDrainage, servicesSchedule } from './services.js';
 import { autoParking } from './parking.js';
 import { parseSchedule, generateLayout } from './layoutgen.js';
+import { REGIONS, regionOf } from './regions.js';
 import { geocodeAddress, elevationGrid } from './site.js';
 import { SEASONS, sunTimes, formatHour } from './solar.js';
 
@@ -12,6 +13,7 @@ const $ = id => document.getElementById(id);
 /* ================= STATE ================= */
 const state = {
   projectName: 'Client Showhouse',
+  region: 'ZA', // South Africa is the default market; selectable for worldwide use
   wallHeight: 2.7,
   wallThickness: 0.15,
   matWalls: 'white',
@@ -847,6 +849,13 @@ document.getElementById('tab2d').onclick = () => switchTab(false);
 document.getElementById('tab3d').onclick = () => switchTab(true);
 
 document.getElementById('propName').addEventListener('input', e => state.projectName = e.target.value);
+$('regionSel').addEventListener('change', () => {
+  state.region = $('regionSel').value;
+  if (is3D) rebuild3D();
+  updateSun();
+  const r = regionOf(state);
+  toast(`Region: ${r.name} — schedules use ${r.buildingReg}`);
+});
 document.getElementById('propHeight').addEventListener('change', e => {
   pushUndo(); state.wallHeight = Math.max(2, Math.min(6, parseFloat(e.target.value) || 2.7)); scheduleRebuild();
 });
@@ -872,7 +881,7 @@ document.getElementById('btnWalk').onclick = () => {
 function updateSun() {
   const hours = 4 + document.getElementById('sunSlider').value / 100 * 16; // 04:00–20:00 solar time
   setSunTime(hours);
-  const lat = state.site ? state.site.lat : -26.2041;
+  const lat = state.site ? state.site.lat : regionOf(state).lat;
   const t = sunTimes(lat, SEASONS[document.getElementById('seasonSel').value].day);
   document.getElementById('sunInfo').textContent = t.polar
     ? `${formatHour(hours)} · polar ${t.polar}`
@@ -1053,7 +1062,7 @@ $('btnGeocode').onclick = async () => {
   if (!q) { toast('Type an address first'); return; }
   $('btnGeocode').disabled = true;
   try {
-    const r = await geocodeAddress(q);
+    const r = await geocodeAddress(q, regionOf(state).countryCode);
     $('siteLat').value = r.lat.toFixed(6);
     $('siteLon').value = r.lon.toFixed(6);
     toast('Found: ' + r.label.slice(0, 80));
@@ -1095,6 +1104,7 @@ $('siteContours').addEventListener('change', () => {
 });
 
 function syncSiteUI() {
+  $('regionSel').value = state.region || 'ZA';
   $('northDeg').value = state.northDeg || 0;
   if (!state.site) return;
   $('siteAddress').value = state.site.address || '';

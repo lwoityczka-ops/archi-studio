@@ -5,6 +5,7 @@ import { PointerLockControls } from '../lib/PointerLockControls.js';
 import { GLTFExporter } from '../lib/exporters/GLTFExporter.js';
 import { buildSiteObject } from './site.js';
 import { SEASONS, solarPosition } from './solar.js';
+import { regionOf } from './regions.js';
 
 let renderer, scene, camera, orbit, walk;
 let sunLight, hemiLight, ambientLight, floorMesh, ceilingMesh;
@@ -18,7 +19,7 @@ function northRotate(x, z) {
   return [x * Math.cos(θ) - z * Math.sin(θ), x * Math.sin(θ) + z * Math.cos(θ)];
 }
 let sunHours = 12.5, season = 'dec';
-const DEFAULT_LATLON = { lat: -26.2041, lon: 28.0473 }; // used until a site is set
+// region defaults (Johannesburg for ZA) used until a site is set
 let project = null;
 let quality = 'draft';
 let preset = 'day';
@@ -129,7 +130,9 @@ export function setSunTime(hours) { sunHours = hours; applyEnvironment(); }
 export function setSeason(key) { season = key; applyEnvironment(); }
 
 function siteLatLon() {
-  return project?.site ? { lat: project.site.lat, lon: project.site.lon } : DEFAULT_LATLON;
+  if (project?.site) return { lat: project.site.lat, lon: project.site.lon };
+  const r = regionOf(project || {});
+  return { lat: r.lat, lon: r.lon };
 }
 
 export function getSunDebug() {

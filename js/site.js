@@ -3,8 +3,11 @@
 import * as THREE from 'three';
 
 /* ---------- address -> GPS (OpenStreetMap Nominatim) ---------- */
-export async function geocodeAddress(address) {
-  const url = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(address);
+export async function geocodeAddress(address, countryCode = null) {
+  let url = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(address);
+  if (countryCode && !new RegExp(countryCode === 'za' ? 'south africa' : countryCode === 'us' ? 'united states|usa' : 'australia', 'i').test(address)) {
+    url += '&countrycodes=' + countryCode; // regional bias (South Africa by default)
+  }
   const res = await fetch(url, { headers: { Accept: 'application/json' } });
   if (!res.ok) throw new Error('Address lookup failed (HTTP ' + res.status + ')');
   const data = await res.json();
