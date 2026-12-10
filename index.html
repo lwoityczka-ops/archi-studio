@@ -177,7 +177,10 @@
       <button id="btnExportAI" title="Download a ready-to-paste photorealistic enhancement brief generated from this model">🤖 AI brief .md</button>
       <button id="btnCopyAI" title="Copy the AI enhancement prompt to the clipboard">📋 Copy prompt</button>
     </div>
-    <span class="badge">GLB → Blender / Twinmotion / D5 · DXF → Archicad / Revit / AutoCAD · AI brief → Gemini “Nano Banana” / ChatGPT</span>
+    <div class="rgroup">
+      <button id="btnVideoStudio" title="Turn this project into a timed video production prompt, editor shot list and captions">🎬 Video Studio</button>
+    </div>
+    <span class="badge">GLB → Blender / Twinmotion / D5 · DXF → Archicad / Revit / AutoCAD · AI brief → Gemini “Nano Banana” / ChatGPT · Video brief → editor / Veo / Runway / Kling / Sora</span>
   </div>
 
   <div class="ribbon-panel" id="ribbon-project" style="display:none">
@@ -336,6 +339,40 @@ Passage: 1.5 x 10</textarea>
       <button id="btnVoiceView" style="display:none">View mock-up</button>
       <button id="voiceClose">Close</button>
     </div>
+  </div>
+</div>
+
+<!-- current-project video production prompt and editor handoff -->
+<div id="videoDlg" class="dlg-overlay" style="display:none">
+  <div class="dlg dlg-wide video-dialog">
+    <h3>🎬 Video Production Studio</h3>
+    <div class="muted small">Turn the current project into a world-class, geometry-faithful film brief for a professional editor or AI video workflow. Everything is generated locally; no project or render is uploaded.</div>
+    <div class="video-settings">
+      <label>Video objective<select id="videoPurpose"><option value="marketing">Prospective-customer marketing</option><option value="presentation">Client design presentation</option><option value="review">Professional design review</option><option value="social">Social-media project story</option></select></label>
+      <label>Audience<input id="videoAudience" type="text" value="Prospective customers"></label>
+      <label>Duration<select id="videoDuration"><option value="30">30 seconds</option><option value="45">45 seconds</option><option value="60" selected>60 seconds</option><option value="90">90 seconds</option><option value="120">120 seconds</option></select></label>
+      <label>Frame<select id="videoAspect"><option value="16:9">16:9 landscape</option><option value="9:16">9:16 vertical</option><option value="1:1">1:1 square</option></select></label>
+      <label>Visual style<select id="videoStyle"><option value="cinematic">Cinematic architectural</option><option value="warm">Warm & welcoming</option><option value="luxury">Refined property film</option><option value="minimal">Minimal design story</option><option value="technical">Technical presentation</option></select></label>
+    </div>
+    <div class="video-settings-secondary">
+      <label>Narration<select id="videoVoice"><option value="warm">Warm South African English</option><option value="professional">Neutral professional English</option><option value="none">No voiceover — text led</option></select></label>
+      <label>Music direction<select id="videoMusic"><option value="cinematic">Subtle cinematic</option><option value="ambient">Minimal ambient</option><option value="upbeat">Light upbeat</option><option value="none">No music</option></select></label>
+      <label>Closing call to action<input id="videoCTA" type="text" value="Book a private project consultation."></label>
+    </div>
+    <label class="muted" for="videoNotes">Must-show features, brand direction, client requirements or exclusions (optional)</label>
+    <textarea id="videoNotes" placeholder="Example: Emphasise the boardroom and north-facing glazing. Use our charcoal/white brand palette. Do not show neighbouring properties."></textarea>
+    <div id="videoProjectFacts" class="import-summary">Open this studio with a project to include its actual spaces and settings.</div>
+    <div class="video-generate-row"><button id="btnVideoGenerate">Generate production package</button><span id="videoStatus"></span></div>
+    <label class="muted" for="videoPromptOutput">Editable master prompt, timed shot list, narration and production instructions</label>
+    <textarea id="videoPromptOutput" spellcheck="false" placeholder="Generate the production package to create your project-specific film brief."></textarea>
+    <div class="video-export-row">
+      <button id="btnVideoCopy" disabled>📋 Copy full prompt</button>
+      <button id="btnVideoMD" disabled>📄 Production brief .md</button>
+      <button id="btnVideoCSV" disabled>🎞 Shot list .csv</button>
+      <button id="btnVideoSRT" disabled>💬 Captions .srt</button>
+      <span class="push-right"></span><button id="btnVideoClose">Close</button>
+    </div>
+    <div class="muted small">This creates a pre-production prompt and timed text assets—not a rendered video. For AI tools, generate one short shot at a time from matching ArchiStudio renders and inspect every result for geometry drift. Editor handoff: Premiere Pro / DaVinci Resolve / CapCut; AI prompt handoff: Veo / Runway / Kling / Sora and similar tools.</div>
   </div>
 </div>
 

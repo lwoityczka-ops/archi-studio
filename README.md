@@ -170,11 +170,26 @@ One-click parking layouts with **ideal traffic flow** for retail, office and com
 | **Model .glb** | The real 3D model (walls, openings, floor, ceiling, rooms, site terrain) — open in Blender, Twinmotion, D5 Render, SketchUp viewers, Windows 3D Viewer |
 | **Plan .dxf** | 2D CAD plan in **metres** — walls on `WALLS`, openings on `OPENINGS`, room names on `ROOMS` — import into Archicad, Revit, AutoCAD |
 | **AI brief .md / Copy prompt** | A ready-to-paste **photorealistic enhancement prompt generated from your actual model** (geometry, materials, rooms, site, solstice sun) for Gemini **"Nano Banana"**, ChatGPT and other image LLMs |
+| **Video Studio** | Project-driven production prompt, timed editor shot list CSV and synchronized captions SRT for professional editors and AI-video workflows |
 
 **AI workflow:** Export a PNG render → attach it in Gemini / ChatGPT → paste the copied prompt.
 The LLM is instructed to keep your exact geometry, openings and camera angle while adding
 photorealistic materials, furniture, landscaping and correct hemisphere-specific shadows.
 The brief also includes a project-facts table and iteration tips (dusk variants, style changes).
+
+## Video Production Studio (current-project film brief)
+
+Export ribbon → **🎬 Video Studio** creates a complete, editable **pre-production package** from the current project—locally and without uploading the model:
+
+- Choose the objective (**prospective-customer marketing, client presentation, professional design review or social story**), audience, **30–120 second duration**, **16:9 / 9:16 / 1:1** frame and cinematic/warm/luxury/minimal/technical style.
+- Select warm South African English, neutral professional English or text-led presentation; set music direction, closing CTA and any must-show features, brand requirements or exclusions.
+- Generate a **master production prompt** with actual room names, model inventory, materials, site, parking/services, scale status and selected solstice/sun settings.
+- Use the **timed shot list** for context, arrival, real key spaces, plan-to-3D explanation, daylight/materials, optional schematic systems and a closing hero/CTA. Each shot has camera direction, on-screen text, narration and a separate geometry-preserving AI-video prompt.
+- Export the editable **Markdown production brief**, **CSV editor shot list** and **SRT captions**. Copy the full prompt for Premiere Pro, DaVinci Resolve, CapCut, Veo, Runway, Kling, Sora or a professional video producer.
+
+For AI video, generate one short shot at a time from matching ArchiStudio renders, then edit the best geometry-faithful takes together. The prompt explicitly forbids changed footprints, moved openings, extra rooms/storeys and invented dimensions. Changing settings disables stale exports until the package is regenerated.
+
+This feature produces **prompts and timed text assets—not a rendered video** and not an online AI integration. Confirm model revision, geometry, site/address privacy, project labels, music licensing and every AI-generated frame before client delivery.
 
 ## Geographic sun study & compass
 
@@ -199,7 +214,7 @@ The brief also includes a project-facts table and iteration tips (dusk variants,
 This is a working presentation & concept-design tool, not a BIM authoring package:
 
 - Archicad/Revit interoperability is available through **PDF plan underlays, ASCII DXF linework, imported plan images and layered revision-marker DXF**. Native DWG/IFC parsing and semantic BIM object mapping remain natural next steps. Revision comparison is raster-based and requires visual alignment/review.
-- Veras-style AI rendering requires a cloud AI service and is not included; the built-in presets (lighting, materials, soft shadows, tone mapping) cover instant client-ready visuals offline.
+- Veras-style AI rendering and AI video generation require cloud services and are not included; the built-in presets cover instant client-ready visuals offline, while Video Studio produces the editor/AI-video brief, shot list and captions without uploading project data.
 - Planned extensions: pitched roofs, stairs, furniture library, native DWG/IFC import and video walkthrough recording.
 
 ## Project structure
@@ -211,6 +226,7 @@ js/app.js           2D plan editor, state, undo, calibration, save/load and impo
 js/importers.js     PDF page rendering + ASCII DXF entities, units and layers
 js/revisions.js     Old/new pixel comparison, change regions, review sheets, DXF/CSV/PDF reports
 js/voicegen.js      Local voice/text brief parser, room defaults and missing-space suggestions
+js/videogen.js      Current-project video prompt, timed shot list, narration and captions
 js/viewer3d.js      Three.js scene, wall extrusion with openings, presets, walk mode, screenshots
 lib/                Three.js + controls + PDF.js + jsPDF (vendored for offline use)
 scripts/dev.js      zero-dependency static server

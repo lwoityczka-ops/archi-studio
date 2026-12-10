@@ -5,6 +5,7 @@ import { autoElectrical, autoDrainage, servicesSchedule } from './services.js';
 import { autoParking } from './parking.js';
 import { parseSchedule, generateLayout } from './layoutgen.js';
 import { parseVoiceBrief, suggestSpaces } from './voicegen.js';
+import { buildVideoPackage, buildVideoCSV, buildVideoSRT } from './videogen.js';
 import { inspectPDF, renderPDFPage, parseDXF } from './importers.js';
 import { loadRevisionSource, compareRevisions, makeRevisionPreview, makeRevisionSheet, buildRevisionCSV, buildRevisionDXF, buildRevisionPDF } from './revisions.js';
 import { REGIONS, regionOf } from './regions.js';
@@ -1090,6 +1091,94 @@ $('btnCopyAI').onclick = async () => {
   }
 };
 
+/* ================= VIDEO PRODUCTION STUDIO ================= */
+let currentVideoPackage = null;
+function videoSettings() {
+  return {
+    purpose: $('videoPurpose').value,
+    audience: $('videoAudience').value,
+    duration: Number($('videoDuration').value),
+    aspect: $('videoAspect').value,
+    style: $('videoStyle').value,
+    voice: $('videoVoice').value,
+    music: $('videoMusic').value,
+    cta: $('videoCTA').value,
+    notes: $('videoNotes').value,
+  };
+}
+function videoContext() {
+  return {
+    season: $('seasonSel').value,
+    hours: 4 + $('sunSlider').value / 100 * 16,
+    preset: $('presetSel').value,
+    quality: highQ ? 'high' : 'draft',
+  };
+}
+function setVideoExports(enabled) {
+  for (const id of ['btnVideoCopy', 'btnVideoMD', 'btnVideoCSV', 'btnVideoSRT']) $(id).disabled = !enabled;
+}
+function updateVideoFacts() {
+  const rooms = state.rooms.map(r => r.name).filter(Boolean);
+  $('videoProjectFacts').textContent = [
+    `Project: ${state.projectName} · Region: ${regionOf(state).name}`,
+    `Model: ${state.walls.length} walls · ${state.doors.length} doors · ${state.windows.length} windows · ${rooms.length} named spaces`,
+    `Spaces: ${rooms.join(', ') || 'none supplied — the brief will not invent room names'}`,
+    `Materials: ${state.matWalls} walls / ${state.matFloor} floor · Site: ${state.site ? (state.site.address || `${state.site.lat}, ${state.site.lon}`) : 'not set'}`,
+    `Scale: ${state.importMeta?.kind === 'dxf' ? 'DXF units detected/selected' : state.imgMetersPerPixel ? 'calibrated' : state.planImage ? 'provisional — calibrate before dimensional claims' : 'editable concept geometry — confirm before technical claims'}`,
+  ].join('\n');
+}
+function generateVideoPackage() {
+  try {
+    currentVideoPackage = buildVideoPackage(state, videoSettings(), videoContext());
+    $('videoPromptOutput').value = currentVideoPackage.brief;
+    $('videoStatus').textContent = `${currentVideoPackage.shots.length} timed shots · ${currentVideoPackage.settings.duration}s · ${currentVideoPackage.settings.aspect} · ready to edit/copy/export`;
+    setVideoExports(true);
+    return currentVideoPackage;
+  } catch (err) {
+    currentVideoPackage = null; setVideoExports(false);
+    $('videoStatus').textContent = 'Could not generate the video package: ' + err.message;
+    return null;
+  }
+}
+function markVideoStale() {
+  currentVideoPackage = null; setVideoExports(false);
+  $('videoStatus').textContent = 'Settings changed — select Generate to refresh the prompt and timed assets.';
+}
+$('btnVideoStudio').onclick = () => {
+  updateVideoFacts();
+  $('videoDlg').style.display = '';
+  generateVideoPackage();
+};
+$('btnVideoGenerate').onclick = generateVideoPackage;
+for (const id of ['videoPurpose', 'videoAudience', 'videoDuration', 'videoAspect', 'videoStyle', 'videoVoice', 'videoMusic', 'videoCTA', 'videoNotes'])
+  $(id).addEventListener($(id).tagName === 'SELECT' ? 'change' : 'input', markVideoStale);
+$('btnVideoClose').onclick = () => { $('videoDlg').style.display = 'none'; };
+$('btnVideoCopy').onclick = async () => {
+  if (!currentVideoPackage) return;
+  try {
+    await navigator.clipboard.writeText($('videoPromptOutput').value);
+    toast('Full video production prompt copied');
+  } catch {
+    downloadText($('videoPromptOutput').value, fileBase() + '_video-production-prompt.txt');
+    toast('Clipboard blocked — video prompt downloaded as TXT instead');
+  }
+};
+$('btnVideoMD').onclick = () => {
+  if (!currentVideoPackage) return;
+  downloadText($('videoPromptOutput').value, fileBase() + '_video-production-brief.md', 'text/markdown');
+  toast('Editable video production brief downloaded');
+};
+$('btnVideoCSV').onclick = () => {
+  if (!currentVideoPackage) return;
+  downloadText(buildVideoCSV(currentVideoPackage), fileBase() + '_video-shot-list.csv', 'text/csv;charset=utf-8');
+  toast('Timed editor shot list downloaded');
+};
+$('btnVideoSRT').onclick = () => {
+  if (!currentVideoPackage) return;
+  downloadText(buildVideoSRT(currentVideoPackage), fileBase() + '_video-captions.srt', 'application/x-subrip');
+  toast('Synchronized video captions downloaded');
+};
+
 /* ================= SKETCH TO PLAN ================= */
 $('btnSketch').onclick = () => { $('sketchDlg').style.display = ''; };
 $('sketchClose').onclick = () => { $('sketchDlg').style.display = 'none'; };
@@ -1597,5 +1686,6 @@ window.archiStudio = {
   sun: () => getSunDebug(),
   updateBrowser: () => updateBrowser(),
   review: () => revisionResult,
+  videoPackage: () => currentVideoPackage,
 };
 updateSun();
