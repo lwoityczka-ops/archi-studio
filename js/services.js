@@ -4,6 +4,8 @@
 
 const WET = /kitchen|bath|toilet|wc|ensuite|en-suite|shower|laundry|scullery|utility/i;
 
+import { parkingStats } from './parking.js';
+
 function nearestOnWall(p, walls, excludeIds = new Set()) {
   let best = null, bestD = Infinity;
   for (const w of walls) {
@@ -180,5 +182,7 @@ Guidance:
 1. Export the DXF (layers ELECTRICAL / DRAINAGE) for your engineer's base drawing.
 2. Export the AI brief to visualise the services in context.
 3. Have the layout verified against local municipal requirements before construction.
+
+${parkingStats(p.parking)}
 `;
 }

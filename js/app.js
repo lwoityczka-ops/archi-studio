@@ -2,6 +2,7 @@
 import { init3D, setProject, rebuild3D, tick3D, setMode, setPreset, setSunTime, setSeason, setQuality, screenshot3D, resize3D, getSunDebug, setCameraView, exportGLB } from './viewer3d.js';
 import { downloadText, downloadBlob, buildDXF, buildAIBrief } from './exporters.js';
 import { autoElectrical, autoDrainage, servicesSchedule } from './services.js';
+import { autoParking } from './parking.js';
 import { geocodeAddress, elevationGrid } from './site.js';
 import { SEASONS, sunTimes, formatHour } from './solar.js';
 
@@ -24,6 +25,7 @@ const state = {
   northDeg: 0, // manual north: clockwise angle of true north from the top of the plan
   elevations: [], // imported elevation drawings {id,side,name,dataURL,heightM,visible}
   services: { electrical: { items: [], visible: true }, drainage: { items: [], lines: [], visible: true } },
+  parking: null, // commercial parking layout from autoParking()
 };
 let nextId = 1;
 const uid = () => nextId++;
@@ -175,6 +177,35 @@ function draw() {
 
   drawNorthArrow(W);
   drawServices();
+  drawParking();
+}
+
+/* ---------- 2D parking layout ---------- */
+function drawParking() {
+  const pk = state.parking;
+  if (!pk || pk.visible === false) return;
+  for (const b of pk.bays) {
+    ctx.beginPath();
+    b.poly.forEach(([x, y], i) => i ? ctx.lineTo(sx(x), sy(y)) : ctx.moveTo(sx(x), sy(y)));
+    ctx.closePath();
+    if (b.accessible) { ctx.fillStyle = 'rgba(74,168,255,.35)'; ctx.fill(); }
+    ctx.strokeStyle = b.accessible ? '#4aa8ff' : '#d5d9e0'; ctx.lineWidth = 1; ctx.stroke();
+  }
+  // traffic-flow arrows
+  ctx.strokeStyle = '#ffd54a'; ctx.fillStyle = '#ffd54a'; ctx.lineWidth = 2;
+  for (const a of pk.arrows) {
+    const x1 = sx(a.x), y1 = sy(a.y), x2 = sx(a.x2), y2 = sy(a.y2);
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    const ang = Math.atan2(y2 - y1, x2 - x1);
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - 7 * Math.cos(ang - 0.45), y2 - 7 * Math.sin(ang - 0.45));
+    ctx.lineTo(x2 - 7 * Math.cos(ang + 0.45), y2 - 7 * Math.sin(ang + 0.45));
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.font = 'bold 12px Segoe UI'; ctx.textAlign = 'center';
+  ctx.fillStyle = '#38c172'; ctx.fillText('IN', sx(pk.entry.x), sy(pk.entry.y));
+  ctx.fillStyle = '#ff5555'; ctx.fillText('OUT', sx(pk.exit.x), sy(pk.exit.y));
 }
 
 /* ---------- 2D services symbols ---------- */
@@ -930,6 +961,19 @@ $('btnSchedule').onclick = () => {
   downloadText(servicesSchedule(state), fileBase() + '_services.md', 'text/markdown');
   toast('Services schedule + design guidance downloaded');
 };
+
+$('btnParking').onclick = () => {
+  state.parking = autoParking(state, {
+    angle: parseInt($('parkAngle').value, 10),
+    flow: $('parkFlow').value,
+    side: $('parkSide').value,
+    target: Math.max(4, parseInt($('parkBays').value, 10) || 30),
+  });
+  if (!is3D) switchTab(true); else rebuild3D();
+  toast(state.parking.note);
+};
+$('btnParkClear').onclick = () => { state.parking = null; if (is3D) rebuild3D(); toast('Parking removed'); };
+$('visPark').addEventListener('change', () => { if (state.parking) { state.parking.visible = $('visPark').checked; if (is3D) rebuild3D(); } });
 
 /* ================= MANUAL NORTH + ELEVATION IMPORT + FLAT SITE ================= */
 $('northDeg').addEventListener('change', e => {

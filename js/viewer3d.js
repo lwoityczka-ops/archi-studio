@@ -10,7 +10,7 @@ let renderer, scene, camera, orbit, walk;
 let sunLight, hemiLight, ambientLight, floorMesh, ceilingMesh;
 let wallGroup, roomGroup, lightGroup;
 let siteGroup = null, siteSig = '';
-let compassGroup = null, sunPathGroup = null, elevGroup = null, servicesGroup = null;
+let compassGroup = null, sunPathGroup = null, elevGroup = null, servicesGroup = null, parkingGroup = null;
 
 // rotate an x/z offset by the user's manual north angle (clockwise from plan-up)
 function northRotate(x, z) {
@@ -275,7 +275,48 @@ export function rebuild3D() {
   buildCompass();
   buildElevations();
   buildServices();
+  buildParking();
   applyEnvironment();
+}
+
+/* ---------- parking: asphalt field, bay markings, flow arrows ---------- */
+function buildParking() {
+  if (parkingGroup) { scene.remove(parkingGroup); disposeGroup(parkingGroup); }
+  parkingGroup = new THREE.Group();
+  const pk = project.parking;
+  if (pk && pk.visible !== false) {
+    const lineMat = new THREE.LineBasicMaterial({ color: 0xf2f2f2 });
+    const accMat = new THREE.MeshStandardMaterial({ color: 0x2f6fb3, roughness: 0.9 });
+    for (const b of pk.bays) {
+      const pts = b.poly.map(([x, y]) => new THREE.Vector3(x, 0.04, -y));
+      pts.push(pts[0].clone());
+      parkingGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), lineMat));
+      if (b.accessible) {
+        const shape = new THREE.Shape(b.poly.map(([x, y]) => new THREE.Vector2(x, y)));
+        const m = new THREE.Mesh(new THREE.ShapeGeometry(shape), accMat);
+        m.rotation.x = -Math.PI / 2; // plan (x, y) -> ground (x, -y), face up
+        m.position.y = 0.02;
+        parkingGroup.add(m);
+      }
+    }
+    const arrowMat = new THREE.MeshStandardMaterial({ color: 0xffd54a });
+    for (const a of pk.arrows) {
+      const from = new THREE.Vector3(a.x, 0.06, -a.y), to = new THREE.Vector3(a.x2, 0.06, -a.y2);
+      const dir = to.clone().sub(from);
+      const len = dir.length(); if (len < 0.1) continue;
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(0.28, len, 10), arrowMat);
+      cone.position.copy(from.clone().add(to).multiplyScalar(0.5));
+      cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+      parkingGroup.add(cone);
+    }
+    for (const [pt, label, color] of [[pk.entry, 'IN', '#38c172'], [pk.exit, 'OUT', '#ff5555']]) {
+      const sp = textSprite(label, color);
+      sp.scale.set(3, 3, 1);
+      sp.position.set(pt.x, 0.8, -pt.y);
+      parkingGroup.add(sp);
+    }
+  }
+  scene.add(parkingGroup);
 }
 
 /* ---------- electrical & drainage markers ---------- */

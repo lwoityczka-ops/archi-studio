@@ -20,8 +20,8 @@ export function buildDXF(p) {
 
   push(0, 'SECTION', 2, 'HEADER', 9, '$INSUNITS', 70, 6, 9, '$MEASUREMENT', 70, 1, 0, 'ENDSEC'); // metres
   // layer table
-  push(0, 'SECTION', 2, 'TABLES', 0, 'TABLE', 2, 'LAYER', 70, 6);
-  for (const [name, color] of [['WALLS', 7], ['OPENINGS', 3], ['ROOMS', 5], ['SITE', 2], ['ELECTRICAL', 1], ['DRAINAGE', 30]]) {
+  push(0, 'SECTION', 2, 'TABLES', 0, 'TABLE', 2, 'LAYER', 70, 7);
+  for (const [name, color] of [['WALLS', 7], ['OPENINGS', 3], ['ROOMS', 5], ['SITE', 2], ['ELECTRICAL', 1], ['DRAINAGE', 30], ['PARKING', 7]]) {
     push(0, 'LAYER', 2, name, 70, 0, 62, color, 6, 'CONTINUOUS');
   }
   push(0, 'ENDTAB', 0, 'ENDSEC');
@@ -96,6 +96,20 @@ export function buildDXF(p) {
       circle(it.x, it.y, it.type === 'manhole' ? 0.35 : 0.12, 'DRAINAGE');
       text(it.x + 0.25, it.y - 0.25, 0.18, { manhole: 'MH', downpipe: 'DP', gully: 'GULLY', soil: 'SOIL 110' }[it.type] || it.type, 'DRAINAGE');
     }
+  }
+  // parking: bay markings, flow arrows, IN/OUT
+  if (p.parking) {
+    for (const b of p.parking.bays) {
+      for (let i = 0; i < 4; i++) {
+        const a = b.poly[i], c = b.poly[(i + 1) % 4];
+        line(a[0], a[1], c[0], c[1], 'PARKING');
+      }
+    }
+    for (const a of p.parking.arrows) line(a.x, a.y, a.x2, a.y2, 'PARKING');
+    text(p.parking.entry.x, p.parking.entry.y, 0.6, 'IN', 'PARKING');
+    text(p.parking.exit.x, p.parking.exit.y, 0.6, 'OUT', 'PARKING');
+    text(p.parking.bays[0].poly[0][0], p.parking.bays[0].poly[0][1] - 1, 0.5,
+      `PARKING ${p.parking.angle}deg - ${p.parking.field.total} BAYS`, 'PARKING');
   }
   push(0, 'ENDSEC', 0, 'EOF');
   return out.join('\n') + '\n';

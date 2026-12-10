@@ -69,6 +69,17 @@ A rule-based MEP assistant that enhances the building with schematic electrical 
 
 Schematic design aid only — a registered electrician / engineer and the local authority must sign off before construction.
 
+## Commercial parking assistant (ribbon → Services)
+
+One-click parking layouts with **ideal traffic flow** for retail, office and commercial renders:
+
+- **Bay angles**: 90° (most efficient), 60° or 45° (easier manoeuvring) — 2.5 × 5.0 m bays with correct parallelogram markings for angled layouts.
+- **Traffic flow**: **two-way aisles** (6.0 m, separated lanes, IN left / OUT right) or a **one-way loop** (alternating aisle directions — no head-on conflict, no reversing into through-traffic), with yellow **directional arrows** in 2D and 3D.
+- **Accessible bays** (3.5 m) automatically placed nearest the entrance, plus a 1.5 m pedestrian walkway between parking and building.
+- Choose the **side of the building** (N/S/E/W) and a **target bay count** — the assistant sizes the field, rows and modules automatically.
+- **Stats in the schedule**: total bays, aisle width, field area, **m² per bay efficiency** (good commercial range 25–30 m²) and SANS-aligned guidance.
+- Exported to the `PARKING` layer in DXF and included in GLB/PNG renders.
+
 ## Export center (ribbon → Export)
 
 | Export | Use it for |

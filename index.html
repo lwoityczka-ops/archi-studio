@@ -130,6 +130,17 @@
       <label class="mini"><input type="checkbox" id="visElec" checked> Electrical</label>
       <label class="mini"><input type="checkbox" id="visDrain" checked> Drainage</label>
     </div>
+    <div class="rgroup" title="Commercial parking: bay layout + ideal traffic flow">
+      <select id="parkAngle"><option value="90">90°</option><option value="60">60°</option><option value="45">45°</option></select>
+      <select id="parkFlow"><option value="two">Two-way</option><option value="one">One-way loop</option></select>
+      <select id="parkSide" title="Side of the building">
+        <option value="S">South</option><option value="N">North</option><option value="E">East</option><option value="W">West</option>
+      </select>
+      <input id="parkBays" type="number" value="30" min="4" max="500" style="width:58px" title="Target number of bays">
+      <button id="btnParking">🅿 Layout</button>
+      <button id="btnParkClear" title="Remove parking">✕</button>
+      <label class="mini"><input type="checkbox" id="visPark" checked> Show</label>
+    </div>
     <div class="rgroup">
       <button id="btnSchedule" title="Quantities + SANS-based design guidance as Markdown">📋 Schedule & guidance</button>
     </div>
