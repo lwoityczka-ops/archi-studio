@@ -83,8 +83,9 @@ export function buildIFC(p, { date = new Date() } = {}) {
   const storeyPlace = placement(buildingPlace);
   const storey = entity('IFCBUILDINGSTOREY', `${root('Ground floor')},$,${storeyPlace},$,$,.ELEMENT.,0.0`);
   for (const [parent,child] of [[project,site],[site,building],[building,storey]]) entity('IFCRELAGGREGATES', `${root('Spatial hierarchy')},${parent},(${child})`);
+  const profileOrigin = entity('IFCAXIS2PLACEMENT2D', `${point(0,0)},${dir(1,0)}`);
   const boxRep = (width,depth,height) => {
-    const prof = entity('IFCRECTANGLEPROFILEDEF', `.AREA.,$,$,${real(width)},${real(depth)}`);
+    const prof = entity('IFCRECTANGLEPROFILEDEF', `.AREA.,$,${profileOrigin},${real(width)},${real(depth)}`);
     const solid = entity('IFCEXTRUDEDAREASOLID', `${prof},${world},${zDir},${real(height)}`);
     const shape = entity('IFCSHAPEREPRESENTATION', `${body},'Body','SweptSolid',(${solid})`);
     return entity('IFCPRODUCTDEFINITIONSHAPE', `$,$,(${shape})`);

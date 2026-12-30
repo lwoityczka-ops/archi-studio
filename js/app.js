@@ -1,6 +1,7 @@
 // app.js — 2D plan editor, project state, undo, import/calibration, save/load, UI glue.
 import { init3D, setProject, rebuild3D, tick3D, setMode, setPreset, setSunTime, setSeason, setQuality, screenshot3D, resize3D, getSunDebug, setCameraView, exportGLB, setCleanView } from './viewer3d.js';
 import { buildIFC, inspectIFC, IFC_MAX_BYTES } from './bim.js';
+import { initIFCReader } from './ifc-viewer.js';
 import { downloadText, downloadBlob, buildDXF, buildAIBrief } from './exporters.js';
 import { autoElectrical, autoDrainage, servicesSchedule } from './services.js';
 import { autoParking } from './parking.js';
@@ -823,6 +824,8 @@ document.getElementById('fileLoad').addEventListener('change', async e => {
   nextId = d.nextId || 1000;
   await loadPlanImage();
   syncSiteUI();
+  // The saved project is authoritative; refresh numeric/text controls before BIM export.
+  for (const [id,key] of [['propName','projectName'],['propHeight','wallHeight'],['propThick','wallThickness'],['matWalls','matWalls'],['matFloor','matFloor']]) $(id).value = state[key];
   selection = null; pendingWall = null;
   updateProps(); scheduleRebuild();
   if (is3D) rebuild3D();
@@ -1102,6 +1105,7 @@ $('fileIFC').onchange = async e => {
 };
 $('btnIFCClose').onclick = () => $('ifcDialog').close();
 $('btnIFCReport').onclick = () => { if (ifcReport) downloadText(JSON.stringify(ifcReport,null,2), 'ifc-inspection.json','application/json'); };
+initIFCReader();
 
 const aiBrief = () => buildAIBrief(state, {
   season: $('seasonSel').value,

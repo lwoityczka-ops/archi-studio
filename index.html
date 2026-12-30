@@ -186,6 +186,8 @@
       <button id="btnExportIFC" title="Export concept walls and openings as IFC4 in metres">BIM .ifc</button>
       <button id="btnInspectIFC" title="Inspect IFC STEP schema and entity counts locally; no geometry import">Inspect IFC</button>
       <input id="fileIFC" type="file" accept=".ifc" hidden>
+      <button id="btnImportIFCGeometry" title="Open IFC 3D geometry locally (read-only)">Open IFC 3D</button>
+      <input id="fileIFCGeometry" type="file" accept=".ifc" hidden>
     </div>
     <div class="rgroup">
       <button id="btnExportAI" title="Download a ready-to-paste photorealistic enhancement brief generated from this model">🤖 AI brief .md</button>
@@ -300,6 +302,14 @@
   <p>Local entity inventory. This does not import geometry or certify a BIM model.</p>
   <pre id="ifcSummary" aria-live="polite" style="white-space:pre-wrap;max-height:50vh;overflow:auto"></pre>
   <div class="dlg-btns"><button id="btnIFCReport" disabled>Download report JSON</button><button id="btnIFCClose">Close</button></div>
+</dialog>
+<!-- Separate read-only geometry viewer; does not alter the editable project -->
+<dialog id="ifcGeometryDialog" class="ifc-geometry-dialog" aria-labelledby="ifcGeometryTitle">
+  <div class="ifc-geometry-header"><h2 id="ifcGeometryTitle">IFC 3D model</h2><button id="btnIFCCloseGeometry">Close</button></div>
+  <p id="ifcGeometryStatus" role="status" aria-live="polite">Choose an IFC STEP file.</p>
+  <div class="ifc-geometry-actions"><button id="btnIFCCancel" disabled>Cancel import</button><button id="btnIFCFit" disabled>Fit model</button><label for="ifcElementSelect">Element</label><select id="ifcElementSelect" disabled><option value="">Select element</option></select></div>
+  <div id="ifcGeometryHost" aria-label="IFC model viewport"></div>
+  <pre id="ifcElementDetails" aria-live="polite"></pre>
 </dialog>
 <!-- prompt dialog for exact length / calibration -->
 <div id="dlg" class="dlg-overlay" style="display:none">

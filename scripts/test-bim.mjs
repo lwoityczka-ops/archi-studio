@@ -12,7 +12,7 @@ assert.match(ifc,/IFCSIUNIT\(\*,\.LENGTHUNIT\.,\$,\.METRE\.\)/);
 assert.match(ifc,/IFCDIRECTION\(\(1\.0,0\.0\)\)/);
 assert.match(ifc,/IFCCARTESIANPOINT\(\(6\.0,-2\.0,0\.0\)\)/);
 assert.match(ifc,/IFCDIRECTION\(\(0\.0,-1\.0,0\.0\)\)/);
-assert.match(ifc,/IFCRECTANGLEPROFILEDEF\(\.AREA\.,\$,\$,6\.0,0\.2\)/);
+assert.match(ifc,/IFCRECTANGLEPROFILEDEF\(\.AREA\.,\$,#\d+,6\.0,0\.2\)/);
 assert.ok(ifc.includes("Studio''s")); assert.ok(ifc.includes('\\X2\\00E7\\X0\\'));
 assert.ok(!ifc.includes('PRIVATE_ADDRESS')&&!ifc.includes('PRIVATE_ROOM')&&!ifc.includes('-33.9'));
 const gids=[...ifc.matchAll(/\('([0-3][0-9A-Za-z_$]{21})',\$,/g)].map(m=>m[1]); assert.ok(gids.length>12); assert.equal(gids.length,new Set(gids).size);

@@ -7,6 +7,10 @@
     "dev": "node scripts/dev.js",
     "test:research": "node scripts/test-research.mjs",
     "test:bim": "node scripts/test-bim.mjs",
-    "test": "npm run test:research && npm run test:bim"
+    "test": "npm run test:research && npm run test:bim && npm run test:ifc-geometry",
+    "test:ifc-geometry": "node scripts/test-ifc-geometry.mjs"
+  },
+  "dependencies": {
+    "web-ifc": "0.0.81"
   }
 }

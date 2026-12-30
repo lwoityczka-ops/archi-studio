@@ -4,6 +4,9 @@
 - [x] Studio preset, clean guides, conceptual openings and screenshot limits; source syntax and pure geometry/capture checks pass.
 - [x] Three project-specific skill files and upstream source/license candidate matrix.
 - [x] Existing research suite and new BIM/render suite pass (`npm test`, Node 24.24.0); all `js/*.js` pass `node --check`.
-- [ ] Independent schema/geometry validation and desktop Archicad/Revit round-trip: NOT TESTED; no local IFC engine or proprietary desktop applications.
-- [ ] Browser GPU screenshot and runtime interaction: NOT TESTED; installed Chromium launcher has no executable. Do not claim visual or performance acceptance.
+- [x] Independent schema/geometry validation on synthetic IFC4 metre/mm fixtures: PASS in follow-up 002.
+- [ ] Desktop Archicad/Revit round-trip remains NOT TESTED.
+- [x] Follow-up 002 native IFC viewer browser smoke and visual inspection PASS via headless Chromium/SwiftShader.
+- [x] Basic existing concept Studio PNG capture passed in follow-up 002.
+- [ ] Full visual/device regression and representative hardware GPU performance remain NOT TESTED.
 - [ ] Review branch and merge after release gates, not a production deployment.

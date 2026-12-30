@@ -1,0 +1,6 @@
+# Native IFC geometry import and independent validation
+
+- Open a user-selected IFC STEP file directly with pinned web-ifc (WASM), using local files only. Render actual triangles with element transforms and source style where available, preserve IDs/types/names, frame model, orbit and select, and report represented elements not rendered. Do not approximate geometry from metadata or overwrite the editable concept project.
+- Separate, cancellable worker with strict 16 MiB file, 250k records, 5k mesh parts, 1.5M vertices / 2M triangles, 60s wall time, finite coordinate/index/matrix checks. Limits are admission/output budgets, not an OS memory sandbox. Reject bad or geometry-empty models, show errors; terminate on cancel/close/timeout.
+- Native IFC viewer requires one-time `npm ci --ignore-scripts` on a trusted machine; no CDN, cloud, paid API, desktop plug-in, or private models in Git. Browser receives only the selected local file. Use local viewer controls, not editable design conversion.
+- Independently check fresh exported synthetic models using IfcOpenShell schema + EXPRESS rules and OpenCASCADE triangulation, assert spatial relationships, metre units and actual wall volumes/bounds accounting for holes. Test web-ifc geometry independently against known dimensions and units; document discrepancies. Real Archicad/Revit round-trip is still a separate gate.
