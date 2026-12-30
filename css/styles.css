@@ -315,6 +315,8 @@ button:disabled { opacity: .55; cursor: wait; }
 #ifcGeometryStatus{font-size:13px;line-height:1.5;overflow-wrap:anywhere}
 #ifcGeometryHost{height:clamp(220px,54vh,620px);min-height:220px;background:#202b39;border-radius:8px;overflow:hidden;width:100%}
 #ifcGeometryHost canvas{display:block;max-width:100%;touch-action:none}
-#ifcElementSelect{max-width:min(420px,90%)}
+#ifcElementSelect,#ifcStoreySelect,#ifcClassSelect{max-width:min(320px,100%)}
+#ifcVisibleCount{font-size:12px;color:var(--text);margin-left:auto}
+@media(max-width:540px){.ifc-geometry-actions{gap:6px}#ifcVisibleCount{margin-left:0;width:100%}}
 #ifcElementDetails{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;min-height:38px}
 .ifc-geometry-dialog[open]{margin:auto}

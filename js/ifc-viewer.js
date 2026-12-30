@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from '../lib/OrbitControls.js';
 import { IFC_LIMITS } from './ifc-geometry.js';
+import { elementVisible } from './ifc-spatial.js';
 
 // Deliberately separate from viewer3d: IFC meshes never become editable plan walls.
 class IFCPreview {
@@ -8,12 +9,13 @@ class IFCPreview {
     this.host=host; this.onSelection=onSelection; this.meshes=[]; this.elements=new Map(); this.selected=null;
     try {
       this.renderer=new THREE.WebGLRenderer({antialias:true}); this.renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
+      this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1;
       host.append(this.renderer.domElement); this.renderer.domElement.setAttribute('aria-label','Interactive IFC model preview');
       this.scene=new THREE.Scene(); this.scene.background=new THREE.Color(0x202b39);
       this.camera=new THREE.PerspectiveCamera(45,1,.01,10000);
-      this.scene.add(new THREE.HemisphereLight(0xffffff,0x65768a,2));
-      const light=new THREE.DirectionalLight(0xffffff,2.8); light.position.set(5,9,7); this.scene.add(light);
-      const rim=new THREE.DirectionalLight(0xdce6ff,1); rim.position.set(-5,3,-6); this.scene.add(rim);
+      this.scene.add(new THREE.HemisphereLight(0xffffff,0x65768a,1.5));
+      const light=new THREE.DirectionalLight(0xffffff,2.2); light.position.set(5,9,7); this.scene.add(light);
+      const rim=new THREE.DirectionalLight(0xdce6ff,.65); rim.position.set(-5,3,-6); this.scene.add(rim);
       this.group=new THREE.Group(); this.scene.add(this.group);
       this.controls=new OrbitControls(this.camera,this.renderer.domElement); this.controls.enableDamping=false;
       this.change=()=>this.render(); this.controls.addEventListener('change',this.change);
@@ -36,15 +38,31 @@ class IFCPreview {
     this.group.updateMatrixWorld(true);
     const box=new THREE.Box3().setFromObject(this.group), center=box.getCenter(new THREE.Vector3());
     this.group.position.copy(center).multiplyScalar(-1);this.group.updateMatrixWorld(true);
-    this.radius=Math.max(box.getSize(new THREE.Vector3()).length()/2,.01);this.resize();this.fit();
+    this.resize();this.fit();
   }
   fit() {
-    if(!this.radius)return;
-    const halfFov=Math.min(THREE.MathUtils.degToRad(this.camera.fov/2),Math.atan(Math.tan(THREE.MathUtils.degToRad(this.camera.fov/2))*this.camera.aspect));
-    const dist=this.radius/Math.sin(halfFov)*1.18;
-    this.camera.near=Math.max(.001,dist-this.radius*1.5); if(this.camera.near>this.radius*.1)this.camera.near=Math.max(.001,this.radius*.001);
-    this.camera.far=Math.max(100,dist+this.radius*10); this.camera.updateProjectionMatrix();
-    this.controls.target.set(0,0,0);this.camera.position.copy(new THREE.Vector3(1,.75,1).normalize().multiplyScalar(dist));
+    const box=new THREE.Box3();
+    for(const mesh of this.meshes)if(mesh.visible){
+      if(!mesh.geometry.boundingBox)mesh.geometry.computeBoundingBox();
+      box.union(mesh.geometry.boundingBox.clone().applyMatrix4(mesh.matrixWorld));
+    }
+    if(box.isEmpty())return;
+    const center=box.getCenter(new THREE.Vector3());
+    this.radius=Math.max(box.getSize(new THREE.Vector3()).length()/2,.01);
+    // Fit projected corners rather than the coarse bounding sphere; long buildings
+    // fill the viewport but keep a framing margin.
+    const direction=new THREE.Vector3(1,.75,1).normalize();
+    const right=new THREE.Vector3(0,1,0).cross(direction).normalize();
+    const up=direction.clone().cross(right).normalize();
+    const tanV=Math.tan(THREE.MathUtils.degToRad(this.camera.fov/2))*.85,tanH=tanV*this.camera.aspect;
+    let dist=this.radius*.1;
+    for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z]){
+      const offset=new THREE.Vector3(x,y,z).sub(center);
+      dist=Math.max(dist,offset.dot(direction)+Math.max(Math.abs(offset.dot(right))/tanH,Math.abs(offset.dot(up))/tanV));
+    }
+    this.camera.near=Math.max(.001,this.radius*.001);
+    this.camera.far=Math.max(100,dist*5+this.radius*10);this.camera.updateProjectionMatrix();
+    this.controls.target.copy(center);this.camera.position.copy(direction.multiplyScalar(dist).add(center));
     this.controls.minDistance=Math.max(.001,this.radius*.005);this.controls.maxDistance=Math.max(dist*4,this.radius*10);this.controls.update();this.render();
   }
   resize() {
@@ -55,13 +73,23 @@ class IFCPreview {
   pick(e){
     const b=this.renderer.domElement.getBoundingClientRect(); if(!b.width||!b.height)return;
     const mouse=new THREE.Vector2((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1),ray=new THREE.Raycaster();ray.setFromCamera(mouse,this.camera);
-    const hits=ray.intersectObjects(this.meshes,false);this.select(hits[0]?.object.userData.element.id??null);
+    const hits=ray.intersectObjects(this.meshes.filter(m=>m.visible),false);this.select(hits[0]?.object.userData.element.id??null);
   }
   select(id){
     if(this.selected!=null)for(const m of this.elements.get(this.selected)?.meshes||[])m.material.emissive.setHex(0);
-    const found=this.elements.get(id);this.selected=found?id:null;
+    const entry=this.elements.get(id),found=entry?.meshes.some(m=>m.visible)?entry:null;this.selected=found?id:null;
     if(found)for(const m of found.meshes)m.material.emissive.setHex(0x596b12);
     this.onSelection(found||null);this.render();
+  }
+  applyVisibility(state){
+    const visible=[];
+    for(const element of this.elements.values()){
+      const show=elementVisible(element,state);
+      for(const mesh of element.meshes)mesh.visible=show;
+      if(show)visible.push(element);
+    }
+    if(this.selected!==null&&!this.elements.get(this.selected)?.meshes.some(m=>m.visible))this.select(null);
+    this.render();return visible;
   }
   dispose(){
     this.resizeObserver?.disconnect();this.controls?.removeEventListener('change',this.change);this.controls?.dispose();
@@ -72,10 +100,21 @@ class IFCPreview {
 }
 
 export function initIFCReader(){
-  const $=id=>document.getElementById(id),dialog=$('ifcGeometryDialog'),host=$('ifcGeometryHost'),status=$('ifcGeometryStatus'),select=$('ifcElementSelect'),details=$('ifcElementDetails');
-  let worker=null,timer=null,preview=null,generation=0;
+  const $=id=>document.getElementById(id),dialog=$('ifcGeometryDialog'),host=$('ifcGeometryHost'),status=$('ifcGeometryStatus'),select=$('ifcElementSelect'),details=$('ifcElementDetails'),storey=$('ifcStoreySelect'),type=$('ifcClassSelect'),count=$('ifcVisibleCount'),hide=$('btnIFCHide'),isolate=$('btnIFCIsolate'),reset=$('btnIFCResetVisibility');
+  let worker=null,timer=null,preview=null,generation=0,storeys=new Map(),hidden=new Set(),isolated=null;
+  const selectionActions=()=>{hide.disabled=isolate.disabled=preview?.selected==null;};
+  const updateVisibility=()=>{
+    if(!preview)return;
+    const shown=preview.applyVisibility({storey:storey.value,type:type.value,hidden,isolated});
+    select.replaceChildren(new Option('Select element',''));
+    for(const e of shown.sort((a,b)=>a.type.localeCompare(b.type)||a.id-b.id))select.add(new Option(`${e.type} #${e.id} — ${e.name||'Unnamed'}`,String(e.id)));
+    select.disabled=!shown.length;select.value=preview.selected==null?'':String(preview.selected);
+    $('btnIFCFit').disabled=!shown.length;count.textContent=`${shown.length} of ${preview.elements.size} elements visible`;
+    selectionActions();
+  };
+  const resetVisibility=()=>{hidden.clear();isolated=null;storey.value=type.value='all';updateVisibility();};
   const clearWork=()=>{worker?.terminate();worker=null;clearTimeout(timer);timer=null;};
-  const cleanup=()=>{generation++;clearWork();preview?.dispose();preview=null;host.replaceChildren();select.replaceChildren(new Option('Select element',''));select.disabled=true;$('btnIFCFit').disabled=true;details.textContent='';};
+  const cleanup=()=>{generation++;clearWork();preview?.dispose();preview=null;host.replaceChildren();select.replaceChildren(new Option('Select element',''));select.disabled=true;$('btnIFCFit').disabled=true;storey.replaceChildren(new Option('All storeys','all'));type.replaceChildren(new Option('All classes','all'));storey.disabled=type.disabled=hide.disabled=isolate.disabled=reset.disabled=true;count.textContent='';details.textContent='';hidden.clear();isolated=null;storeys.clear();};
   const error=message=>{clearWork();$('btnIFCCancel').disabled=true;status.textContent=message;};
   const begin=async file=>{
     cleanup();const token=generation;status.textContent='Opening local IFC geometry…';$('btnIFCCancel').disabled=false;
@@ -90,12 +129,15 @@ export function initIFCReader(){
         if(token!==generation)return;clearWork();$('btnIFCCancel').disabled=true;
         if(!data.ok){status.textContent=data.error;return;}
         try{
-          preview=new IFCPreview(host,element=>{select.value=element?String(element.id):'';details.textContent=element?`${element.type} #${element.id}\n${element.name||'Unnamed'}\nGlobalId: ${element.guid||'not supplied'}`:'Select an element in the model or list.';});
+          storeys=new Map(data.report.storeys.map(s=>[s.id,s]));
+          preview=new IFCPreview(host,element=>{select.value=element?String(element.id):'';details.textContent=element?`${element.type} #${element.id}\n${element.name||'Unnamed'}\nGlobalId: ${element.guid||'not supplied'}\nStorey: ${storeys.get(element.storeyId)?.name||'Unassigned'}`:'Select an element in the model or list.';selectionActions();});
           preview.load(data.parts);
-          for(const e of [...preview.elements.values()].sort((a,b)=>a.type.localeCompare(b.type)||a.id-b.id))select.add(new Option(`${e.type} #${e.id} — ${e.name||'Unnamed'}`,String(e.id)));
-          select.disabled=false;$('btnIFCFit').disabled=false;details.textContent='Select an element in the model or list.';
+          for(const s of [...storeys.values()].sort((a,b)=>a.name.localeCompare(b.name)||a.id-b.id))storey.add(new Option(`${s.name} (#${s.id}) · ${s.renderedElements}`,String(s.id)));
+          storey.add(new Option(`Unassigned · ${data.report.unassignedElements}`,'unassigned'));
+          for(const name of [...new Set([...preview.elements.values()].map(e=>e.type))].sort())type.add(new Option(name,name));
+          storey.disabled=type.disabled=reset.disabled=false;details.textContent='Select an element in the model or list.';updateVisibility();
           const r=data.report,size=r.bounds.max.map((v,i)=>(v-r.bounds.min[i]).toFixed(2));
-          status.textContent=`${r.schema} · ${r.renderedElements} rendered elements · ${r.triangles.toLocaleString()} triangles · ${size.join(' × ')} m (X × height × Z). ${r.missingRepresentedElements?`${r.missingRepresentedElements} representation-bearing elements not rendered. Example IDs: ${r.missingSample.map(e=>`#${e.id}`).join(', ')}.`:'No missing representation-bearing IfcElements detected.'} Local origin; preview only.`;
+          status.textContent=`${r.schema} · ${r.renderedElements} rendered elements · ${r.triangles.toLocaleString()} triangles · ${size.join(' × ')} m (X × height × Z). ${r.missingRepresentedElements?`${r.missingRepresentedElements} representation-bearing elements not rendered. Example IDs: ${r.missingSample.map(e=>`#${e.id}`).join(', ')}.`:'No missing representation-bearing IfcElements detected.'} ${r.storeys.length} ${r.storeys.length===1?'storey':'storeys'} · ${r.unassignedElements} unassigned. Local origin; preview only.`;
         }catch(err){preview?.dispose();preview=null;status.textContent=`3D display unavailable: ${String(err.message).slice(0,200)}`;}
       };
       worker.postMessage({buffer},[buffer]);
@@ -110,4 +152,8 @@ export function initIFCReader(){
   // A queued close event from a previous session must not terminate a newly opened worker.
   dialog.addEventListener('close',()=>{if(!dialog.open)cleanup();});
   $('btnIFCFit').onclick=()=>preview?.fit();select.onchange=()=>preview?.select(select.value?Number(select.value):null);
+  storey.onchange=type.onchange=()=>{isolated=null;updateVisibility();};
+  hide.onclick=()=>{if(preview?.selected!=null){hidden.add(preview.selected);isolated=null;updateVisibility();}};
+  isolate.onclick=()=>{if(preview?.selected!=null){isolated=preview.selected;updateVisibility();}};
+  reset.onclick=resetVisibility;
 }

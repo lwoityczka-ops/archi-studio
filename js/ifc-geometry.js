@@ -1,3 +1,4 @@
+import { readIFCSpatial } from './ifc-spatial.js';
 // Engine adapter: no UI, network, or editable-project state. The WASM runtime is injected.
 export const IFC_LIMITS = Object.freeze({ bytes:16*1024*1024, records:250000, parts:5000, vertices:1500000, triangles:2000000, timeoutMs:60000 });
 const finite = v => Number.isFinite(v);
@@ -47,16 +48,18 @@ export function extractIFCGeometry(api, constants, bytes, limits=IFC_LIMITS) {
   if (!Number.isInteger(model)||model<0) fail('The IFC geometry engine could not open this file.');
   try {
     const schema=api.GetModelSchema(model);
-    if (!['IFC2X3','IFC4','IFC4X3'].includes(schema)) fail(`Unsupported IFC schema: ${short(schema)}.`);
+    if (!['IFC2X3','IFC4','IFC4X3','IFC4X3_ADD2'].includes(schema)) fail(`Unsupported IFC schema: ${short(schema)}.`);
     const lines=api.GetAllLines(model), count=lines.size();
     if (count<1||count>limits.records) fail('IFC exceeds the local entity budget or has no entities.');
+    const spatial=readIFCSpatial(api,model,constants);
+    const metadata=(id,type,row)=>({id,type:short(type),guid:getValue(row?.GlobalId),name:getValue(row?.Name),storeyId:spatial.resolve(id)});
     const candidates=new Map(), rendered=new Set(), parts=[];
     const elements=api.GetLineIDsWithType(model,constants.IFCELEMENT,true);
     for(let i=0;i<elements.size();i++) {
       const id=elements.get(i), type=api.GetNameFromTypeCode(api.GetLineType(model,id));
       if (/^IfcOpeningElement|^IfcOpeningStandardCase|^IfcVoidingFeature/i.test(type)) continue;
       const row=api.GetLine(model,id,false);
-      if (row?.Representation) candidates.set(id,{id,type:short(type),guid:getValue(row.GlobalId),name:getValue(row.Name)});
+      if (row?.Representation) candidates.set(id,metadata(id,type,row));
     }
     const budget={parts:0,vertices:0,triangles:0,min:[Infinity,Infinity,Infinity],max:[-Infinity,-Infinity,-Infinity]};
     api.StreamAllMeshes(model,mesh=>{
@@ -64,14 +67,18 @@ export function extractIFCGeometry(api, constants, bytes, limits=IFC_LIMITS) {
       const type=api.GetNameFromTypeCode(api.GetLineType(model,id));
       if (/^IfcOpening|^IfcVoidingFeature|^IfcSpace$/i.test(type)) return;
       let meta=candidates.get(id);
-      if(!meta) { const row=api.GetLine(model,id,false); meta={id,type:short(type),guid:getValue(row?.GlobalId),name:getValue(row?.Name)}; }
+      if(!meta) { const row=api.GetLine(model,id,false); meta=metadata(id,type,row); }
       for(let i=0;i<mesh.geometries.size();i++) {
         const part=readGeometryPart(api,model,mesh.geometries.get(i),budget,limits);
         if(part){parts.push({...part,element:meta});rendered.add(id);}
       }
     },true);
     if(!parts.length) fail('No supported 3D triangles were produced. This may be a 2D-only, empty or unsupported IFC file.');
+    const renderedMeta=new Map(parts.map(p=>[p.element.id,p.element]));
+    const storeys=spatial.storeys.map(s=>({...s,renderedElements:0})), storeysById=new Map(storeys.map(s=>[s.id,s]));
+    let unassignedElements=0;
+    for(const meta of renderedMeta.values()){const storey=storeysById.get(meta.storeyId);if(storey)storey.renderedElements++;else unassignedElements++;}
     const missing=[...candidates.values()].filter(e=>!rendered.has(e.id));
-    return {parts,report:{schema,records:count,renderedElements:rendered.size,representedElements:candidates.size,missingRepresentedElements:missing.length,missingSample:missing.slice(0,30),parts:budget.parts,vertices:budget.vertices,triangles:budget.triangles,bounds:{min:budget.min,max:budget.max},units:'metres',coordinateSystem:'Y-up; translated to local origin by web-ifc',scope:'Read-only triangulated BIM preview; not full IFC validation or editable conversion.'}};
+    return {parts,report:{schema,storeys,unassignedElements,records:count,renderedElements:rendered.size,representedElements:candidates.size,missingRepresentedElements:missing.length,missingSample:missing.slice(0,30),parts:budget.parts,vertices:budget.vertices,triangles:budget.triangles,bounds:{min:budget.min,max:budget.max},units:'metres',coordinateSystem:'Y-up; translated to local origin by web-ifc',scope:'Read-only triangulated BIM preview; not full IFC validation or editable conversion.'}};
   } finally { api.CloseModel(model); }
 }

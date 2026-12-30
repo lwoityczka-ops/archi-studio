@@ -13,3 +13,4 @@ __pycache__/
 *.ifcxml
 *.rvt
 *.pln
+!examples/openbim-navigation.ifc

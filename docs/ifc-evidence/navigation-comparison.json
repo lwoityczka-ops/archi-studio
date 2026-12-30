@@ -1,0 +1,230 @@
+{
+  "openbim-navigation.ifc": {
+    "web_ifc": {
+      "sha256": "ec8c291a693a312fe07e836be2ad8f008043a17f9880b8a6772285c969902370",
+      "schema": "IFC4",
+      "records": 141,
+      "rendered": 5,
+      "triangles": 60,
+      "missing": 0,
+      "storeys": [
+        {
+          "id": 14,
+          "renderedElements": 1
+        },
+        {
+          "id": 15,
+          "renderedElements": 3
+        }
+      ],
+      "unassigned": 1,
+      "dimensions": [
+        6,
+        5.5,
+        2.2000000029802322
+      ]
+    },
+    "ifcopenshell_version": "0.9.0.post1",
+    "independent_shapes": 5,
+    "matched_shape_ids": 5,
+    "only_web_ifc": [],
+    "only_ifcopenshell": [],
+    "independent_shape_errors": [],
+    "storey_assignment_differences": [],
+    "dimensions_mismatch_over_1cm": [],
+    "max_matched_dimension_error_m": 2.980232227667301e-09,
+    "independent_dimensions": [
+      6.0,
+      5.5,
+      2.2
+    ]
+  },
+  "bonsai-basic.ifc": {
+    "web_ifc": {
+      "sha256": "e7a0b8dba92d708daf623741fa5b99b2db6da6e3cc744283b06cf78e1147dba0",
+      "schema": "IFC4",
+      "records": 232,
+      "rendered": 3,
+      "triangles": 36,
+      "missing": 0,
+      "storeys": [
+        {
+          "id": 44,
+          "renderedElements": 1
+        },
+        {
+          "id": 71,
+          "renderedElements": 2
+        }
+      ],
+      "unassigned": 0,
+      "dimensions": [
+        2,
+        2,
+        2
+      ]
+    },
+    "ifcopenshell_version": "0.9.0.post1",
+    "independent_shapes": 3,
+    "matched_shape_ids": 3,
+    "only_web_ifc": [],
+    "only_ifcopenshell": [],
+    "independent_shape_errors": [],
+    "storey_assignment_differences": [],
+    "dimensions_mismatch_over_1cm": [],
+    "max_matched_dimension_error_m": 0.0,
+    "independent_dimensions": [
+      2.0,
+      2.0,
+      2.0
+    ]
+  },
+  "cert-ifc2x3.ifc": {
+    "web_ifc": {
+      "sha256": "c4db65ba847f6b369a95d6c54fa11f4750cbe6d59f021934e8923d8d578e5885",
+      "schema": "IFC2X3",
+      "records": 2046,
+      "rendered": 12,
+      "triangles": 1130,
+      "missing": 0,
+      "storeys": [
+        {
+          "id": 36,
+          "renderedElements": 6
+        }
+      ],
+      "unassigned": 6,
+      "dimensions": [
+        38.54253474604566,
+        7.000000141908534,
+        24.285716331973134
+      ]
+    },
+    "ifcopenshell_version": "0.9.0.post1",
+    "independent_shapes": 12,
+    "matched_shape_ids": 12,
+    "only_web_ifc": [],
+    "only_ifcopenshell": [],
+    "independent_shape_errors": [],
+    "storey_assignment_differences": [],
+    "dimensions_mismatch_over_1cm": [],
+    "max_matched_dimension_error_m": 1.4639320067288963e-07,
+    "independent_dimensions": [
+      38.54253467140393,
+      7.000000068711968,
+      24.285716328981387
+    ]
+  },
+  "cert-ifc4.ifc": {
+    "web_ifc": {
+      "sha256": "8790a1e193e82b8e7e7f337ec2633cd40f2120590317a1443503a25b079e2e80",
+      "schema": "IFC4",
+      "records": 371,
+      "rendered": 12,
+      "triangles": 1127,
+      "missing": 0,
+      "storeys": [
+        {
+          "id": 45,
+          "renderedElements": 6
+        }
+      ],
+      "unassigned": 6,
+      "dimensions": [
+        38.542534718106154,
+        7.000000141908534,
+        24.285716134248624
+      ]
+    },
+    "ifcopenshell_version": "0.9.0.post1",
+    "independent_shapes": 12,
+    "matched_shape_ids": 12,
+    "only_web_ifc": [],
+    "only_ifcopenshell": [],
+    "independent_shape_errors": [],
+    "storey_assignment_differences": [],
+    "dimensions_mismatch_over_1cm": [],
+    "max_matched_dimension_error_m": 1.4639320156106805e-07,
+    "independent_dimensions": [
+      38.54253462360232,
+      7.000000068711968,
+      24.28571615058335
+    ]
+  },
+  "cert-ifc4x3.ifc": {
+    "web_ifc": {
+      "sha256": "96e7103812b15b65eb1fd7802d36b9962833485dce5ead4f440bbf529530881d",
+      "schema": "IFC4X3_ADD2",
+      "records": 369,
+      "rendered": 12,
+      "triangles": 1127,
+      "missing": 0,
+      "storeys": [
+        {
+          "id": 45,
+          "renderedElements": 6
+        }
+      ],
+      "unassigned": 6,
+      "dimensions": [
+        38.54253471810615,
+        7.000000141908535,
+        24.285716134248624
+      ]
+    },
+    "ifcopenshell_version": "0.9.0.post1",
+    "independent_shapes": 12,
+    "matched_shape_ids": 12,
+    "only_web_ifc": [],
+    "only_ifcopenshell": [],
+    "independent_shape_errors": [],
+    "storey_assignment_differences": [],
+    "dimensions_mismatch_over_1cm": [],
+    "max_matched_dimension_error_m": 1.4639320156106805e-07,
+    "independent_dimensions": [
+      38.54253462360232,
+      7.000000068711968,
+      24.28571615058335
+    ]
+  },
+  "webifc-example.ifc": {
+    "web_ifc": {
+      "sha256": "db372f3f57796e2f572958c1c144bf3d8be7912493738636a2152cf18f08a14d",
+      "schema": "IFC2X3",
+      "records": 6487,
+      "rendered": 115,
+      "triangles": 14660,
+      "missing": 0,
+      "storeys": [
+        {
+          "id": 138,
+          "renderedElements": 46
+        },
+        {
+          "id": 144,
+          "renderedElements": 69
+        }
+      ],
+      "unassigned": 0,
+      "dimensions": [
+        25.300763299106073,
+        5.916999978637695,
+        9.741952038601855
+      ]
+    },
+    "ifcopenshell_version": "0.9.0.post1",
+    "independent_shapes": 115,
+    "matched_shape_ids": 115,
+    "only_web_ifc": [],
+    "only_ifcopenshell": [],
+    "independent_shape_errors": [],
+    "storey_assignment_differences": [],
+    "dimensions_mismatch_over_1cm": [],
+    "max_matched_dimension_error_m": 0.00010516952578853989,
+    "independent_dimensions": [
+      25.30076283956199,
+      5.917,
+      9.741951991582084
+    ]
+  }
+}
