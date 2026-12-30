@@ -1,0 +1,34 @@
+{
+  "openbim-intelligence.ifc": {
+    "sha256": "be9c94d71112af59136ff14fe858c495879110c82337ecb6f9852c1cc81b4e7a",
+    "schema": "IFC4",
+    "rendered_elements": 5,
+    "web_semantic_rows": 33,
+    "single_value_properties": 13,
+    "other_properties": 0,
+    "quantity_values": 12,
+    "occurrence_quantities": 9,
+    "type_quantities": 3,
+    "material_association_rows": 3,
+    "classification_association_rows": 2,
+    "property_mismatches": 0,
+    "quantity_mismatches": 0,
+    "association_mismatches": 0
+  },
+  "archi-004-revit.ifc": {
+    "sha256": "db372f3f57796e2f572958c1c144bf3d8be7912493738636a2152cf18f08a14d",
+    "schema": "IFC2X3",
+    "rendered_elements": 115,
+    "web_semantic_rows": 2047,
+    "single_value_properties": 1513,
+    "other_properties": 0,
+    "quantity_values": 0,
+    "occurrence_quantities": 0,
+    "type_quantities": 0,
+    "material_association_rows": 269,
+    "classification_association_rows": 150,
+    "property_mismatches": 0,
+    "quantity_mismatches": 0,
+    "association_mismatches": 0
+  }
+}

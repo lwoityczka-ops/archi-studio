@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { buildIFC, inspectIFC, validateIFCProject, IFC_MAX_BYTES } from '../js/bim.js';
+import { openingDetail, screenshotRatio } from '../js/renderprofiles.js';
+const p={projectName:"Studio's \\ façade",wallHeight:2.7,wallThickness:.2,matWalls:'brick',northConfirmed:true,northDeg:90,site:{address:'PRIVATE_ADDRESS',lat:-33.9,lon:18.4},walls:[{id:1,x1:0,y1:0,x2:6,y2:0},{id:2,x1:6,y1:0,x2:6,y2:4}],doors:[{id:3,wallId:1,t:.3,width:1,height:2.1}],windows:[{id:4,wallId:2,t:.5,width:1.2,height:1.1,sill:.8}],rooms:[{name:'PRIVATE_ROOM'}]};
+const before=JSON.stringify(p), ifc=buildIFC(p,{date:new Date('2026-12-30T12:00:00Z')});
+assert.equal(JSON.stringify(p),before);
+assert.equal(validateIFCProject(p).walls.size,2);
+const r=inspectIFC(ifc); assert.equal(r.schema,'IFC4'); assert.equal(r.danglingReferences,0);
+for(const [k,n] of Object.entries({IFCPROJECT:1,IFCSITE:1,IFCBUILDING:1,IFCBUILDINGSTOREY:1,IFCWALL:2,IFCOPENINGELEMENT:2,IFCDOOR:1,IFCWINDOW:1,IFCRELVOIDSELEMENT:2,IFCRELFILLSELEMENT:2,IFCRELAGGREGATES:3,IFCRELCONTAINEDINSPATIALSTRUCTURE:1})) assert.equal(r.counts[k],n,k);
+assert.match(ifc,/IFCSIUNIT\(\*,\.LENGTHUNIT\.,\$,\.METRE\.\)/);
+assert.match(ifc,/IFCDIRECTION\(\(1\.0,0\.0\)\)/);
+assert.match(ifc,/IFCCARTESIANPOINT\(\(6\.0,-2\.0,0\.0\)\)/);
+assert.match(ifc,/IFCDIRECTION\(\(0\.0,-1\.0,0\.0\)\)/);
+assert.match(ifc,/IFCRECTANGLEPROFILEDEF\(\.AREA\.,\$,#\d+,6\.0,0\.2\)/);
+assert.ok(ifc.includes("Studio''s")); assert.ok(ifc.includes('\\X2\\00E7\\X0\\'));
+assert.ok(!ifc.includes('PRIVATE_ADDRESS')&&!ifc.includes('PRIVATE_ROOM')&&!ifc.includes('-33.9'));
+const gids=[...ifc.matchAll(/\('([0-3][0-9A-Za-z_$]{21})',\$,/g)].map(m=>m[1]); assert.ok(gids.length>12); assert.equal(gids.length,new Set(gids).size);
+for(const bad of [{...p,walls:[]},{...p,planImage:{w:100},imgMetersPerPixel:null},{...p,importMeta:{kind:'dxf',unitAssumed:true}},{...p,wallThickness:NaN},{...p,doors:[{...p.doors[0],t:0}]},{...p,doors:[{...p.doors[0],wallId:99}]},{...p,windows:[{...p.windows[0],height:5}]},{...p,doors:[p.doors[0],{...p.doors[0],id:5,t:.31}]}]) assert.throws(()=>buildIFC(bad));
+assert.throws(()=>inspectIFC('not IFC'));
+assert.throws(()=>inspectIFC(' '.repeat(IFC_MAX_BYTES+1)));
+assert.throws(()=>inspectIFC(ifc.replace('IFC4','OTHER')));
+assert.throws(()=>inspectIFC(ifc.replace('END-ISO-10303-21;','')));
+assert.throws(()=>inspectIFC(ifc.replace('DATA;','DATA;\n#1=IFCWALL();')));
+const fake=ifc.replace("Wall 1","Wall 1; #999=IFCWALL(); /* remark */"); assert.equal(inspectIFC(fake).counts.IFCWALL,2);
+assert.equal(inspectIFC(ifc.replace('DATA;','DATA;\n/* #999=IFCWALL(); */')).counts.IFCWALL,2);
+assert.ok(inspectIFC(ifc.replace('DATA;','DATA;\n#999=IFCWALL(#9999);')).danglingReferences>0);
+assert.equal(inspectIFC(ifc.replace("FILE_SCHEMA(('IFC4'))","FILE_SCHEMA(('IFC2X3'))")).schema,'IFC2X3');
+assert.equal(screenshotRatio(1000,500,2),2); assert.equal(screenshotRatio(2000,1000,4,4096),4096/2000);
+assert.ok(screenshotRatio(8000,5000,4,4096)<1); assert.throws(()=>screenshotRatio(0,1,1));
+assert.equal(openingDetail({kind:'window',t:.5,width:1.2,height:1.1,sill:.8},4,2.7,.2).glass,true);
+assert.equal(openingDetail({kind:'door',t:.01,width:1,height:2},4,2.7,.2),null);
+const html=readFileSync(new URL('../index.html',import.meta.url),'utf8'); const app=readFileSync(new URL('../js/app.js',import.meta.url),'utf8');
+for(const id of ['btnExportIFC','btnInspectIFC','fileIFC','ifcSummary','ifcDialog','btnIFCReport','btnIFCClose','cleanRender']) {assert.ok(html.includes(`id="${id}"`)); assert.ok(app.includes(`$('${id}')`));}
+assert.ok(html.includes('value="studio"'));
+const fixtureArg = process.argv.indexOf('--fixture');
+if(fixtureArg !== -1) { const target=process.argv[fixtureArg+1]; if (!target) throw new Error('Provide an output path after --fixture'); writeFileSync(target,ifc); }
+console.log('BIM/render tests passed: hierarchy, links, units, placements, privacy, invalid inputs, bounded inventory, opening details, capture sizing, UI wiring.');

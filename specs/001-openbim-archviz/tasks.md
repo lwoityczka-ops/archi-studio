@@ -1,0 +1,12 @@
+# Tasks and evidence
+- [x] IFC4 model writer, metadata inspector and negative tests (`npm run test:bim`).
+- [x] Export ribbon controls, local report, synthetic IFC fixture; static UI wiring checks pass.
+- [x] Studio preset, clean guides, conceptual openings and screenshot limits; source syntax and pure geometry/capture checks pass.
+- [x] Three project-specific skill files and upstream source/license candidate matrix.
+- [x] Existing research suite and new BIM/render suite pass (`npm test`, Node 24.24.0); all `js/*.js` pass `node --check`.
+- [x] Independent schema/geometry validation on synthetic IFC4 metre/mm fixtures: PASS in follow-up 002.
+- [ ] Desktop Archicad/Revit round-trip remains NOT TESTED.
+- [x] Follow-up 002 native IFC viewer browser smoke and visual inspection PASS via headless Chromium/SwiftShader.
+- [x] Basic existing concept Studio PNG capture passed in follow-up 002.
+- [ ] Full visual/device regression and representative hardware GPU performance remain NOT TESTED.
+- [ ] Review branch and merge after release gates, not a production deployment.

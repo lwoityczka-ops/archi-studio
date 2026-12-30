@@ -1,3 +1,17 @@
 # Client-private project files and source plans stay local.
 *.astudio.json
 examples/office-ground-floor.png
+# Local runtime/validation dependencies and unreviewed BIM models must not be committed.
+node_modules/
+.venv/
+.ifc-validation-venv/
+__pycache__/
+*.ifc
+!examples/openbim-concept.ifc
+!examples/openbim-millimetres.ifc
+*.ifczip
+*.ifcxml
+*.rvt
+*.pln
+!examples/openbim-navigation.ifc
+!examples/openbim-intelligence.ifc

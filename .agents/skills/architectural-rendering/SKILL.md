@@ -1,0 +1,16 @@
+---
+name: architectural-rendering
+description: Improve geometry-faithful architectural presentations with measured Three.js lighting/materials, framing, clean view and bounded local rendering.
+---
+
+# Architectural rendering
+
+Use the toolbox cinematic-game-rendering skill as a method reference, plus production-performance-gate. Confirm actual engine revision (currently vendored Three.js r160 WebGL) before using examples; do not blindly install WebGPU-only recipes. Keep original model geometry, dimensions, orientation and camera consistent for comparisons.
+
+1. Capture a baseline on a permitted synthetic project. Set target aspect ratio, resolution and device. Review daylight, overcast, evening and interior; avoid invented openings, storeys, furnishings or landscaping.
+2. Separate schematic guides from presentation output; do not silently remove model elements or change BIM exports. Use physically plausible materials, glazing, frames and light colors; identify conceptual details and avoid claiming path tracing or global illumination for a raster viewport.
+3. Preserve true sun position and distinguish mood presets from a measured daylight study. Prefer modest materials/shadows and intentional exposure before postprocessing; map textures in correct color spaces. Maintain existing draft fallback and low-end performance.
+4. Compare the same camera before/after. Measure frame timing p50/p95, draw calls, textures, shadow map cost, GPU limit, screenshot resolution and memory. Cap capture size, restore renderer state, dispose scene-owned resources, and test repeated captures and view transitions.
+5. Export geometry-faithful GLB for local Blender/Cycles when higher fidelity is required; test units and imported materials. Do not upload confidential plans to cloud AI or use paid renderers without permission. Record asset rights and all model assumptions.
+
+Skill search references: https://www.skills.sh/cesartevisual/threejs-skills/threejs-materials ; https://www.skills.sh/cesartevisual/threejs-skills/threejs-lighting ; https://www.skills.sh/cesartevisual/threejs-skills/threejs-performance ; https://threejs.org/docs/ ; https://docs.blender.org/manual/en/latest/render/cycles/ . Read the local project notes and match examples to the actual engine. No third-party skill scripts installed.
