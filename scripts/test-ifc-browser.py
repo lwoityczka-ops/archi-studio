@@ -5,6 +5,7 @@ Start npm run dev before executing. No client files or network services used.
 import argparse
 import csv
 import json
+import struct
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
@@ -54,6 +55,12 @@ with sync_playwright() as p:
     expect(page.locator('#ifcGeometryStatus')).to_contain_text('6.10 × 2.70 × 4.10',timeout=60000)
     box=page.locator('#ifcGeometryDialog').bounding_box()
     assert box['x']>=0 and box['width']<=390 and box['height']<=844,box
+    page.locator('#ifcPresentationPanel summary').click()
+    expect(page.locator('#ifcExplode')).to_be_disabled()
+    page.locator('#ifcSectionAxis').select_option('x')
+    page.locator('#ifcViewPreset').select_option('top')
+    assert page.locator('#ifcGeometryDialog').evaluate('(e)=>e.scrollWidth<=e.clientWidth+2')
+    page.locator('#btnIFCResetPresentation').click()
     page.locator('#btnIFCCloseGeometry').click()
     page.set_viewport_size({'width':1280,'height':900})
     page.locator('#fileIFCGeometry').set_input_files(str(root/'examples/openbim-navigation.ifc'))
@@ -94,6 +101,41 @@ with sync_playwright() as p:
         expect(inspector).to_contain_text(value)
     expect(inspector.locator('fixture')).to_have_count(0)
     if args.screenshot:page.screenshot(path=str(args.screenshot))
+    page.locator('#ifcPresentationPanel summary').click()
+    expect(page.locator('#ifcSectionPosition')).to_be_disabled()
+    page.locator('#ifcSectionAxis').select_option('y')
+    expect(page.locator('#ifcSectionPosition')).to_be_enabled()
+    page.locator('#ifcSectionPosition').fill('45')
+    expect(page.locator('#ifcSectionValue')).to_contain_text('45%')
+    page.locator('#ifcSectionSide').select_option('upper')
+    page.locator('#ifcViewPreset').select_option('front')
+    page.locator('#btnIFCFit').click()
+    expect(page.locator('#ifcScheduleStatus')).to_have_text('3/5 visible elements with occurrence quantities')
+    expect(inspector).to_contain_text('Mesh extent estimate')
+    page.locator('#ifcSectionAxis').select_option('off')
+    page.locator('#ifcExplode').fill('100')
+    expect(page.locator('#ifcExplodeValue')).not_to_have_text('0 m / level')
+    page.locator('#ifcViewPreset').select_option('axon')
+    page.locator('#ifcRenderStyle').select_option('clay')
+    expect(page.locator('#ifcVisibleCount')).to_have_text('5 of 5 elements visible')
+    canvas=page.locator('#ifcGeometryHost canvas')
+    before_capture=canvas.evaluate('(e)=>[e.width,e.height,e.clientWidth,e.clientHeight]')
+    if args.screenshot:page.screenshot(path=str(args.screenshot))
+    with page.expect_download() as png:
+        page.locator('#btnIFCViewPNG').click()
+    content=png.value.path().read_bytes()
+    assert content.startswith(b'\x89PNG\r\n\x1a\n')
+    size=struct.unpack('>II',content[16:24])
+    assert 0<size[0]<=2560 and 0<size[1]<=2560 and size[0]*size[1]<=3686400,size
+    assert canvas.evaluate('(e)=>[e.width,e.height,e.clientWidth,e.clientHeight]')==before_capture
+    expect(page.locator('#ifcPresentationStatus')).to_contain_text('PNG captured')
+    page.locator('#btnIFCResetPresentation').click()
+    expect(page.locator('#ifcSectionAxis')).to_have_value('off')
+    expect(page.locator('#ifcExplode')).to_have_value('0')
+    expect(page.locator('#ifcViewPreset')).to_have_value('perspective')
+    expect(page.locator('#ifcRenderStyle')).to_have_value('source')
+    page.locator('#ifcPresentationPanel summary').click()
+    print('PASS: presentation controls, orthographic view, PNG dimensions/restore and unchanged schedule',size)
     page.locator('#ifcSchedulePanel summary').click()
     expect(page.locator('#ifcScheduleData')).to_contain_text('Partial coverage')
     expect(page.locator('#ifcScheduleData')).to_contain_text('10 m²')
@@ -129,11 +171,59 @@ with sync_playwright() as p:
         page.locator('#btnIFCFit').click()
         page.locator('#btnIFCResetVisibility').click()
         page.locator('#btnIFCFit').click()
+        page.locator('#ifcPresentationPanel summary').click()
+        page.locator('#ifcExplode').fill('70')
+        page.locator('#ifcSectionAxis').select_option('z')
+        page.locator('#ifcSectionPosition').fill('45')
+        page.locator('#ifcViewPreset').select_option('axon')
+        page.locator('#ifcRenderStyle').select_option('clay')
+        page.locator('#btnIFCFit').click()
+        expect(page.locator('#ifcVisibleCount')).to_have_text('115 of 115 elements visible')
+        expect(page.locator('#ifcScheduleStatus')).to_have_text('0/115 visible elements with occurrence quantities')
+        with page.expect_download() as revit_png:
+            page.locator('#btnIFCViewPNG').click()
+        assert revit_png.value.path().read_bytes().startswith(b'\x89PNG\r\n\x1a\n')
+        page.locator('#btnIFCResetPresentation').click()
         page.locator('#btnIFCCloseGeometry').click()
-        print('PASS: Revit IFC2X3, two storeys, visibility and fit.')
+        print('PASS: Revit IFC2X3, two storeys, visibility, fit, clipped exploded clay axonometric PNG and unchanged quantity coverage.')
     page.locator('#fileIFCGeometry').set_input_files({'name':'bad.ifc','mimeType':'application/octet-stream','buffer':b'NOT A STEP'})
     expect(page.locator('#ifcGeometryStatus')).to_contain_text('Not an IFC STEP file',timeout=15000)
     page.locator('#btnIFCCloseGeometry').click()
+    # Direct real-WebGL test with two original synthetic overlapping triangles.
+    # The front triangle is red; the back triangle blue. A Z clipping plane
+    # must remove the front from both the framebuffer and ray picking.
+    result=page.evaluate("""async () => {
+      const {IFCPreview}=await import('/js/ifc-viewer.js');
+      const host=document.createElement('div');
+      host.style.cssText='position:fixed;top:0;left:0;width:300px;height:300px;z-index:99999';
+      document.body.append(host);let selected=null;
+      const api=new IFCPreview(host,e=>selected=e?.id??null);
+      const make=(id,z,color,storeyId)=>({element:{id,type:'IfcWall',name:'Synthetic triangle',storeyId,extents:[2,2,0]},matrix:[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],positions:new Float32Array([-1,-1,z,1,-1,z,0,1,z]),normals:new Float32Array([0,0,1,0,0,1,0,0,1]),indices:new Uint32Array([0,1,2]),color,bounds:{min:[-1,-1,z],max:[1,1,z]}});
+      const parts=[make(1,1,[1,0,0,1],10),make(2,-1,[0,0,1,1],20)];
+      const pixel=async()=>{
+        const {blob,width,height}=await api.capturePNG();
+        const image=await createImageBitmap(blob),canvas=document.createElement('canvas');
+        canvas.width=width;canvas.height=height;const ctx=canvas.getContext('2d');
+        ctx.drawImage(image,0,0);image.close();return [...ctx.getImageData(Math.floor(width/2),Math.floor(height/2),1,1).data];
+      };
+      const pick=()=>{const b=api.renderer.domElement.getBoundingClientRect();api.pick({clientX:b.left+b.width/2,clientY:b.top+b.height/2});return selected;};
+      try{
+        api.load(parts);api.applyPresentation({view:'front'});
+        const p1=pick(),red=await pixel();
+        api.applyPresentation({axis:'z',position:50,side:'lower'});
+        const p2=pick(),blue=await pixel();
+        api.applyPresentation({side:'upper'});const p3=pick(),flipped=await pixel();
+        api.applyPresentation({axis:'off',explode:100,view:'axon'},{fit:true});
+        const offset=api.meshes[1].matrix.elements[13],source=parts[1].matrix[13];
+        api.applyPresentation({explode:0,view:'top'},{fit:true});
+        return {picks:[p1,p2,p3],pixels:[red,blue,flipped],offset,source,restored:api.meshes[1].matrix.elements[13],ortho:api.camera.isOrthographicCamera,locked:!api.controls.enableRotate};
+      }finally{api.dispose();host.remove();}
+    }""")
+    assert result['picks']==[1,2,1],result
+    red,blue,flipped=result['pixels']
+    assert red[0]>red[2]+40 and blue[2]>blue[0]+40 and flipped[0]>flipped[2]+40,result
+    assert result['offset']>0 and result['source']==result['restored']==0 and result['ortho'] and result['locked'],result
+    print('PASS: actual framebuffer clipping, clipped ray picking, explosion matrix restoration and orthographic controls',result)
     assert before==save(), 'Read-only IFC preview modified the editable project'
     page.locator('#tab3d').click();expect(page.locator('#view3d canvas')).to_be_visible()
     page.locator('#presetSel').select_option('studio');page.locator('#cleanRender').check()

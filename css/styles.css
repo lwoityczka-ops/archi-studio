@@ -336,3 +336,11 @@ button:disabled { opacity: .55; cursor: wait; }
 .ifc-data-table td{min-width:55px}
 .ifc-inspector .ifc-data-table td{min-width:0}
 @media(max-width:760px){.ifc-model-layout{grid-template-columns:minmax(0,1fr)}.ifc-inspector{max-height:360px}.ifc-data-scroll{max-height:250px}#ifcScheduleStatus{display:block;margin:4px 0}}
+
+.ifc-presentation{border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}
+.ifc-presentation summary{font-size:13px;font-weight:600;cursor:pointer}
+.ifc-presentation fieldset{min-width:0;border:0;padding:6px 0 0;margin:0;display:flex;flex-direction:column;gap:8px}
+.ifc-presentation input[type=range]{width:clamp(85px,12vw,140px);accent-color:#5c94d6}
+.ifc-presentation output{font-size:12px;min-width:75px;font-variant-numeric:tabular-nums}
+.ifc-presentation-note,#ifcPresentationStatus{font-size:11px;line-height:1.4;margin:0;overflow-wrap:anywhere}
+#ifcPresentationStatus:empty{display:none}

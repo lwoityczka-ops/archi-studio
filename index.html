@@ -309,6 +309,24 @@
   <p id="ifcGeometryStatus" role="status" aria-live="polite">Choose an IFC STEP file.</p>
   <div class="ifc-geometry-actions"><button id="btnIFCCancel" disabled>Cancel import</button><button id="btnIFCFit" disabled>Fit visible</button><label for="ifcStoreySelect">Storey</label><select id="ifcStoreySelect" disabled><option value="all">All storeys</option></select><label for="ifcClassSelect">Class</label><select id="ifcClassSelect" disabled><option value="all">All classes</option></select><label for="ifcElementSelect">Element</label><select id="ifcElementSelect" disabled><option value="">Select element</option></select></div>
   <div class="ifc-geometry-actions"><button id="btnIFCHide" disabled>Hide selected</button><button id="btnIFCIsolate" disabled>Isolate selected</button><button id="btnIFCResetVisibility" disabled>Show all</button><span id="ifcVisibleCount" role="status" aria-live="polite"></span></div>
+  <details id="ifcPresentationPanel" class="ifc-presentation">
+    <summary>Presentation tools</summary>
+    <fieldset id="ifcPresentationFields" disabled>
+      <div class="ifc-geometry-actions">
+        <label for="ifcSectionAxis">Section</label><select id="ifcSectionAxis"><option value="off">Off</option><option value="y">Horizontal (Y)</option><option value="x">Vertical (X)</option><option value="z">Vertical (Z)</option></select>
+        <label for="ifcSectionPosition">Position</label><input id="ifcSectionPosition" type="range" min="0" max="100" value="50" disabled><output id="ifcSectionValue" for="ifcSectionPosition">Off</output>
+        <label for="ifcSectionSide">Keep</label><select id="ifcSectionSide" disabled><option value="lower">Lower side</option><option value="upper">Upper side</option></select>
+      </div>
+      <div class="ifc-geometry-actions">
+        <label for="ifcExplode">Storey separation</label><input id="ifcExplode" type="range" min="0" max="100" value="0" disabled><output id="ifcExplodeValue" for="ifcExplode">0 m / level</output>
+        <label for="ifcViewPreset">Camera</label><select id="ifcViewPreset"><option value="perspective">Perspective</option><option value="axon">Axonometric</option><option value="front">Front (ortho)</option><option value="side">Side (ortho)</option><option value="top">Top (ortho)</option></select>
+        <label for="ifcRenderStyle">Style</label><select id="ifcRenderStyle"><option value="source">Source colours</option><option value="clay">Clay studio</option></select>
+        <button id="btnIFCResetPresentation">Reset view</button><button id="btnIFCViewPNG">Download PNG</button>
+      </div>
+      <p id="ifcPresentationStatus" role="status" aria-live="polite"></p>
+      <p class="ifc-presentation-note">Open section faces and storey offsets are visual only. Filters and quantities still count whole elements; unassigned elements stay in place.</p>
+    </fieldset>
+  </details>
   <div class="ifc-model-layout">
     <div id="ifcGeometryHost" aria-label="IFC model viewport"></div>
     <aside class="ifc-inspector" aria-labelledby="ifcInspectorTitle">
@@ -320,7 +338,7 @@
   <details id="ifcSchedulePanel" class="ifc-schedule">
     <summary>Quantity schedule <span id="ifcScheduleStatus" role="status" aria-live="polite"></span></summary>
     <div class="ifc-geometry-actions"><button id="btnIFCScheduleCSV" disabled>Download occurrence quantities CSV</button></div>
-    <p>Visible rendered elements only. Published occurrence values; type quantities and mesh extents excluded. Coverage is not a certified bill of quantities.</p>
+    <p>Storey/class/hide/isolate-filtered whole elements only. Section and exploded views do not change quantities. Published occurrence values; type quantities and mesh extents excluded. Coverage is not a certified bill of quantities.</p>
     <div id="ifcScheduleData"></div>
   </details>
 </dialog>
