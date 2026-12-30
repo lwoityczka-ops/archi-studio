@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from '../lib/OrbitControls.js';
 import { IFC_LIMITS } from './ifc-geometry.js';
 import { elementVisible } from './ifc-spatial.js';
+import { createIntelligenceUI } from './ifc-intelligence-ui.js';
 
 // Deliberately separate from viewer3d: IFC meshes never become editable plan walls.
 class IFCPreview {
@@ -101,6 +102,7 @@ class IFCPreview {
 
 export function initIFCReader(){
   const $=id=>document.getElementById(id),dialog=$('ifcGeometryDialog'),host=$('ifcGeometryHost'),status=$('ifcGeometryStatus'),select=$('ifcElementSelect'),details=$('ifcElementDetails'),storey=$('ifcStoreySelect'),type=$('ifcClassSelect'),count=$('ifcVisibleCount'),hide=$('btnIFCHide'),isolate=$('btnIFCIsolate'),reset=$('btnIFCResetVisibility');
+  const intelligenceUI=createIntelligenceUI({inspector:$('ifcInspectorData'),scheduleHost:$('ifcScheduleData'),status:$('ifcScheduleStatus'),download:$('btnIFCScheduleCSV'),panel:$('ifcSchedulePanel')});
   let worker=null,timer=null,preview=null,generation=0,storeys=new Map(),hidden=new Set(),isolated=null;
   const selectionActions=()=>{hide.disabled=isolate.disabled=preview?.selected==null;};
   const updateVisibility=()=>{
@@ -110,11 +112,11 @@ export function initIFCReader(){
     for(const e of shown.sort((a,b)=>a.type.localeCompare(b.type)||a.id-b.id))select.add(new Option(`${e.type} #${e.id} — ${e.name||'Unnamed'}`,String(e.id)));
     select.disabled=!shown.length;select.value=preview.selected==null?'':String(preview.selected);
     $('btnIFCFit').disabled=!shown.length;count.textContent=`${shown.length} of ${preview.elements.size} elements visible`;
-    selectionActions();
+    selectionActions();intelligenceUI.update(shown,storeys);
   };
   const resetVisibility=()=>{hidden.clear();isolated=null;storey.value=type.value='all';updateVisibility();};
   const clearWork=()=>{worker?.terminate();worker=null;clearTimeout(timer);timer=null;};
-  const cleanup=()=>{generation++;clearWork();preview?.dispose();preview=null;host.replaceChildren();select.replaceChildren(new Option('Select element',''));select.disabled=true;$('btnIFCFit').disabled=true;storey.replaceChildren(new Option('All storeys','all'));type.replaceChildren(new Option('All classes','all'));storey.disabled=type.disabled=hide.disabled=isolate.disabled=reset.disabled=true;count.textContent='';details.textContent='';hidden.clear();isolated=null;storeys.clear();};
+  const cleanup=()=>{generation++;clearWork();intelligenceUI.reset();preview?.dispose();preview=null;host.replaceChildren();select.replaceChildren(new Option('Select element',''));select.disabled=true;$('btnIFCFit').disabled=true;storey.replaceChildren(new Option('All storeys','all'));type.replaceChildren(new Option('All classes','all'));storey.disabled=type.disabled=hide.disabled=isolate.disabled=reset.disabled=true;count.textContent='';details.textContent='';hidden.clear();isolated=null;storeys.clear();};
   const error=message=>{clearWork();$('btnIFCCancel').disabled=true;status.textContent=message;};
   const begin=async file=>{
     cleanup();const token=generation;status.textContent='Opening local IFC geometry…';$('btnIFCCancel').disabled=false;
@@ -129,8 +131,8 @@ export function initIFCReader(){
         if(token!==generation)return;clearWork();$('btnIFCCancel').disabled=true;
         if(!data.ok){status.textContent=data.error;return;}
         try{
-          storeys=new Map(data.report.storeys.map(s=>[s.id,s]));
-          preview=new IFCPreview(host,element=>{select.value=element?String(element.id):'';details.textContent=element?`${element.type} #${element.id}\n${element.name||'Unnamed'}\nGlobalId: ${element.guid||'not supplied'}\nStorey: ${storeys.get(element.storeyId)?.name||'Unassigned'}`:'Select an element in the model or list.';selectionActions();});
+          storeys=new Map(data.report.storeys.map(s=>[s.id,s]));intelligenceUI.load(data.intelligence);
+          preview=new IFCPreview(host,element=>{select.value=element?String(element.id):'';details.textContent=element?`${element.type} #${element.id}\n${element.name||'Unnamed'}\nGlobalId: ${element.guid||'not supplied'}\nStorey: ${storeys.get(element.storeyId)?.name||'Unassigned'}`:'Select an element in the model or list.';intelligenceUI.inspect(element);selectionActions();});
           preview.load(data.parts);
           for(const s of [...storeys.values()].sort((a,b)=>a.name.localeCompare(b.name)||a.id-b.id))storey.add(new Option(`${s.name} (#${s.id}) · ${s.renderedElements}`,String(s.id)));
           storey.add(new Option(`Unassigned · ${data.report.unassignedElements}`,'unassigned'));
@@ -138,7 +140,7 @@ export function initIFCReader(){
           storey.disabled=type.disabled=reset.disabled=false;details.textContent='Select an element in the model or list.';updateVisibility();
           const r=data.report,size=r.bounds.max.map((v,i)=>(v-r.bounds.min[i]).toFixed(2));
           status.textContent=`${r.schema} · ${r.renderedElements} rendered elements · ${r.triangles.toLocaleString()} triangles · ${size.join(' × ')} m (X × height × Z). ${r.missingRepresentedElements?`${r.missingRepresentedElements} representation-bearing elements not rendered. Example IDs: ${r.missingSample.map(e=>`#${e.id}`).join(', ')}.`:'No missing representation-bearing IfcElements detected.'} ${r.storeys.length} ${r.storeys.length===1?'storey':'storeys'} · ${r.unassignedElements} unassigned. Local origin; preview only.`;
-        }catch(err){preview?.dispose();preview=null;status.textContent=`3D display unavailable: ${String(err.message).slice(0,200)}`;}
+        }catch(err){cleanup();status.textContent=`3D display unavailable: ${String(err.message).slice(0,200)}`;}
       };
       worker.postMessage({buffer},[buffer]);
     }catch(err){if(token===generation)error(String(err.message).slice(0,200));}

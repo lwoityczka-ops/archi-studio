@@ -320,3 +320,19 @@ button:disabled { opacity: .55; cursor: wait; }
 @media(max-width:540px){.ifc-geometry-actions{gap:6px}#ifcVisibleCount{margin-left:0;width:100%}}
 #ifcElementDetails{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;min-height:38px}
 .ifc-geometry-dialog[open]{margin:auto}
+
+/* Native IFC inspector and source quantity schedule */
+.ifc-model-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,340px);gap:10px;align-items:start}
+.ifc-inspector{border:1px solid var(--line);border-radius:8px;padding:10px;max-height:clamp(220px,54vh,620px);overflow:auto;min-width:0}
+.ifc-inspector h3,.ifc-schedule h3{font-size:13px;margin:0 0 8px}
+.ifc-inspector p,.ifc-schedule p{font-size:12px;line-height:1.5;margin:8px 0;overflow-wrap:anywhere}
+.ifc-schedule{border:1px solid var(--line);border-radius:8px;padding:10px;min-width:0}
+.ifc-schedule summary{cursor:pointer;font-size:13px;font-weight:600;margin-bottom:4px}
+#ifcScheduleStatus{font-size:12px;font-weight:400;margin-left:8px}
+.ifc-data-scroll{overflow:auto;max-height:300px;margin:6px 0 12px}
+.ifc-data-table{width:100%;border-collapse:collapse;font-size:11px;line-height:1.45;text-align:left}
+.ifc-data-table th,.ifc-data-table td{padding:6px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+.ifc-data-table th{background:var(--panel);position:sticky;top:0;z-index:1}
+.ifc-data-table td{min-width:55px}
+.ifc-inspector .ifc-data-table td{min-width:0}
+@media(max-width:760px){.ifc-model-layout{grid-template-columns:minmax(0,1fr)}.ifc-inspector{max-height:360px}.ifc-data-scroll{max-height:250px}#ifcScheduleStatus{display:block;margin:4px 0}}

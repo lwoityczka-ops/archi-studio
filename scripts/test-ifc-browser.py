@@ -3,6 +3,7 @@
 Start npm run dev before executing. No client files or network services used.
 """
 import argparse
+import csv
 import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
@@ -84,10 +85,41 @@ with sync_playwright() as p:
     page.locator('#btnIFCResetVisibility').click()
     expect(page.locator('#ifcVisibleCount')).to_have_text('5 of 5 elements visible')
     page.locator('#btnIFCCloseGeometry').click()
+    page.locator('#fileIFCGeometry').set_input_files(str(root/'examples/openbim-intelligence.ifc'))
+    expect(page.locator('#ifcScheduleStatus')).to_have_text('3/5 visible elements with occurrence quantities',timeout=60000)
+    ground=page.locator('#ifcElementSelect option').filter(has_text='Ground wall').get_attribute('value')
+    page.locator('#ifcElementSelect').select_option(ground)
+    inspector=page.locator('#ifcInspectorData')
+    for value in ['90 min','60 min','Synthetic concrete','W-01','MILLI METRE','Mesh extent estimate','<fixture> & local only']:
+        expect(inspector).to_contain_text(value)
+    expect(inspector.locator('fixture')).to_have_count(0)
+    if args.screenshot:page.screenshot(path=str(args.screenshot))
+    page.locator('#ifcSchedulePanel summary').click()
+    expect(page.locator('#ifcScheduleData')).to_contain_text('Partial coverage')
+    expect(page.locator('#ifcScheduleData')).to_contain_text('10 m²')
+    expect(page.locator('#ifcScheduleData')).to_contain_text('3 type quantity entries excluded')
+    with page.expect_download() as d:
+        page.locator('#btnIFCScheduleCSV').click()
+    data=list(csv.DictReader(d.value.path().read_text().splitlines()))
+    assert len(data)==11 and sum(r['Origin']=='occurrence' for r in data)==9,data
+    assert any(r['Element name']=="'=Site wall" for r in data),data
+    assert all(r['Origin']!='type' for r in data),data
+    ground_storey=page.locator('#ifcStoreySelect option').filter(has_text='Ground').get_attribute('value')
+    page.locator('#ifcStoreySelect').select_option(ground_storey)
+    expect(page.locator('#ifcScheduleStatus')).to_have_text('2/2 visible elements with occurrence quantities')
+    expect(page.locator('#ifcScheduleData')).to_contain_text('4 m')
+    page.locator('#ifcClassSelect').select_option('IfcColumn')
+    expect(page.locator('#ifcScheduleStatus')).to_have_text('0/0 visible elements with occurrence quantities')
+    expect(page.locator('#btnIFCScheduleCSV')).to_be_disabled()
+    page.locator('#btnIFCCloseGeometry').click()
+    expect(page.locator('#ifcInspectorData')).to_be_empty()
+    expect(page.locator('#ifcScheduleData')).to_be_empty()
+    print('PASS: source property inspector, type/occurrence provenance, safe CSV, visible schedule and cleanup.')
     if args.revit_example:
         page.locator('#fileIFCGeometry').set_input_files(str(args.revit_example))
         expect(page.locator('#ifcVisibleCount')).to_have_text('115 of 115 elements visible',timeout=60000)
         expect(page.locator('#ifcGeometryStatus')).to_contain_text('IFC2X3')
+        expect(page.locator('#ifcScheduleStatus')).to_have_text('0/115 visible elements with occurrence quantities')
         level1=page.locator('#ifcStoreySelect option').filter(has_text='Level 1').get_attribute('value')
         level2=page.locator('#ifcStoreySelect option').filter(has_text='Level 2').get_attribute('value')
         page.locator('#ifcStoreySelect').select_option(level1)
@@ -97,7 +129,6 @@ with sync_playwright() as p:
         page.locator('#btnIFCFit').click()
         page.locator('#btnIFCResetVisibility').click()
         page.locator('#btnIFCFit').click()
-        if args.screenshot:page.screenshot(path=str(args.screenshot))
         page.locator('#btnIFCCloseGeometry').click()
         print('PASS: Revit IFC2X3, two storeys, visibility and fit.')
     page.locator('#fileIFCGeometry').set_input_files({'name':'bad.ifc','mimeType':'application/octet-stream','buffer':b'NOT A STEP'})

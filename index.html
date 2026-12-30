@@ -309,8 +309,20 @@
   <p id="ifcGeometryStatus" role="status" aria-live="polite">Choose an IFC STEP file.</p>
   <div class="ifc-geometry-actions"><button id="btnIFCCancel" disabled>Cancel import</button><button id="btnIFCFit" disabled>Fit visible</button><label for="ifcStoreySelect">Storey</label><select id="ifcStoreySelect" disabled><option value="all">All storeys</option></select><label for="ifcClassSelect">Class</label><select id="ifcClassSelect" disabled><option value="all">All classes</option></select><label for="ifcElementSelect">Element</label><select id="ifcElementSelect" disabled><option value="">Select element</option></select></div>
   <div class="ifc-geometry-actions"><button id="btnIFCHide" disabled>Hide selected</button><button id="btnIFCIsolate" disabled>Isolate selected</button><button id="btnIFCResetVisibility" disabled>Show all</button><span id="ifcVisibleCount" role="status" aria-live="polite"></span></div>
-  <div id="ifcGeometryHost" aria-label="IFC model viewport"></div>
-  <pre id="ifcElementDetails" aria-live="polite"></pre>
+  <div class="ifc-model-layout">
+    <div id="ifcGeometryHost" aria-label="IFC model viewport"></div>
+    <aside class="ifc-inspector" aria-labelledby="ifcInspectorTitle">
+      <h3 id="ifcInspectorTitle">Element inspector</h3>
+      <pre id="ifcElementDetails" aria-live="polite"></pre>
+      <div id="ifcInspectorData"></div>
+    </aside>
+  </div>
+  <details id="ifcSchedulePanel" class="ifc-schedule">
+    <summary>Quantity schedule <span id="ifcScheduleStatus" role="status" aria-live="polite"></span></summary>
+    <div class="ifc-geometry-actions"><button id="btnIFCScheduleCSV" disabled>Download occurrence quantities CSV</button></div>
+    <p>Visible rendered elements only. Published occurrence values; type quantities and mesh extents excluded. Coverage is not a certified bill of quantities.</p>
+    <div id="ifcScheduleData"></div>
+  </details>
 </dialog>
 <!-- prompt dialog for exact length / calibration -->
 <div id="dlg" class="dlg-overlay" style="display:none">

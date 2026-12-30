@@ -14,3 +14,4 @@ __pycache__/
 *.rvt
 *.pln
 !examples/openbim-navigation.ifc
+!examples/openbim-intelligence.ifc

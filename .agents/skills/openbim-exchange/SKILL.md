@@ -15,4 +15,6 @@ Run the project's Spec Kit workflow first. Read `js/bim.js`, `js/importers.js`, 
 
 - Resolve primary storey membership using explicit IFC spatial containment and decomposition, not Z-height heuristics. Test ambiguous, cyclic, absent and unassigned relationships; keep independently sourced test models outside version control and record hashes, schema and independent geometry comparison.
 
+- For takeoff, preserve raw quantity/unit IDs, occurrence vs type origin and method; only normalize proven units. Never sum type quantities, ambiguous groups, gross and net, or geometry proxies as published quantities. Label coverage and sanitize CSV formula-leading source strings. Test independent property/unit extraction and source-data omissions.
+
 Primary references: https://ifcopenshell.org/ ; https://docs.ifcopenshell.org/ ; https://thatopen.github.io/engine_web-ifc/docs/ ; https://www.buildingsmart.org/standards/bsi-standards/industry-foundation-classes/ . See `docs/bim-tool-review.md` for candidate revisions and release gates.
