@@ -3,6 +3,7 @@ import { OrbitControls } from '../lib/OrbitControls.js';
 import { IFC_LIMITS } from './ifc-geometry.js';
 import { elementVisible } from './ifc-spatial.js';
 import { createIntelligenceUI } from './ifc-intelligence-ui.js';
+import { IFCStudioRenderer } from './ifc-studio-renderer.js';
 import { PRESENTATION_DEFAULTS, VIEW_PRESETS, boundsUnion, translatedBounds, buildExplosionLayout, explosionOffset, sectionDefinition, pointKept, clippedBounds, frameBounds, captureDimensions } from './ifc-presentation.js';
 
 // Deliberately separate from viewer3d: IFC meshes never become editable plan walls.
@@ -15,9 +16,10 @@ export class IFCPreview {
       host.append(this.renderer.domElement); this.renderer.domElement.setAttribute('aria-label','Interactive IFC model preview');
       this.scene=new THREE.Scene(); this.scene.background=new THREE.Color(0x202b39);
       this.ambient=new THREE.HemisphereLight(0xffffff,0x65768a,1.5);this.scene.add(this.ambient);
-      this.light=new THREE.DirectionalLight(0xffffff,2.2);this.light.position.set(5,9,7);this.scene.add(this.light);
+      this.light=new THREE.DirectionalLight(0xffffff,2.2);this.light.position.set(5,9,7);this.scene.add(this.light,this.light.target);
       this.rim=new THREE.DirectionalLight(0xdce6ff,.65);this.rim.position.set(-5,3,-6);this.scene.add(this.rim);
       this.group=new THREE.Group(); this.scene.add(this.group);
+      this.studio=new IFCStudioRenderer(this);
       this.change=()=>this.render();this.makeCamera('perspective');
       this.resizeObserver=new ResizeObserver(()=>this.resize()); this.resizeObserver.observe(host);
       this.down=e=>{this.pointer=[e.clientX,e.clientY];};
@@ -45,6 +47,7 @@ export class IFCPreview {
     }
     this.layout=buildExplosionLayout(this.meshes.map(m=>({storeyId:m.userData.element.storeyId,bounds:m.userData.baseBounds})));
     this.presentedBounds=boundsUnion(this.meshes.map(m=>m.userData.presentedBounds));
+    this.studio.load();
     this.resize();this.fit();
   }
   makeCamera(view){
@@ -87,13 +90,12 @@ export class IFCPreview {
       }
       this.group.updateMatrixWorld(true);this.presentedBounds=boundsUnion(this.meshes.map(m=>m.userData.presentedBounds));
     }
+    const previousAxis=this.presentation.axis;
     this.presentation=state;
     this.section=sectionDefinition(this.presentedBounds,state.axis,state.position,state.side);
     this.renderer.clippingPlanes=this.section?[new THREE.Plane(new THREE.Vector3().fromArray(this.section.normal),this.section.constant)]:[];
-    if(styleChanged){const clay=state.style==='clay';this.scene.background.setHex(clay?0xe8e6e0:0x202b39);
-    this.ambient.intensity=clay?1.8:1.5;this.ambient.groundColor.setHex(clay?0x9c9388:0x65768a);
-    this.light.intensity=clay?2.8:2.2;this.rim.intensity=clay?.45:.65;
-    for(const mesh of this.meshes){if(clay)mesh.material.color.setHex(0xbcb6ac);else mesh.material.color.copy(mesh.userData.sourceColor);}}
+    if(styleChanged)this.studio.apply();
+    else if(state.axis!==previousAxis||explodeChanged)this.studio.syncShadows();
     if(viewChanged)this.makeCamera(state.view);
     if(viewChanged||fit)this.fit(true);else this.render();
     return {section:this.section,storeyCount:this.layout.order.length,step:this.layout.maxStep*Math.max(0,Math.min(100,Number(state.explode)||0))/100};
@@ -138,11 +140,13 @@ export class IFCPreview {
       for(const mesh of element.meshes)mesh.visible=show;
       if(show)visible.push(element);
     }
+    this.studio.visibilityChanged();
     if(this.selected!==null&&!this.elements.get(this.selected)?.meshes.some(m=>m.visible))this.select(null);
     this.render();return visible;
   }
   dispose(){
     this.resizeObserver?.disconnect();this.controls?.removeEventListener('change',this.change);this.controls?.dispose();
+    this.studio?.dispose();
     for(const mesh of this.meshes||[]){mesh.geometry.dispose();mesh.material.dispose();}
     if(this.renderer){const canvas=this.renderer.domElement;canvas.removeEventListener('pointerdown',this.down);canvas.removeEventListener('pointerup',this.up);this.renderer.dispose();this.renderer.forceContextLoss();canvas.remove();}
     this.meshes=[];this.elements?.clear();this.group?.clear();this.renderer=null;
@@ -154,6 +158,25 @@ export function initIFCReader(){
   const intelligenceUI=createIntelligenceUI({inspector:$('ifcInspectorData'),scheduleHost:$('ifcScheduleData'),status:$('ifcScheduleStatus'),download:$('btnIFCScheduleCSV'),panel:$('ifcSchedulePanel')});
   let worker=null,timer=null,preview=null,generation=0,storeys=new Map(),hidden=new Set(),isolated=null;
   const presentationPanel=$('ifcPresentationPanel'),fields=$('ifcPresentationFields'),axis=$('ifcSectionAxis'),position=$('ifcSectionPosition'),side=$('ifcSectionSide'),explode=$('ifcExplode'),view=$('ifcViewPreset'),style=$('ifcRenderStyle'),pstatus=$('ifcPresentationStatus'),capture=$('btnIFCViewPNG');
+  const studioPanel=$('ifcStudioPanel'),studioFields=$('ifcStudioFields'),lighting=$('ifcLighting'),exposure=$('ifcExposure'),shadows=$('ifcShadows'),finish=$('ifcFinish'),clearFinishes=$('btnIFCClearFinishes'),studioStatus=$('ifcStudioStatus');
+  const resetStudioFields=()=>{lighting.value='original';exposure.value='0';shadows.checked=false;finish.value='source';finish.disabled=clearFinishes.disabled=true;$('ifcExposureValue').textContent='0 EV';studioStatus.textContent='';};
+  const updateStudioStatus=()=>{
+    if(!preview)return;
+    const studio=preview.studio,s=studio.status(),selected=preview.selected;
+    finish.disabled=selected==null||style.value==='clay';
+    finish.value=studio.finishes.get(selected)||'source';
+    clearFinishes.disabled=!s.finishCount;
+    $('ifcExposureValue').textContent=`${s.exposure>0?'+':''}${s.exposure} EV`;
+    const reflection=s.reflections?'Local reflections':s.reflectionFallback?'Reflections unavailable; direct lighting retained':'Direct lighting';
+    const shadow=s.shadow.enabled?`Self-shadows · ${s.shadow.mapSize}px map`:s.shadows?`Shadows paused: ${s.shadow.reason}`:'Shadows off';
+    studioStatus.textContent=`${reflection} · ${shadow} · ${s.finishCount} finish override${s.finishCount===1?'':'s'}${style.value==='clay'&&s.finishCount?' (masked by clay)':''}`;
+  };
+  const updateLighting=()=>{if(!preview)return;preview.studio.setState({lighting:lighting.value,exposure:Number(exposure.value),shadows:shadows.checked});updateStudioStatus();};
+  lighting.onchange=shadows.onchange=exposure.onchange=updateLighting;
+  exposure.oninput=()=>{$('ifcExposureValue').textContent=`${Number(exposure.value)>0?'+':''}${exposure.value} EV`;};
+  finish.onchange=()=>{if(preview?.selected!=null){preview.studio.setFinish(preview.selected,finish.value);updateStudioStatus();}};
+  clearFinishes.onclick=()=>{if(preview){preview.studio.clearFinishes();updateStudioStatus();}};
+  $('btnIFCResetStudio').onclick=()=>{if(preview){preview.studio.reset();resetStudioFields();updateStudioStatus();}};
   let captureURL=null;
   const revokeCapture=()=>{if(captureURL){URL.revokeObjectURL(captureURL);captureURL=null;}};
   const resetPresentationFields=()=>{axis.value='off';position.value='50';side.value='lower';explode.value='0';view.value='perspective';style.value='source';position.disabled=side.disabled=true;$('ifcSectionValue').textContent='Off';$('ifcExplodeValue').textContent='0 m / level';pstatus.textContent='';};
@@ -165,6 +188,7 @@ export function initIFCReader(){
     $('ifcSectionValue').textContent=info.section?`${position.value}% · ${info.section.fromMinimum.toFixed(2)} m`:'Off';
     $('ifcExplodeValue').textContent=`${info.step.toFixed(2)} m / level`;
     pstatus.textContent=info.section?'Section position is relative to the displayed model minimum.':info.storeyCount<2?'At least two assigned storeys are needed for separation.':'';
+    updateStudioStatus();
   };
   axis.onchange=side.onchange=()=>updatePresentation();
   position.oninput=()=>updatePresentation();
@@ -192,7 +216,7 @@ export function initIFCReader(){
   };
   const resetVisibility=()=>{hidden.clear();isolated=null;storey.value=type.value='all';updateVisibility();};
   const clearWork=()=>{worker?.terminate();worker=null;clearTimeout(timer);timer=null;};
-  const cleanup=()=>{generation++;clearWork();intelligenceUI.reset();revokeCapture();resetPresentationFields();fields.disabled=true;capture.disabled=false;explode.disabled=true;presentationPanel.open=false;preview?.dispose();preview=null;host.replaceChildren();select.replaceChildren(new Option('Select element',''));select.disabled=true;$('btnIFCFit').disabled=true;storey.replaceChildren(new Option('All storeys','all'));type.replaceChildren(new Option('All classes','all'));storey.disabled=type.disabled=hide.disabled=isolate.disabled=reset.disabled=true;count.textContent='';details.textContent='';hidden.clear();isolated=null;storeys.clear();};
+  const cleanup=()=>{generation++;clearWork();intelligenceUI.reset();revokeCapture();resetPresentationFields();resetStudioFields();studioFields.disabled=true;studioPanel.open=false;fields.disabled=true;capture.disabled=true;explode.disabled=true;presentationPanel.open=false;preview?.dispose();preview=null;host.replaceChildren();select.replaceChildren(new Option('Select element',''));select.disabled=true;$('btnIFCFit').disabled=true;storey.replaceChildren(new Option('All storeys','all'));type.replaceChildren(new Option('All classes','all'));storey.disabled=type.disabled=hide.disabled=isolate.disabled=reset.disabled=true;count.textContent='';details.textContent='';hidden.clear();isolated=null;storeys.clear();};
   const error=message=>{clearWork();$('btnIFCCancel').disabled=true;status.textContent=message;};
   const begin=async file=>{
     cleanup();const token=generation;status.textContent='Opening local IFC geometry…';$('btnIFCCancel').disabled=false;
@@ -208,8 +232,8 @@ export function initIFCReader(){
         if(!data.ok){status.textContent=data.error;return;}
         try{
           storeys=new Map(data.report.storeys.map(s=>[s.id,s]));intelligenceUI.load(data.intelligence);
-          preview=new IFCPreview(host,element=>{select.value=element?String(element.id):'';details.textContent=element?`${element.type} #${element.id}\n${element.name||'Unnamed'}\nGlobalId: ${element.guid||'not supplied'}\nStorey: ${storeys.get(element.storeyId)?.name||'Unassigned'}`:'Select an element in the model or list.';intelligenceUI.inspect(element);selectionActions();});
-          preview.load(data.parts);fields.disabled=false;capture.disabled=false;updatePresentation();
+          preview=new IFCPreview(host,element=>{select.value=element?String(element.id):'';details.textContent=element?`${element.type} #${element.id}\n${element.name||'Unnamed'}\nGlobalId: ${element.guid||'not supplied'}\nStorey: ${storeys.get(element.storeyId)?.name||'Unassigned'}`:'Select an element in the model or list.';intelligenceUI.inspect(element);selectionActions();updateStudioStatus();});
+          preview.load(data.parts);fields.disabled=false;studioFields.disabled=false;capture.disabled=false;updatePresentation();
           for(const s of [...storeys.values()].sort((a,b)=>a.name.localeCompare(b.name)||a.id-b.id))storey.add(new Option(`${s.name} (#${s.id}) · ${s.renderedElements}`,String(s.id)));
           storey.add(new Option(`Unassigned · ${data.report.unassignedElements}`,'unassigned'));
           for(const name of [...new Set([...preview.elements.values()].map(e=>e.type))].sort())type.add(new Option(name,name));

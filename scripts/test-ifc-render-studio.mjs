@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {STUDIO_DEFAULTS,LIGHTING_PRESETS,FINISHES,studioState,lightProfile,finishProfile,shadowFrame,SHADOW_LIMITS,ENV_WIDTH,ENV_HEIGHT,environmentPixels} from '../js/ifc-render-studio.js';
+assert.deepEqual(studioState(),STUDIO_DEFAULTS);
+assert.deepEqual(studioState({lighting:'__proto__',exposure:99,shadows:'true'}),{lighting:'original',exposure:1.5,shadows:false});
+assert.equal(studioState({exposure:-99}).exposure,-1.5);
+assert.equal(studioState({exposure:NaN}).exposure,0);
+assert.equal(studioState({lighting:'evening',shadows:true}).lighting,'evening');
+assert.equal(lightProfile('original','clay').background,0xe8e6e0);
+assert.equal(lightProfile('original','source'),LIGHTING_PRESETS.original);
+assert.notEqual(lightProfile('day','source').direction,lightProfile('evening','source').direction);
+assert.equal(finishProfile('source','source'),null);
+assert.equal(finishProfile('__proto__','source'),null);
+assert.equal(finishProfile('steel','source'),FINISHES.steel);
+assert.equal(finishProfile('steel','clay').metalness,0);
+for(const f of Object.values(FINISHES))assert.ok(f.roughness>=0&&f.roughness<=1&&f.metalness>=0&&f.metalness<=1);
+const bounds={min:[-4,-3,-2],max:[4,3,2]},budget={parts:15,triangles:100},enabled={shadows:true};
+const frame=shadowFrame(bounds,budget,enabled,false,0,4096);
+assert.ok(frame.enabled);assert.equal(frame.mapSize,1024);assert.ok(frame.distance>frame.radius&&frame.near<frame.distance-frame.radius&&frame.far>frame.distance+frame.radius);assert.deepEqual(frame.center,[0,0,0]);
+assert.equal(shadowFrame(bounds,budget,enabled,false,0,768).mapSize,512);
+assert.equal(shadowFrame(bounds,budget,enabled,true,0,4096).reason,'section or storey separation');
+assert.equal(shadowFrame(bounds,budget,enabled,false,20,4096).reason,'section or storey separation');
+assert.equal(shadowFrame(bounds,budget,{shadows:false},false,0,4096).reason,'off');
+assert.equal(shadowFrame(bounds,budget,enabled,false,0,128).reason,'device limit');
+assert.equal(shadowFrame(bounds,{...budget,parts:SHADOW_LIMITS.parts+1},enabled,false,0,4096).reason,'model budget');
+assert.equal(shadowFrame(bounds,{...budget,triangles:SHADOW_LIMITS.triangles+1},enabled,false,0,4096).reason,'model budget');
+assert.equal(shadowFrame({min:[0,0,0],max:[201,1,1]},budget,enabled,false,0,4096).reason,'model budget');
+const pixels=environmentPixels();
+assert.equal(pixels.length,ENV_WIDTH*ENV_HEIGHT*4);
+assert.deepEqual(environmentPixels(),pixels);
+assert.ok(pixels.some((v,i)=>i%4!==3&&v>150));
+assert.ok(pixels.every((v,i)=>i%4!==3||v===255));
+const html=readFileSync(new URL('../index.html',import.meta.url),'utf8'),ui=readFileSync(new URL('../js/ifc-viewer.js',import.meta.url),'utf8');
+for(const id of ['ifcStudioPanel','ifcStudioFields','ifcLighting','ifcExposure','ifcExposureValue','ifcShadows','ifcFinish','btnIFCClearFinishes','btnIFCResetStudio','ifcStudioStatus']){
+  assert.ok(html.includes(`id="${id}"`));assert.ok(ui.includes(`$('${id}')`));
+}
+console.log('IFC render studio tests passed: mood/exposure limits, reversible finish profiles, shadow budget/fit and deterministic local lighting texture.');

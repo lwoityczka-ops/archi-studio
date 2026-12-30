@@ -344,3 +344,8 @@ button:disabled { opacity: .55; cursor: wait; }
 .ifc-presentation output{font-size:12px;min-width:75px;font-variant-numeric:tabular-nums}
 .ifc-presentation-note,#ifcPresentationStatus{font-size:11px;line-height:1.4;margin:0;overflow-wrap:anywhere}
 #ifcPresentationStatus:empty{display:none}
+
+#ifcStudioStatus{font-size:11px;line-height:1.4;margin:0;overflow-wrap:anywhere}
+#ifcStudioStatus:empty{display:none}
+#ifcFinish{max-width:100%}
+.ifc-shadow-control{display:flex;align-items:center;gap:5px;white-space:nowrap}

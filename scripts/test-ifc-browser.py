@@ -61,6 +61,13 @@ with sync_playwright() as p:
     page.locator('#ifcViewPreset').select_option('top')
     assert page.locator('#ifcGeometryDialog').evaluate('(e)=>e.scrollWidth<=e.clientWidth+2')
     page.locator('#btnIFCResetPresentation').click()
+    page.locator('#ifcPresentationPanel summary').click()
+    page.locator('#ifcStudioPanel summary').click()
+    expect(page.locator('#ifcFinish')).to_be_disabled()
+    page.locator('#ifcLighting').select_option('overcast')
+    expect(page.locator('#ifcStudioStatus')).to_contain_text('Local reflections',timeout=30000)
+    assert page.locator('#ifcGeometryDialog').evaluate('(e)=>e.scrollWidth<=e.clientWidth+2')
+    page.locator('#btnIFCResetStudio').click()
     page.locator('#btnIFCCloseGeometry').click()
     page.set_viewport_size({'width':1280,'height':900})
     page.locator('#fileIFCGeometry').set_input_files(str(root/'examples/openbim-navigation.ifc'))
@@ -135,6 +142,35 @@ with sync_playwright() as p:
     expect(page.locator('#ifcViewPreset')).to_have_value('perspective')
     expect(page.locator('#ifcRenderStyle')).to_have_value('source')
     page.locator('#ifcPresentationPanel summary').click()
+    page.locator('#ifcStudioPanel summary').click()
+    page.locator('#ifcLighting').select_option('day')
+    expect(page.locator('#ifcStudioStatus')).to_contain_text('Local reflections',timeout=30000)
+    page.locator('#ifcFinish').select_option('timber')
+    expect(page.locator('#ifcStudioStatus')).to_contain_text('1 finish override')
+    page.locator('#ifcExposure').fill('0.5')
+    page.locator('#ifcShadows').check()
+    expect(page.locator('#ifcStudioStatus')).to_contain_text('Self-shadows')
+    expect(page.locator('#ifcScheduleStatus')).to_have_text('3/5 visible elements with occurrence quantities')
+    expect(inspector).to_contain_text('Synthetic concrete')
+    page.locator('#ifcPresentationPanel summary').click()
+    with page.expect_download() as studio_png:
+        page.locator('#btnIFCViewPNG').click()
+    assert studio_png.value.path().read_bytes().startswith(b'\x89PNG\r\n\x1a\n')
+    page.locator('#ifcSectionAxis').select_option('z')
+    expect(page.locator('#ifcStudioStatus')).to_contain_text('Shadows paused: section')
+    page.locator('#ifcSectionAxis').select_option('off')
+    expect(page.locator('#ifcStudioStatus')).to_contain_text('Self-shadows')
+    page.locator('#ifcRenderStyle').select_option('clay')
+    expect(page.locator('#ifcFinish')).to_be_disabled()
+    expect(page.locator('#ifcStudioStatus')).to_contain_text('masked by clay')
+    page.locator('#ifcRenderStyle').select_option('source')
+    expect(page.locator('#ifcFinish')).to_have_value('timber')
+    page.locator('#btnIFCResetStudio').click()
+    expect(page.locator('#ifcFinish')).to_have_value('source')
+    expect(page.locator('#ifcStudioStatus')).to_contain_text('0 finish overrides')
+    page.locator('#ifcStudioPanel summary').click()
+    page.locator('#ifcPresentationPanel summary').click()
+    print('PASS: render studio controls, local reflections, explicit finish, exposure, PNG, source property invariance and shadow suppression.')
     print('PASS: presentation controls, orthographic view, PNG dimensions/restore and unchanged schedule',size)
     page.locator('#ifcSchedulePanel summary').click()
     expect(page.locator('#ifcScheduleData')).to_contain_text('Partial coverage')
@@ -184,7 +220,26 @@ with sync_playwright() as p:
             page.locator('#btnIFCViewPNG').click()
         assert revit_png.value.path().read_bytes().startswith(b'\x89PNG\r\n\x1a\n')
         page.locator('#btnIFCResetPresentation').click()
+        page.locator('#ifcPresentationPanel summary').click()
+        page.locator('#ifcStudioPanel summary').click()
+        page.locator('#ifcLighting').select_option('day')
+        page.locator('#ifcShadows').check()
+        expect(page.locator('#ifcStudioStatus')).to_contain_text('Self-shadows',timeout=30000)
+        page.locator('#ifcElementSelect').select_option(index=1)
+        page.locator('#ifcFinish').select_option('steel')
+        page.locator('#ifcElementSelect').select_option('')
+        expect(page.locator('#ifcStudioStatus')).to_contain_text('1 finish override')
+        expect(page.locator('#ifcScheduleStatus')).to_have_text('0/115 visible elements with occurrence quantities')
+        page.locator('#ifcPresentationPanel summary').click()
+        page.locator('#ifcViewPreset').select_option('axon')
+        page.locator('#ifcPresentationPanel summary').click()
+        if args.screenshot:page.screenshot(path=str(args.screenshot.with_name(args.screenshot.stem+'-revit.png')))
+        with page.expect_download() as advanced_png:
+            page.locator('#btnIFCViewPNG').click()
+        assert advanced_png.value.path().read_bytes().startswith(b'\x89PNG\r\n\x1a\n')
+        page.locator('#btnIFCResetStudio').click()
         page.locator('#btnIFCCloseGeometry').click()
+        print('PASS: Revit render studio daylight, self-shadows, explicit finish and PNG.')
         print('PASS: Revit IFC2X3, two storeys, visibility, fit, clipped exploded clay axonometric PNG and unchanged quantity coverage.')
     page.locator('#fileIFCGeometry').set_input_files({'name':'bad.ifc','mimeType':'application/octet-stream','buffer':b'NOT A STEP'})
     expect(page.locator('#ifcGeometryStatus')).to_contain_text('Not an IFC STEP file',timeout=15000)
@@ -224,6 +279,76 @@ with sync_playwright() as p:
     assert red[0]>red[2]+40 and blue[2]>blue[0]+40 and flipped[0]>flipped[2]+40,result
     assert result['offset']>0 and result['source']==result['restored']==0 and result['ortho'] and result['locked'],result
     print('PASS: actual framebuffer clipping, clipped ray picking, explosion matrix restoration and orthographic controls',result)
+    # Actual framebuffer checks of original procedural lighting, PBR finish,
+    # real cast shadows and source restoration on a small independent box scene.
+    render_result=page.evaluate("""async () => {
+      const {IFCPreview}=await import('/js/ifc-viewer.js');
+      const THREE=await import('three');
+      const host=document.createElement('div');
+      host.style.cssText='position:fixed;top:0;left:0;width:300px;height:300px;z-index:99999';
+      document.body.append(host);
+      const api=new IFCPreview(host,()=>{});
+      const make=(id,dimensions,position,color,storeyId)=>{
+        const g=new THREE.BoxGeometry(...dimensions);g.computeBoundingBox();
+        const matrix=new THREE.Matrix4().makeTranslation(...position).toArray();
+        const min=g.boundingBox.min.toArray().map((n,i)=>n+position[i]),max=g.boundingBox.max.toArray().map((n,i)=>n+position[i]);
+        const part={element:{id,type:'IfcSlab',name:'Original synthetic studio shape',storeyId,extents:dimensions},matrix,positions:g.attributes.position.array,normals:g.attributes.normal.array,indices:g.index.array,color,bounds:{min,max}};
+        g.dispose();return part;
+      };
+      const parts=[make(1,[6,.2,6],[0,-.1,0],[.72,.72,.72,1],10),make(2,[1.2,1.5,1.2],[0,.75,0],[.65,.55,.43,1],20),make(3,[.6,.6,.6],[-1,.3,-1],[.35,.6,.8,.4],10)];
+      const pixels=async()=>{
+        const {blob,width,height}=await api.capturePNG(),image=await createImageBitmap(blob),c=document.createElement('canvas');
+        c.width=width;c.height=height;const ctx=c.getContext('2d');ctx.drawImage(image,0,0);image.close();return ctx.getImageData(0,0,width,height).data;
+      };
+      const compare=(a,b)=>{
+        let changed=0,darker=0,sum=0;
+        for(let i=0;i<a.length;i+=4){const delta=(a[i]+a[i+1]+a[i+2])-(b[i]+b[i+1]+b[i+2]);const diff=Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2]);sum+=diff;if(diff>30)changed++;if(delta>45)darker++;}
+        return {changed,darker,meanRGBDelta:sum/(a.length/4*3)};
+      };
+      const snapshot=m=>({color:m.material.color.toArray(),roughness:m.material.roughness,metalness:m.material.metalness,envIntensity:m.material.envMapIntensity,opacity:m.material.opacity,transparent:m.material.transparent,depthWrite:m.material.depthWrite,matrix:m.matrix.toArray()});
+      const timing=()=>{
+        const gl=api.renderer.getContext(),samples=[];
+        for(let i=0;i<5;i++){const t=performance.now();api.render();gl.finish();samples.push(performance.now()-t);}
+        samples.sort((a,b)=>a-b);
+        return {p50ms:samples[2],maxMs:samples[4],calls:api.renderer.info.render.calls,triangles:api.renderer.info.render.triangles};
+      };
+      try{
+        api.load(parts);api.applyPresentation({view:'top'});
+        const original=await pixels(),baselineTiming=timing(),source=api.meshes.map(snapshot);
+        api.studio.setFinish(2,'steel');
+        const sourceLightingUntouched=api.meshes[0].material.envMapIntensity===0&&api.meshes[1].material.envMapIntensity===.65&&api.meshes[2].material.envMapIntensity===0;
+        api.studio.clearFinishes();
+        const views={};for(const lighting of ['day','overcast','evening','interior']){
+          api.studio.setState({lighting});views[lighting]=compare(original,await pixels());
+        }
+        api.studio.setState({lighting:'day',exposure:0});
+        const unshadowed=await pixels();api.studio.setState({exposure:1});const bright=await pixels();
+        const exposureDiff=compare(bright,unshadowed);api.studio.setState({exposure:0,shadows:true});const shadowed=await pixels();
+        const shadowDiff=compare(unshadowed,shadowed),shadowActive=api.studio.shadow.enabled,shadowTiming=timing(),shadowMap=api.light.shadow.mapSize.x;
+        const masks=[api.meshes[0].receiveShadow,api.meshes[1].castShadow,!api.meshes[2].castShadow,!api.meshes[2].receiveShadow];
+        api.studio.setState({shadows:false});
+        const finishBefore=await pixels();
+        api.studio.setFinish(2,'steel');api.studio.setFinish(3,'glass');
+        const finishDiff=compare(finishBefore,await pixels()),metal=api.meshes[1].material.metalness,opacity=api.meshes[2].material.opacity,transparent=api.meshes[2].material.transparent;
+        const environment=!!api.scene.environment;
+        api.applyPresentation({style:'clay'});const clay=api.meshes[1].material.metalness===0;
+        api.applyPresentation({style:'source'});const restoredFinish=api.meshes[1].material.metalness===metal;
+        api.studio.setState({shadows:true});api.applyPresentation({axis:'x',position:50});const sectionPause=!api.studio.shadow.enabled;
+        api.applyPresentation({axis:'off'});const sectionResume=api.studio.shadow.enabled;
+        api.applyPresentation({explode:50});const explodePause=!api.studio.shadow.enabled;
+        api.applyPresentation({explode:0},{fit:true});const explodeResume=api.studio.shadow.enabled;
+        api.studio.reset();const after=api.meshes.map(snapshot),resetPixel=compare(original,await pixels());
+        return {views,sourceLightingUntouched,exposureDiff,shadowDiff,shadowActive,shadowMap,masks,baselineTiming,shadowTiming,finishDiff,metal,opacity,transparent,environment,clay,restoredFinish,sectionPause,sectionResume,explodePause,explodeResume,sourceRestored:JSON.stringify(source)===JSON.stringify(after),resetPixel,environmentDisabled:api.scene.environment===null,exposureReset:api.renderer.toneMappingExposure===1};
+      }finally{api.dispose();host.remove();}
+    }""")
+    assert all(v['changed']>1000 for v in render_result['views'].values()),render_result
+    assert render_result['sourceLightingUntouched'] and render_result['exposureDiff']['darker']>1000,render_result
+    assert render_result['shadowActive'] and render_result['shadowMap']<=1024 and render_result['shadowDiff']['darker']>100,render_result
+    assert all(render_result['masks']) and render_result['finishDiff']['changed']>100,render_result
+    assert render_result['metal']==.82 and render_result['opacity']==.4 and render_result['transparent'],render_result
+    assert all(render_result[k] for k in ['environment','clay','restoredFinish','sectionPause','sectionResume','explodePause','explodeResume','sourceRestored','environmentDisabled','exposureReset']),render_result
+    assert render_result['resetPixel']['meanRGBDelta']<.05,render_result
+    print('PASS: real framebuffer studio moods, cast shadows, material finishes and exact source restoration',json.dumps(render_result,sort_keys=True))
     assert before==save(), 'Read-only IFC preview modified the editable project'
     page.locator('#tab3d').click();expect(page.locator('#view3d canvas')).to_be_visible()
     page.locator('#presetSel').select_option('studio');page.locator('#cleanRender').check()
