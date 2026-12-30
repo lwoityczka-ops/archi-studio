@@ -113,6 +113,16 @@ No third-party code or runtime is bundled in this feature; the implementation ad
 
 Saved Archicad/Revit interoperability repositories remain candidates for separate, tested native-integration spikes. Their discovery alone does not imply working IFC/DWG or MCP support.
 
+## OpenBIM and architectural visualization (concept exchange)
+
+Export ribbon → **BIM .ifc** writes a local IFC4 STEP concept model in metres, with project/site/building/ground-floor hierarchy, oriented wall solids, door/window opening voids and conceptual fills, wall material and confirmed true-north direction where available. Invalid host geometry, dimensions, overlaps, an uncalibrated underlay or an assumed DXF unit blocks export. The exporter does not include private site coordinates, source plan images, room labels as false spatial boundaries, slabs/roof, services, parking or terrain. A new GlobalId is generated for each IFC object per export; semantic revision tracking is not implemented. Check exported IFC in the receiving application; this writer has not been certified or independently geometry/schema validated.
+
+**Inspect IFC** accepts IFC2X3, IFC4 and common IFC4X schema declarations in bounded STEP files (16 MiB / 250,000 records), displays a read-only entity inventory and unresolved reference count, and exports a JSON report. It does not import geometry, validate against a complete IFC schema or open native RVT/PLN files. Neither feature uploads any data or changes the current model.
+
+Visualize → **Studio daylight** is a neutral lighting mood; **Clean view** hides room markers, compass and sun path without changing the model. Conceptual door frames and window frames/glazing are represented within valid openings. Existing draft/high quality settings remain; high-resolution screenshots are bounded by GPU dimensions and a 16-megapixel budget, report the actual resolution and restore renderer settings. These are raster presentation enhancements, not path-traced rendering or verified daylight simulation.
+
+A synthetic two-wall exchange fixture is available at `examples/openbim-concept.ifc` for independent desktop import testing. See [BIM tool and skill review](docs/bim-tool-review.md), [feature specification](specs/001-openbim-archviz/spec.md), and three project-scoped skills in `.agents/skills/`. Use `npm test` for both research and BIM/render checks. External desktop import and visual GPU QA remain explicit verification gates.
+
 ## BIM-style workspace (Archicad / Revit familiar layout)
 
 - **Ribbon tabs** (Revit-style): **Model** (import, calibrate, undo, grid, zoom fit), **Site** (address/GPS, contours), **Visualize** (orbit/walk, sun study, presets, screenshots), **Services**, **Review** (old/new comparison and change register), **Research** (evidence, bounded experiments and Kimi handoffs), **Export**, **Project** (name, region, license).
@@ -246,7 +256,7 @@ This feature produces **prompts and timed text assets—not a rendered video** a
 
 This is a working presentation & concept-design tool, not a BIM authoring package:
 
-- Archicad/Revit interoperability is available through **PDF plan underlays, ASCII DXF linework, imported plan images and layered revision-marker DXF**. Native DWG/IFC parsing and semantic BIM object mapping remain natural next steps. Revision comparison is raster-based and requires visual alignment/review.
+- Archicad/Revit interoperability is available through **PDF plan underlays, ASCII DXF linework, imported plan images and layered revision-marker DXF**. Limited IFC4 concept export and read-only IFC STEP inspection are available; native DWG and general IFC geometry parsing, semantic revision mapping and verified desktop round-trips remain next steps. Revision comparison is raster-based and requires visual alignment/review.
 - Veras-style AI rendering and AI video generation require cloud services and are not included; the built-in presets cover instant client-ready visuals offline, while Video Studio produces the editor/AI-video brief, shot list and captions without uploading project data.
 - Planned extensions: pitched roofs, stairs, furniture library, native DWG/IFC import and video walkthrough recording.
 

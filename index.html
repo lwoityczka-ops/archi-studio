@@ -117,9 +117,11 @@
         <option value="day">☀️ Day</option>
         <option value="sunset">🌇 Sunset</option>
         <option value="overcast">☁️ Overcast</option>
+        <option value="studio">Studio daylight</option>
         <option value="night">🌙 Night</option>
       </select>
       <button id="btnQuality" title="Toggle draft / high-quality render mode">✨ Quality: Draft</button>
+      <label class="mini"><input id="cleanRender" type="checkbox"> Clean view</label>
       <button id="btnShot" title="Save the current 3D view as a PNG image">📸 Screenshot</button>
     </div>
   </div>
@@ -181,6 +183,9 @@
     <div class="rgroup">
       <button id="btnExportGLB" title="3D model for Blender, Twinmotion, D5 Render, SketchUp viewers">🧊 Model .glb</button>
       <button id="btnExportDXF" title="2D plan for Archicad, Revit, AutoCAD — walls, openings, room names, metres">📐 Plan .dxf</button>
+      <button id="btnExportIFC" title="Export concept walls and openings as IFC4 in metres">BIM .ifc</button>
+      <button id="btnInspectIFC" title="Inspect IFC STEP schema and entity counts locally; no geometry import">Inspect IFC</button>
+      <input id="fileIFC" type="file" accept=".ifc" hidden>
     </div>
     <div class="rgroup">
       <button id="btnExportAI" title="Download a ready-to-paste photorealistic enhancement brief generated from this model">🤖 AI brief .md</button>
@@ -289,6 +294,13 @@
   <span id="cursorPos" class="push-right"></span>
 </footer>
 
+<!-- Read-only local BIM inspection -->
+<dialog id="ifcDialog" class="dlg dlg-wide" aria-labelledby="ifcTitle">
+  <h2 id="ifcTitle">IFC inspection</h2>
+  <p>Local entity inventory. This does not import geometry or certify a BIM model.</p>
+  <pre id="ifcSummary" aria-live="polite" style="white-space:pre-wrap;max-height:50vh;overflow:auto"></pre>
+  <div class="dlg-btns"><button id="btnIFCReport" disabled>Download report JSON</button><button id="btnIFCClose">Close</button></div>
+</dialog>
 <!-- prompt dialog for exact length / calibration -->
 <div id="dlg" class="dlg-overlay" style="display:none">
   <div class="dlg">

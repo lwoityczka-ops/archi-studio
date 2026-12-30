@@ -299,3 +299,8 @@ button:disabled { opacity: .55; cursor: wait; }
 #toasts { position: fixed; bottom: 40px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 6px; z-index: 200; }
 .toast { background: var(--panel2); border: 1px solid var(--accent2); border-radius: 8px; padding: 8px 16px; animation: fade 3s forwards; }
 @keyframes fade { 0% {opacity:0; transform:translateY(8px);} 10% {opacity:1; transform:none;} 80% {opacity:1;} 100% {opacity:0;} }
+
+/* Native modal is hidden until opened; keep IFC reports within the viewport. */
+#ifcDialog:not([open]) { display: none; }
+#ifcDialog { max-width: calc(100vw - 32px); max-height: calc(100vh - 32px); overflow: auto; color: var(--text); }
+#ifcDialog::backdrop { background: rgba(0,0,0,.62); }

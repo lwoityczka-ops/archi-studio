@@ -1,5 +1,6 @@
 // app.js — 2D plan editor, project state, undo, import/calibration, save/load, UI glue.
-import { init3D, setProject, rebuild3D, tick3D, setMode, setPreset, setSunTime, setSeason, setQuality, screenshot3D, resize3D, getSunDebug, setCameraView, exportGLB } from './viewer3d.js';
+import { init3D, setProject, rebuild3D, tick3D, setMode, setPreset, setSunTime, setSeason, setQuality, screenshot3D, resize3D, getSunDebug, setCameraView, exportGLB, setCleanView } from './viewer3d.js';
+import { buildIFC, inspectIFC, IFC_MAX_BYTES } from './bim.js';
 import { downloadText, downloadBlob, buildDXF, buildAIBrief } from './exporters.js';
 import { autoElectrical, autoDrainage, servicesSchedule } from './services.js';
 import { autoParking } from './parking.js';
@@ -1046,15 +1047,18 @@ document.getElementById('btnQuality').onclick = e => {
   setQuality(highQ ? 'high' : 'draft');
   e.target.textContent = highQ ? '✨ Quality: High' : '✨ Quality: Draft';
 };
-document.getElementById('btnShot').onclick = () => { screenshot3D(state.projectName.replace(/\s+/g, '_')); toast('Render saved as PNG'); };
+$('cleanRender').onchange = e => setCleanView(e.target.checked);
+$('btnShot').onclick = async () => {
+  if (!is3D) { switchTab(true); toast('Frame your 3D view, then render'); return; }
+  try { await screenshot3D(fileBase()); toast('Render saved as PNG'); } catch (error) { toast('Render failed: ' + error.message); }
+};
 
 /* ================= EXPORT CENTER ================= */
 const fileBase = () => state.projectName.replace(/\s+/g, '_');
 
-$('btnShotHQ').onclick = () => {
+$('btnShotHQ').onclick = async () => {
   if (!is3D) { toast('Switch to 3D first, frame your view, then render'); switchTab(true); return; }
-  screenshot3D(fileBase(), parseInt($('shotScale').value, 10));
-  toast('High-res PNG render downloaded');
+  try { const result = await screenshot3D(fileBase(), parseInt($('shotScale').value,10)); toast(`PNG downloaded: ${result.width} × ${result.height}`); } catch (error) { toast('Render failed: ' + error.message); }
 };
 
 $('btnExportGLB').onclick = async () => {
@@ -1072,6 +1076,32 @@ $('btnExportDXF').onclick = () => {
   downloadText(buildDXF(state), fileBase() + '.dxf', 'application/dxf');
   toast('DXF plan downloaded — import into Archicad / Revit / AutoCAD (metres)');
 };
+
+$('btnExportIFC').onclick = () => {
+  try {
+    const ifc = buildIFC(state);
+    downloadText(ifc, fileBase() + '.ifc', 'application/x-step');
+    toast('IFC4 concept exported — verify in the target BIM application');
+  } catch (err) { toast('IFC export blocked: ' + err.message); }
+};
+let ifcReport = null;
+$('btnInspectIFC').onclick = () => $('fileIFC').click();
+$('fileIFC').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  ifcReport = null; $('btnIFCReport').disabled = true; $('btnInspectIFC').disabled = true;
+  $('ifcSummary').textContent = 'Inspecting local IFC…';
+  if (!$('ifcDialog').open) $('ifcDialog').showModal();
+  try {
+    if (f.size > IFC_MAX_BYTES) throw new Error('IFC inspection is limited to 16 MiB.');
+    ifcReport = inspectIFC(await f.text());
+    const c = ifcReport.counts;
+    $('ifcSummary').textContent = `${ifcReport.schema} · ${ifcReport.records} records · ${ifcReport.danglingReferences} unresolved references\n\n` + Object.entries(c).map(([key,n]) => `${key}: ${n}`).join('\n') + '\n\n' + ifcReport.scope;
+    $('btnIFCReport').disabled = false;
+  } catch (err) { $('ifcSummary').textContent = 'Inspection failed: ' + err.message; }
+  finally { $('btnInspectIFC').disabled = false; }
+};
+$('btnIFCClose').onclick = () => $('ifcDialog').close();
+$('btnIFCReport').onclick = () => { if (ifcReport) downloadText(JSON.stringify(ifcReport,null,2), 'ifc-inspection.json','application/json'); };
 
 const aiBrief = () => buildAIBrief(state, {
   season: $('seasonSel').value,

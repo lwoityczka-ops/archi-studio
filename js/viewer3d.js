@@ -6,10 +6,12 @@ import { GLTFExporter } from '../lib/exporters/GLTFExporter.js';
 import { buildSiteObject } from './site.js';
 import { SEASONS, solarPosition } from './solar.js';
 import { regionOf } from './regions.js';
+import { screenshotRatio, openingDetail } from './renderprofiles.js';
 
 let renderer, scene, camera, orbit, walk;
 let sunLight, hemiLight, ambientLight, floorMesh, ceilingMesh;
-let wallGroup, roomGroup, lightGroup;
+let wallGroup, roomGroup, lightGroup, detailGroup;
+let cleanView = false, screenshotBusy = false;
 let siteGroup = null, siteSig = '';
 let compassGroup = null, sunPathGroup = null, elevGroup = null, servicesGroup = null, parkingGroup = null;
 
@@ -46,6 +48,7 @@ const PRESETS = {
   day:      { bg: 0x8fc1e3, sun: 0xfff1d6, sunI: 3.0, hemiI: 0.65, ambI: 0.25, exp: 1.0,  fog: [30, 140] },
   sunset:   { bg: 0xcf7a4e, sun: 0xff8033, sunI: 2.4, hemiI: 0.35, ambI: 0.15, exp: 0.95, fog: [25, 120] },
   overcast: { bg: 0x9aa7b0, sun: 0xdfe7ec, sunI: 1.0, hemiI: 0.95, ambI: 0.3,  exp: 0.9,  fog: [20, 100] },
+  studio:   { bg: 0xd6d9d9, sun: 0xfff4e6, sunI: 2.1, hemiI: 1.0, ambI: 0.22, exp: 1.05, fog: [50, 200] },
   night:    { bg: 0x0b1020, sun: 0xa9c2ff, sunI: 0.35, hemiI: 0.12, ambI: 0.06, exp: 0.9, fog: [25, 110] },
 };
 
@@ -107,6 +110,10 @@ export function setMode(m) {
 
 export function setQuality(q) { quality = q; applyEnvironment(); }
 export function setPreset(name) { preset = name; applyEnvironment(); }
+export function setCleanView(on) {
+  cleanView = Boolean(on);
+  for (const g of [roomGroup, compassGroup, sunPathGroup]) if (g) g.visible = !cleanView;
+}
 /* ---------- viewcube: preset camera views ---------- */
 export function setCameraView(key) {
   const b = planBounds();
@@ -163,6 +170,7 @@ function planBounds() {
 export function rebuild3D() {
   if (!project) return;
   if (wallGroup) { scene.remove(wallGroup); disposeGroup(wallGroup); }
+  if (detailGroup) { scene.remove(detailGroup); disposeGroup(detailGroup); }
   if (roomGroup) { scene.remove(roomGroup); disposeGroup(roomGroup); }
   if (lightGroup) { scene.remove(lightGroup); disposeGroup(lightGroup); }
   if (floorMesh) { scene.remove(floorMesh); floorMesh.geometry.dispose(); floorMesh.material.dispose(); }
@@ -193,6 +201,15 @@ export function rebuild3D() {
 
   // walls with openings
   wallGroup = new THREE.Group();
+  detailGroup = new THREE.Group();
+  const frameMat = new THREE.MeshStandardMaterial({ color: 0x45494b, roughness: 0.45, metalness: 0.12 });
+  const glassMat = new THREE.MeshStandardMaterial({ color: 0xa8d3dd, roughness: 0.16, metalness: 0, transparent: true, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide });
+  const addDetail = (w, ux, uy, offset, y, width, height, depth, mat) => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(width,height,depth),mat);
+    mesh.position.set(w.x1+ux*offset,y,-(w.y1+uy*offset));
+    mesh.rotation.y = Math.atan2(uy,ux); mesh.castShadow = mat===frameMat; mesh.receiveShadow = mat===frameMat;
+    detailGroup.add(mesh);
+  };
   const wm = MATERIALS.walls[project.matWalls] || MATERIALS.walls.white;
   const wallMat = new THREE.MeshStandardMaterial({ color: wm.color, roughness: wm.roughness, metalness: wm.metalness });
 
@@ -216,6 +233,17 @@ export function rebuild3D() {
     const ux = (w.x2 - w.x1) / len, uy = (w.y2 - w.y1) / len;
     const ops = (openings.get(w.id) || []).filter(o => o.t * len > 0.01 && (1 - o.t) * len > 0.01);
 
+    // Concept opening visualization, not manufactured frame or glazing specification.
+    for (const o of ops) {
+      const d = openingDetail(o,len,H,T); if (!d) continue;
+      const {center,bottom,width,height,bar,depth,glass} = d;
+      for (const sign of [-1,1]) addDetail(w,ux,uy,center+sign*(width-bar)/2,bottom+height/2,bar,height,depth,frameMat);
+      addDetail(w,ux,uy,center,bottom+height-bar/2,width,bar,depth,frameMat);
+      if (glass) {
+        addDetail(w,ux,uy,center,bottom+bar/2,width,bar,depth,frameMat);
+        addDetail(w,ux,uy,center,bottom+height/2,width-2*bar,height-2*bar,Math.min(depth,0.012),glassMat);
+      }
+    }
     // solid spans between openings
     let cursor = 0;
     const spans = [];
@@ -248,6 +276,9 @@ export function rebuild3D() {
     }
   }
   scene.add(wallGroup);
+  scene.add(detailGroup);
+  if (!detailGroup.children.some(m=>m.material===glassMat)) glassMat.dispose();
+  if (!detailGroup.children.some(m=>m.material===frameMat)) frameMat.dispose();
 
   // room markers (coloured discs) + night interior lights
   roomGroup = new THREE.Group();
@@ -266,7 +297,7 @@ export function rebuild3D() {
     pl.position.set(r.x, H - 0.35, -r.y);
     lightGroup.add(pl);
   });
-  scene.add(roomGroup);
+  scene.add(roomGroup); roomGroup.visible = !cleanView;
   scene.add(lightGroup);
 
   // aim orbit camera sensibly
@@ -445,7 +476,7 @@ function buildSunPath(cx, cz, lat) {
     sun.position.set(cx + sx2, Math.sin(el) * R, cz + sz2);
     sunPathGroup.add(sun);
   }
-  scene.add(sunPathGroup);
+  scene.add(sunPathGroup); sunPathGroup.visible = !cleanView;
 }
 
 /* ---------- compass: N / E / S / W ground markers + north arrow ---------- */
@@ -489,14 +520,22 @@ function buildCompass() {
     new THREE.Vector3(ax, 0, az2), new THREE.Vector3(cx, 0.25, cz), R * 0.8, 0xff5555, 1.6, 0.9
   );
   compassGroup.add(arrow);
-  scene.add(compassGroup);
+  scene.add(compassGroup); compassGroup.visible = !cleanView;
 }
 
 function disposeGroup(g) {
+  const geometries = new Set(), materials = new Set(), textures = new Set();
   g.traverse(o => {
-    if (o.geometry) o.geometry.dispose();
-    if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => m.dispose());
+    if (o.geometry) geometries.add(o.geometry);
+    if (o.material) for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+      materials.add(m);
+      // All textures here are scene-owned (elevation and generated compass canvases).
+      if (m.map) textures.add(m.map);
+    }
   });
+  for (const t of textures) t.dispose();
+  for (const m of materials) m.dispose();
+  for (const geometry of geometries) geometry.dispose();
 }
 
 /* ---------- environment / render look ---------- */
@@ -544,13 +583,14 @@ function applyEnvironment() {
   renderer.setPixelRatio(high ? Math.min(devicePixelRatio, 2) : 1);
   sunLight.castShadow = high;
   if (high) {
-    sunLight.shadow.mapSize.set(2048, 2048);
+    sunLight.shadow.mapSize.set(Math.min(2048, renderer.capabilities.maxTextureSize), Math.min(2048, renderer.capabilities.maxTextureSize));
     const ext = Math.max(b.maxX - b.minX, b.maxY - b.minY) / 2 + 6;
     sunLight.shadow.camera.left = -ext; sunLight.shadow.camera.right = ext;
     sunLight.shadow.camera.top = ext; sunLight.shadow.camera.bottom = -ext;
     sunLight.shadow.camera.far = 150;
     sunLight.shadow.bias = -0.0005;
-    if (sunLight.shadow.map) { sunLight.shadow.map.dispose(); sunLight.shadow.map = null; }
+    sunLight.shadow.camera.updateProjectionMatrix();
+    sunLight.shadow.normalBias = 0.02;
   }
   renderer.shadowMap.enabled = high;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -562,6 +602,7 @@ const clock = new THREE.Clock();
 export function tick3D() {
   if (!renderer) return;
   const dt = Math.min(clock.getDelta(), 0.05);
+  if (screenshotBusy) return;
 
   if (mode === 'walk' && walk.isLocked) {
     const speed = (keys['ShiftLeft'] || keys['ShiftRight']) ? 5.2 : 2.6;
@@ -590,18 +631,21 @@ export function tick3D() {
   renderer.render(scene, camera);
 }
 
-export function screenshot3D(name = 'render', scale = 1) {
+export async function screenshot3D(name = 'render', scale = 1) {
+  if (!renderer || screenshotBusy) throw new Error('Renderer unavailable or another capture is in progress.');
   const prevRatio = renderer.getPixelRatio();
-  if (scale > 1) renderer.setPixelRatio(Math.min(devicePixelRatio * scale, 4));
-  renderer.render(scene, camera);
-  renderer.domElement.toBlob(blob => {
-    if (scale > 1) { renderer.setPixelRatio(prevRatio); renderer.render(scene, camera); }
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `${name}.png`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  });
+  const size = renderer.getSize(new THREE.Vector2());
+  const ratio = screenshotRatio(size.x,size.y,scale===1?prevRatio:scale,renderer.capabilities.maxTextureSize);
+  screenshotBusy = true;
+  try {
+    renderer.setPixelRatio(ratio);
+    renderer.render(scene,camera);
+    const width=renderer.domElement.width,height=renderer.domElement.height;
+    const blob = await new Promise((resolve,reject)=>renderer.domElement.toBlob(b=>b?resolve(b):reject(new Error('Image encoding failed.')),'image/png'));
+    const a = document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`${name}.png`; a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    return {width,height};
+  } finally { renderer.setPixelRatio(prevRatio); screenshotBusy=false; renderer.render(scene,camera); }
 }
 
 /* ---------- GLB export: the actual model (walls, floor, ceiling, rooms, site) ---------- */
@@ -609,8 +653,8 @@ export function exportGLB() {
   return new Promise((resolve, reject) => {
     const group = new THREE.Group();
     group.name = 'ArchiStudio';
-    for (const g of [wallGroup, floorMesh, ceilingMesh, roomGroup, siteGroup, servicesGroup]) {
-      if (g) group.add(g.clone(true));
+    for (const g of [wallGroup, detailGroup, floorMesh, ceilingMesh, roomGroup, siteGroup, servicesGroup, parkingGroup]) {
+      if (g) { const copy=g.clone(true); if (g===roomGroup) copy.visible=true; group.add(copy); }
     }
     new GLTFExporter().parse(
       group,

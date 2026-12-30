@@ -5,6 +5,8 @@
   "private": true,
   "scripts": {
     "dev": "node scripts/dev.js",
-    "test:research": "node scripts/test-research.mjs"
+    "test:research": "node scripts/test-research.mjs",
+    "test:bim": "node scripts/test-bim.mjs",
+    "test": "npm run test:research && npm run test:bim"
   }
 }
