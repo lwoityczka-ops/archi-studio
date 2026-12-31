@@ -540,3 +540,9 @@ button:disabled { opacity: .55; cursor: wait; }
 .space-recon-check{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.4}
 .space-recon-check input{flex:none}
 .space-recon-card p,.space-recon-card h4{overflow-wrap:anywhere}
+
+/* Room data sheet review cards */
+.room-data-card h4{font-size:15px;margin:0;overflow-wrap:anywhere}
+.room-data-card p{overflow-wrap:anywhere}
+.room-data-review-state{font-size:12px;color:#a3d4ce;text-transform:uppercase;overflow-wrap:anywhere}
+.room-data-card textarea{min-height:58px}

@@ -34,3 +34,6 @@ Relevant existing test scripts: `npm run test:precedent`, `npm run test:research
 - [GitHub Spec Kit](https://github.com/github/spec-kit): Previously reviewed templates; use project workflow without installing new CLI
 
 The room programme uses reviewed brief source snapshots and explicitly entered counts, areas and relationships. Do not copy precedent dimensions, infer approval or publish client data to the research agent. See architectural-room-programme.
+
+## Milestone 017 — intelligent room data sheets
+Read intelligent-room-data-sheets. Explicit project-specific multidisciplinary questions, review ownership, quantities with basis and source revision; stale/removed evidence is clearly labelled, specialist review is not certification. Optional matching user-supplied BIM summary is not verified against IFC and not a quantity source. Export local A4 text/vector PDF, CSV and full JSON. Run test:room-data.

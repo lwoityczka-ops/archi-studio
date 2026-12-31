@@ -4,6 +4,8 @@ import { studioSettings } from './concept-render-profiles.js';
 import { normalizeBrief } from './precedent-intelligence.js';
 import { blankProgramme, normalizeProgramme } from './room-programme.js';
 import { initSpaceReconciliation } from './space-reconciliation-ui.js';
+import { blankRoomData, normalizeRoomData } from './room-data-sheets.js';
+import { initRoomDataSheets } from './room-data-ui.js';
 import { initRoomProgramme } from './room-programme-ui.js';
 import { initPrecedentStudio } from './precedent-ui.js';
 import { createIFCLineage, validLineage, nextProjectId } from './ifc-identity.js';
@@ -55,6 +57,7 @@ const state = {
   services: { electrical: { items: [], visible: true }, drainage: { items: [], lines: [], visible: true } },
   parking: null, // commercial parking layout from autoParking()
   research: { run: null, notes: [] }, // local experiment ledger + shared decisions; saved with the project
+  roomDataSheets: blankRoomData(), // saved programme-bound requirements, independent of model
   roomProgramme: blankProgramme(), // explicit planning assumptions, independent of geometry
   clientBrief: normalizeBrief(), // sector-specific local briefing decisions, selected precedent snapshots
 };
@@ -613,6 +616,7 @@ addEventListener('keydown', e => {
   if (document.getElementById('precedentDlg').open) return;
   if (document.getElementById('programmeDlg').open) return;
   if (document.getElementById('spaceReconDlg').open) return;
+  if (document.getElementById('roomDataDlg').open) return;
   if (document.getElementById('dlg').style.display !== 'none') return;
   if (document.getElementById('sketchDlg').style.display !== 'none') return;
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
@@ -897,6 +901,9 @@ document.getElementById('fileLoad').addEventListener('change', async e => {
   if (!('importMeta' in d)) state.importMeta = null;
   state.nativeReference=d.nativeReference??null;cachedNative=null;
   state.renderStudio=studioSettings(d.renderStudio);syncConceptControls();
+  roomDataUI.reset();
+  state.roomDataSheets=normalizeRoomData(d.roomDataSheets); // old projects never inherit room data sheets
+  const roomDataNormalized=d.roomDataSheets!=null&&JSON.stringify(d.roomDataSheets)!==JSON.stringify(state.roomDataSheets);
   spaceReconciliation.reset(); // source-bound review session never carries across projects
   state.roomProgramme=normalizeProgramme(d.roomProgramme);
   if (!$('programmeSketchNotice').hidden) $('roomSchedule').value=$('roomSchedule').defaultValue;
@@ -919,6 +926,7 @@ document.getElementById('fileLoad').addEventListener('change', async e => {
   if (is3D) rebuild3D();
   updateSun();
   toast(migrated?'Project loaded — save the upgraded project to retain IFC revision IDs.':'Project loaded');
+  if(roomDataNormalized)toast('Room data sheets normalized; review the original file and retained decisions before reuse.');
   e.target.value = '';
 });
 
@@ -2102,6 +2110,7 @@ function syncSiteUI() {
 }
 
 /* ================= BOOT ================= */
+const roomDataUI=initRoomDataSheets({getData:()=>state.roomDataSheets,setData:d=>{state.roomDataSheets=d;},getProgramme:()=>state.roomProgramme,getBrief:()=>state.clientBrief,getProjectName:()=>state.projectName,downloadText,downloadBlob});
 const spaceReconciliation=initSpaceReconciliation({getProgramme:()=>state.roomProgramme,getBrief:()=>state.clientBrief,downloadText});
 initRoomProgramme({getProgramme:()=>state.roomProgramme,setProgramme:p=>{state.roomProgramme=p;},getBrief:()=>state.clientBrief,downloadText,onSketchSchedule:text=>{
   if (!confirm('Replace the existing Sketch to Plan draft with this programme? No drawing changes yet.')) return false;

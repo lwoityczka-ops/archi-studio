@@ -1,0 +1,6 @@
+- [x] Baseline, Spec Kit, routing
+- [x] RED and core catalogue, state, decision and source review
+- [x] UI, optional reconciliation reference and exports
+- [x] Focused and full regression tests, independent sample and documented browser blocker
+- [ ] Execute live browser acceptance when Chromium is available
+- [ ] Verify separate GitHub branch

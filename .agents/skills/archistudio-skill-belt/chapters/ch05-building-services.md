@@ -31,3 +31,6 @@ Relevant existing test scripts: `npm run test:bim`, `npm run test:research`. The
 - [South African National Building Regulations Act](https://www.gov.za/documents/national-building-regulations-and-building-standards-act-16-apr-2015-1302): Jurisdiction information; not SANS text or compliance proof
 - [Mechanical and Electrical Equipment for Buildings, 13th ed.](https://www.wiley.com/en-kr/mechanical-and-electrical-equipment-for-buildings-13th-edition-p-9781119492634): Book catalog only; environmental and building services
 - [ArchiStudio regional source](https://github.com/lwoityczka-ops/archi-studio/blob/2a716151f08a8a3c2350ae6479d3386b7e36c54f/js/regions.js): Existing guidance/labels are not normative, use lawfully licensed current SANS with experts
+
+## Milestone 017 — intelligent room data sheets
+Read intelligent-room-data-sheets. Explicit project-specific multidisciplinary questions, review ownership, quantities with basis and source revision; stale/removed evidence is clearly labelled, specialist review is not certification. Optional matching user-supplied BIM summary is not verified against IFC and not a quantity source. Export local A4 text/vector PDF, CSV and full JSON. Run test:room-data.

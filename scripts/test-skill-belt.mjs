@@ -118,3 +118,10 @@ test('space reconciliation routes planning and BIM exchange/intelligence lanes',
  assert.ok(selection.some(l=>l.skills.includes('bim-space-reconciliation')));
  assert.ok(ids(resolveBelt(manifest,{topic:'space reconciliation'})).includes('bim-intelligence'));
 });
+
+test('room data sheets route multidisciplinary planning, services, evidence and documentation lanes',()=>{
+ const selection=resolveBelt(manifest,{control:'btnRoomDataOpen'});
+ for(const id of ['concept-planning','building-services','bim-intelligence','documentation','research','production'])assert.ok(ids(selection).includes(id),id);
+ assert.ok(selection.some(l=>l.skills.includes('intelligent-room-data-sheets')));
+ assert.ok(ids(resolveBelt(manifest,{topic:'room data sheets'})).includes('concept-planning'));
+});

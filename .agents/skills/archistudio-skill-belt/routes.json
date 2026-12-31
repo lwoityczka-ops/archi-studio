@@ -64,7 +64,10 @@
         "space planning",
         "room programme",
         "adjacency diagram",
-        "space schedule"
+        "space schedule",
+        "room data sheet",
+        "room requirements register",
+        "room data sheets"
       ],
       "files": [
         "js/layoutgen.js",
@@ -75,19 +78,25 @@
         "js/ifc-space-inventory.js",
         "js/ifc-space-worker.js",
         "js/space-reconciliation.js",
-        "js/space-reconciliation-ui.js"
+        "js/space-reconciliation-ui.js",
+        "js/room-data-catalog.js",
+        "js/room-data-sheets.js",
+        "js/room-data-pdf.js",
+        "js/room-data-ui.js"
       ],
       "skills": [
         "precision-vector-drawing",
         "architectural-room-programme",
-        "bim-space-reconciliation"
+        "bim-space-reconciliation",
+        "intelligent-room-data-sheets"
       ],
       "tests": [
         "test:research",
         "test:bim",
         "test:precedent",
         "test:programme",
-        "test:space-reconciliation"
+        "test:space-reconciliation",
+        "test:room-data"
       ],
       "requires": [
         "production"
@@ -100,7 +109,8 @@
         "No destructive apply before confirmation; one-step undo and unchanged model on invalid input.",
         "Microphone denied/offline typed fallback; no saved audio; inspect room connectivity and labelled assumptions.",
         "Keep room-type assumptions, source evidence and actual geometry distinct; review drift and do not infer counts or physical adjacency.",
-        "Separate source-local reviewed IfcSpace occurrence counts, published net area, source scope and planned assumptions; never infer measured quantities."
+        "Separate source-local reviewed IfcSpace occurrence counts, published net area, source scope and planned assumptions; never infer measured quantities.",
+        "Review room-type requirements, owner, evidence, source revision and explicit quantity basis; preserve discipline approval boundaries and print evidence with no model mutation."
       ],
       "future": [
         "Adjacency graphs, constrained layout alternatives, accessible circulation analysis with qualified review.",
@@ -244,15 +254,21 @@
         "js/regions.js",
         "js/app.js",
         "js/viewer3d.js",
-        "js/exporters.js"
+        "js/exporters.js",
+        "js/room-data-catalog.js",
+        "js/room-data-sheets.js",
+        "js/room-data-pdf.js",
+        "js/room-data-ui.js"
       ],
       "skills": [
         "precision-vector-drawing",
-        "openbim-exchange"
+        "openbim-exchange",
+        "intelligent-room-data-sheets"
       ],
       "tests": [
         "test:bim",
-        "test:research"
+        "test:research",
+        "test:room-data"
       ],
       "requires": [
         "production"
@@ -263,7 +279,8 @@
       "acceptance": [
         "Known synthetic room/door/wet-room case, missing rooms and invalid host/route; no orphan symbols. Do not blindly trust current regional heuristic defaults or standards labels.",
         "Verify visibility independent of model, 3D and DXF labels/counts, schedule unit and assumption consistency.",
-        "Explicit review checkpoint for electrical/drainage specialist and region-specific compliance; no unverified construction issue."
+        "Explicit review checkpoint for electrical/drainage specialist and region-specific compliance; no unverified construction issue.",
+        "Review room-type requirements, owner, evidence, source revision and explicit quantity basis; preserve discipline approval boundaries and print evidence with no model mutation."
       ],
       "future": [
         "System graph connectivity, vertical risers and clearance screening; engineer-reviewed electrical/hydraulic design adapters only under new specification."
@@ -407,13 +424,18 @@
         "js/ifc-space-inventory.js",
         "js/ifc-space-worker.js",
         "js/space-reconciliation.js",
-        "js/space-reconciliation-ui.js"
+        "js/space-reconciliation-ui.js",
+        "js/room-data-catalog.js",
+        "js/room-data-sheets.js",
+        "js/room-data-pdf.js",
+        "js/room-data-ui.js"
       ],
       "skills": [
         "openbim-exchange",
         "archicad-revit-workflow",
         "architectural-room-programme",
-        "bim-space-reconciliation"
+        "bim-space-reconciliation",
+        "intelligent-room-data-sheets"
       ],
       "tests": [
         "test:ifc-intelligence",
@@ -421,7 +443,8 @@
         "test:sheets",
         "test:precedent",
         "test:programme",
-        "test:space-reconciliation"
+        "test:space-reconciliation",
+        "test:room-data"
       ],
       "requires": [
         "bim-exchange",
@@ -435,7 +458,8 @@
         "Visibility/storey filters and duplicate IDs; no clipping-dependent quantity renormalization.",
         "Check CSV formula-injection protection, PDF source/scope/coverage and independent semantic extraction.",
         "Keep room-type assumptions, source evidence and actual geometry distinct; review drift and do not infer counts or physical adjacency.",
-        "Separate source-local reviewed IfcSpace occurrence counts, published net area, source scope and planned assumptions; never infer measured quantities."
+        "Separate source-local reviewed IfcSpace occurrence counts, published net area, source scope and planned assumptions; never infer measured quantities.",
+        "Review room-type requirements, owner, evidence, source revision and explicit quantity basis; preserve discipline approval boundaries and print evidence with no model mutation."
       ],
       "future": [
         "Independent IDS checking, audited derived quantities, schedule comparison and controlled export to professional quantity workflows.",
@@ -576,18 +600,24 @@
         "js/exporters.js",
         "js/revisions.js",
         "js/ifc-clash-pdf.js",
-        "js/viewer3d.js"
+        "js/viewer3d.js",
+        "js/room-data-catalog.js",
+        "js/room-data-sheets.js",
+        "js/room-data-pdf.js",
+        "js/room-data-ui.js"
       ],
       "skills": [
         "precision-vector-drawing",
         "architectural-rendering",
-        "openbim-exchange"
+        "openbim-exchange",
+        "intelligent-room-data-sheets"
       ],
       "tests": [
         "test:sheets",
         "test:ifc-clash",
         "test:bim",
-        "test:precision-skill"
+        "test:precision-skill",
+        "test:room-data"
       ],
       "requires": [
         "cad-authoring",
@@ -599,7 +629,8 @@
       "acceptance": [
         "Actual PDF MediaBox, physical length, hosted opening gaps, fixed-scale block and Fit NTS.",
         "Representative sheets rendered/read at full size for legibility, no clipping, source/revision caption and quantity coverage.",
-        "Read DXF/GLB independently; export size/device caps and no hidden client location or unsupported claims."
+        "Read DXF/GLB independently; export size/device caps and no hidden client location or unsupported claims.",
+        "Review room-type requirements, owner, evidence, source revision and explicit quantity basis; preserve discipline approval boundaries and print evidence with no model mutation."
       ],
       "future": [
         "Vector section/elevation derivation, associativity and sheet templates, checked independent GLB and real printer validation."
@@ -689,18 +720,24 @@
         "js/precedent-intelligence.js",
         "js/precedent-ui.js",
         "js/room-programme.js",
-        "js/room-programme-ui.js"
+        "js/room-programme-ui.js",
+        "js/room-data-catalog.js",
+        "js/room-data-sheets.js",
+        "js/room-data-pdf.js",
+        "js/room-data-ui.js"
       ],
       "skills": [
         "precision-vector-drawing",
         "openbim-exchange",
         "architectural-precedent-intelligence",
-        "architectural-room-programme"
+        "architectural-room-programme",
+        "intelligent-room-data-sheets"
       ],
       "tests": [
         "test:research",
         "test:precedent",
-        "test:programme"
+        "test:programme",
+        "test:room-data"
       ],
       "requires": [
         "production"
@@ -714,7 +751,8 @@
         "Export provenance, sanitized CSV and no private source/address by default; traceable role handoffs.",
         "Sector coverage, unique row identities, source snapshots, justified exclusions and recorded decisions, no quantity without basis, no automatic model mutation.",
         "Candidate pack bounds and source domain validation, deduplication, explicit review, CSV safety and old-project isolation.",
-        "Keep room-type assumptions, source evidence and actual geometry distinct; review drift and do not infer counts or physical adjacency."
+        "Keep room-type assumptions, source evidence and actual geometry distinct; review drift and do not infer counts or physical adjacency.",
+        "Review room-type requirements, owner, evidence, source revision and explicit quantity basis; preserve discipline approval boundaries and print evidence with no model mutation."
       ],
       "future": [
         "Multi-objective constrained experiments with measured boundaries, benchmark historic cohorts, user-reviewed improvements.",
@@ -1630,6 +1668,37 @@
         "btnSpaceReconSummary",
         "btnSpaceReconEvidence",
         "btnSpaceReconJSON"
+      ]
+    },
+    {
+      "id": "intelligent-room-data-sheets",
+      "title": "Source-bound room requirements, multidisciplinary specialist review, reconciliation reference and A4 exports",
+      "lanes": [
+        "concept-planning",
+        "building-services",
+        "bim-intelligence",
+        "documentation",
+        "research"
+      ],
+      "controls": [
+        "btnRoomDataOpen",
+        "btnRoomDataClose",
+        "roomDataSector",
+        "roomDataRoom",
+        "btnRoomDataCreate",
+        "btnRoomDataRefresh",
+        "btnRoomDataRemove",
+        "roomDataDiscipline",
+        "roomDataFilter",
+        "btnRoomDataPrev",
+        "btnRoomDataNext",
+        "roomDataCustomDiscipline",
+        "btnRoomDataCustom",
+        "btnRoomDataBIM",
+        "btnRoomDataClearBIM",
+        "btnRoomDataCSV",
+        "btnRoomDataJSON",
+        "btnRoomDataPDF"
       ]
     }
   ]

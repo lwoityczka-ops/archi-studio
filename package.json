@@ -7,7 +7,7 @@
     "dev": "node scripts/dev.js",
     "test:research": "node scripts/test-research.mjs",
     "test:bim": "node scripts/test-bim.mjs",
-    "test": "npm run test:research && npm run test:bim && npm run test:ifc-geometry && npm run test:ifc-navigation && npm run test:ifc-intelligence && npm run test:ifc-presentation && npm run test:ifc-render-studio && npm run test:sheets && npm run test:ifc-revision && npm run test:ifc-coordination && npm run test:ifc-clash && npm run test:precision-skill && npm run test:skill-belt && npm run test:native-cad && npm run test:concept-render && npm run test:precedent && npm run test:programme && npm run test:space-reconciliation",
+    "test": "npm run test:research && npm run test:bim && npm run test:ifc-geometry && npm run test:ifc-navigation && npm run test:ifc-intelligence && npm run test:ifc-presentation && npm run test:ifc-render-studio && npm run test:sheets && npm run test:ifc-revision && npm run test:ifc-coordination && npm run test:ifc-clash && npm run test:precision-skill && npm run test:skill-belt && npm run test:native-cad && npm run test:concept-render && npm run test:precedent && npm run test:programme && npm run test:space-reconciliation && npm run test:room-data",
     "test:ifc-geometry": "node scripts/test-ifc-geometry.mjs",
     "test:ifc-navigation": "node scripts/test-ifc-navigation.mjs",
     "test:ifc-intelligence": "node scripts/test-ifc-intelligence.mjs",
@@ -24,7 +24,8 @@
     "test:concept-render": "node --test scripts/test-concept-render-studio.mjs",
     "test:precedent": "node --test scripts/test-precedent-intelligence.mjs",
     "test:programme": "node --test scripts/test-room-programme.mjs",
-    "test:space-reconciliation": "node --test scripts/test-space-reconciliation.mjs"
+    "test:space-reconciliation": "node --test scripts/test-space-reconciliation.mjs",
+    "test:room-data": "node --test scripts/test-room-data-sheets.mjs"
   },
   "dependencies": {
     "web-ifc": "0.0.81"

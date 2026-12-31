@@ -1,6 +1,6 @@
 # Existing feature coverage map
 
-The following matrix covers every statically named button and select in the verified `index.html` (174 buttons + 61 selects). The 56 JavaScript-module coverage independently covers dynamic controls, state and non-UI paths at the module level. This is a routing inventory, not evidence that each control has a passing browser test. Input fields, canvas gestures and generated buttons are covered by their owning feature lane, not counted as static buttons/selects.
+The following matrix covers every statically named button and select in the verified `index.html` (187 buttons + 66 selects). The 60 JavaScript-module coverage independently covers dynamic controls, state and non-UI paths at the module level. This is a routing inventory, not evidence that each control has a passing browser test. Input fields, canvas gestures and generated buttons are covered by their owning feature lane, not counted as static buttons/selects.
 
 | Feature group | Responsible lanes | Named buttons/selects |
 |---|---|---:|
@@ -40,6 +40,8 @@ The following matrix covers every statically named button and select in the veri
 
 | BIM space source review, programme reconciliation and evidence export | bim-exchange, bim-intelligence, concept-planning | 13 |
 
-Total: **33 feature groups, 235 named controls, 14 engineering lanes**.
+| Source-bound room data sheets, specialist review and exports | concept-planning, building-services, bim-intelligence, documentation, research | 18 |
+
+Total: **34 feature groups, 253 named controls, 14 engineering lanes**.
 
 Use `npm run skill:belt -- --control ifcLighting` to find the render lane plus shared production assurance.

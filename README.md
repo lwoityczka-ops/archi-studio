@@ -310,7 +310,7 @@ The project-local [precision vector drawing skill](.agents/skills/precision-vect
 
 ## Comprehensive ArchiStudio engineering skill belt (milestone 011)
 
-Future ArchiStudio development starts with the [project-wide skill belt](.agents/skills/archistudio-skill-belt/SKILL.md) and root `AGENTS.md`. The belt integrates the existing precision geometry, architectural rendering, IFC and Archicad/Revit specialist skills, with 14 discipline chapters and 46 source/discovery references. The [feature map](docs/archistudio-skill-belt/feature-map.md) covers all 56 current application JS modules and 235 statically named buttons/selects in 33 feature groups. This is a developer knowledge and verification layer, not new runtime features.
+Future ArchiStudio development starts with the [project-wide skill belt](.agents/skills/archistudio-skill-belt/SKILL.md) and root `AGENTS.md`. The belt integrates the existing precision geometry, architectural rendering, IFC and Archicad/Revit specialist skills, with 14 discipline chapters and 46 source/discovery references. The [feature map](docs/archistudio-skill-belt/feature-map.md) covers all 60 current application JS modules and 253 statically named buttons/selects in 34 feature groups. This is a developer knowledge and verification layer, not new runtime features.
 
 ```sh
 npm run skill:belt -- --list
@@ -335,3 +335,6 @@ Research → **Room Programme & Adjacency**. Select relevant original sector pro
 
 ### BIM space reconciliation
 Research → **BIM Space Reconciliation**. Select a local IFC STEP file (16 MiB, up to 2500 spaces) and compare all exact IfcSpace occurrences, including those without representation, with an existing indoor room programme. Independently review every mapping or reasoned exclusion; exact names are suggestions only. Confirm source scope and comparable area bases; review count differences separately from positive, unambiguous, occurrence published NetFloorArea. Download CSV summary, per-space quantity evidence and JSON with source SHA-256; state is session-only. No measured area, mesh proxy, native model editing, compliance or guaranteed real-world missing-space determination. [Validation and limits](docs/space-reconciliation-validation.md).
+
+### Intelligent room data sheets
+Research → **Room Data Sheets**. Create a saved sheet for an existing room programme type; 113 original questions across 14 sectors, 13 disciplines, indoor/external and 27 hospital-template-specific prompts. Record explicit requirements, reviewer, reason/evidence, optional quantities and drawing references. Changed source requires explicit refresh and re-review; deleted rooms retain orphan evidence. Optionally link matching user-supplied 016 reconciliation JSON summary (not verified against actual source IFC). Export formula-safe CSV, full JSON and local paginated A4 PDF. No measured BOQ, specialist approval, construction specification, code compliance or editing of model geometry. [Validation](docs/room-data-sheet-validation.md).

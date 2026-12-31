@@ -181,6 +181,7 @@
       <button id="btnPrecedentOpen" title="Browse award recipients and build a sourced client briefing and scope register">Precedents &amp; Client Brief</button>
       <button id="btnProgrammeOpen" title="Prepare a traceable space schedule and conceptual relationship diagrams">Room Programme &amp; Adjacency</button>
       <button id="btnSpaceReconOpen" title="Compare reviewed room programme with published IFC space quantities">BIM Space Reconciliation</button>
+      <button id="btnRoomDataOpen" title="Record room-type multidisciplinary requirements and export data sheets">Room Data Sheets</button>
     </div>
     <div class="rgroup"><span class="badge">Evidence audit · bounded keep/discard experiments · shared knowledge · graded role handoffs</span></div>
     <span class="badge">Local &amp; private · model unchanged until you apply an option · concept screening only</span>
@@ -799,6 +800,45 @@ Passage: 1.5 x 10</textarea>
 </div>
 
 <!-- Local architectural precedents and client briefing -->
+<dialog id="roomDataDlg" aria-labelledby="roomDataTitle" class="precedent-dialog programme-dialog">
+  <header class="precedent-header"><div><h2 id="roomDataTitle">Intelligent room data sheets</h2><p>Coordinate room-specific requirements, owners, quantities, specialist review and drawing references.</p></div><button id="btnRoomDataClose" type="button">Close</button></header>
+  <div class="programme-grid">
+    <label class="precedent-field"><span>Project sector</span><select id="roomDataSector"></select></label>
+    <label class="precedent-field"><span>Room type / saved sheet</span><select id="roomDataRoom"></select></label>
+    <button id="btnRoomDataCreate" type="button">Create data sheet</button>
+  </div>
+  <p id="roomDataStatus" role="status" aria-live="polite"></p>
+  <div id="roomDataContent" hidden>
+    <div id="roomDataSource" class="precedent-callout"></div>
+    <div class="precedent-section-toolbar"><button id="btnRoomDataRefresh" type="button">Refresh changed source snapshot</button><button id="btnRoomDataRemove" type="button">Remove saved sheet</button></div>
+    <div id="roomDataMetrics" class="precedent-metrics"></div>
+    <div class="precedent-callout">All questions start open. Recorded decisions are not specialist sign-off or code compliance. Enter only project-specific quantities with a basis; line roll-ups are provisional and non-additive. Source changes require renewed item review. External spaces have distinct prompts.</div>
+    <div class="precedent-section-toolbar">
+      <label class="precedent-field"><span>Discipline</span><select id="roomDataDiscipline"></select></label>
+      <label class="precedent-field"><span>Effective review status</span><select id="roomDataFilter"><option value="all">All requirements</option><option value="open">Open</option><option value="required">Required</option><option value="recorded">Decision recorded</option><option value="excluded">Excluded</option><option value="review-required">Review required</option><option value="retired">Retired prompts</option></select></label>
+      <label class="precedent-field"><span>Find requirement (press Enter)</span><input id="roomDataSearch" type="search" maxlength="200"></label>
+    </div>
+    <p id="roomDataPage" class="precedent-meta"></p>
+    <div id="roomDataItems"></div>
+    <div class="space-recon-paging"><button id="btnRoomDataPrev" type="button">Previous</button><button id="btnRoomDataNext" type="button">Next</button></div>
+    <details id="roomDataCustomDetails"><summary>Add a room-specific requirement</summary>
+      <form id="roomDataCustomForm" class="programme-grid">
+        <label class="precedent-field"><span>Discipline</span><select id="roomDataCustomDiscipline"></select></label>
+        <label class="precedent-field"><span>Requirement title</span><input id="roomDataCustomTitle" maxlength="120" required></label>
+        <label class="precedent-field"><span>Question / scope</span><textarea id="roomDataCustomQuestion" maxlength="450" required rows="2"></textarea></label>
+        <label class="precedent-field"><span>Suggested responsible reviewer</span><input id="roomDataCustomOwner" maxlength="120" required></label>
+        <button id="btnRoomDataCustom" type="submit">Add open requirement</button>
+      </form>
+    </details>
+    <details><summary>Referenced BIM reconciliation (optional)</summary>
+      <p class="precedent-meta">Attach a local milestone 016 review JSON for the same unchanged room and sector. Summary only; not verified against the actual source IFC and never used as an automatic quantity or approval.</p>
+      <div id="roomDataBIM"></div>
+      <div class="precedent-section-toolbar"><button id="btnRoomDataBIM" type="button">Link local reconciliation JSON</button><input id="roomDataBIMFile" type="file" accept=".json,application/json" hidden><button id="btnRoomDataClearBIM" type="button">Remove reference</button></div>
+    </details>
+    <footer class="precedent-footer"><div class="precedent-export"><strong>Room data sheet exports</strong><button id="btnRoomDataCSV" type="button">Requirements .csv</button><button id="btnRoomDataJSON" type="button">Full evidence .json</button><button id="btnRoomDataPDF" type="button">A4 review sheet .pdf</button></div><p class="precedent-meta">Record each form before switching. Project → Save retains sheets, snapshots and recorded decisions. Export only intended project information; PDF uses local Latin glyphs and full text remains in JSON/CSV. Not for construction or professional certification.</p></footer>
+  </div>
+</dialog>
+
 <dialog id="spaceReconDlg" aria-labelledby="spaceReconTitle" class="precedent-dialog programme-dialog">
   <header class="precedent-header"><div><h2 id="spaceReconTitle">BIM space reconciliation</h2><p>Compare client-approved room assumptions with explicitly reviewed IFC space occurrences, including unrepresented spaces.</p></div><button id="btnSpaceReconClose" type="button">Close</button></header>
   <div class="precedent-section-toolbar">
