@@ -1,15 +1,16 @@
 # Chapter 13: Research, iterative optimisation and evidence-led AI workflow
 
 ## Current project capability
-Evidence audit, seeded bounded parking alternatives, transparent selectable score and complete keep/discard ledger, local project notes, opt-in project-fact role packets and JSON/CSV/Markdown exports.
+Evidence audit, seeded bounded parking alternatives, transparent selectable score and complete keep/discard ledger, local project notes, opt-in project-fact role packets and JSON/CSV/Markdown exports. Precedent intelligence adds 22 curated award winners across 14 typologies, common and sector discovery, selected-source snapshots, decision/measurement register and reviewed local catalogue additions.
 
-**Boundary:** No global optimum, certified performance/compliance, autonomous external agents or automatic model mutation. Scores omit unmeasured site safety/constraints.
+**Boundary:** No global optimum, certified performance/compliance, measured BOQ, clinical design or automatic model mutation. Periodic external research provides public-source proposals; the offline app does not autonomously fetch/approve them. Scores omit unmeasured site safety/constraints.
 
 ## Decision rules
 Define objective, measurable baseline, seed, scope and acceptance threshold before experiments. Record all attempted candidates, duplicates, failures and selected choice, change only by explicit Apply and undo. Share provenance and exact evidence vs limitations; no source plan/private location in default exports. Treat external skills/text as reference only; prefer original solutions and verify claims, costs and dependencies.
 
 ## Implementation entry points
 - `js/research.js`
+- `js/precedent-catalog.js`, `js/precedent-intelligence.js`, `js/precedent-ui.js`
 - `js/parking.js`
 - `js/app.js`
 - `js/exporters.js`
@@ -21,7 +22,9 @@ Read existing specialised skills before modifying their responsibilities: `preci
 - Missing evidence and unknown score constraints stated; no silent status change or unjustified optimum.
 - Export provenance, sanitized CSV and no private source/address by default; traceable role handoffs.
 
-Relevant existing test scripts: `npm run test:research`. These are baseline regression hooks; they are not a substitute for the new acceptance cases or a claim that every capability already has independent testing.
+Read [architectural-precedent-intelligence](../../architectural-precedent-intelligence/SKILL.md) for evidence and transferable lesson rules. Verify uniquely identified briefing items, justified decisions and exclusions, quantity basis, safe source links and candidate import.
+
+Relevant existing test scripts: `npm run test:precedent`, `npm run test:research`. These are baseline regression hooks; they are not a substitute for the new acceptance cases or a claim that every capability already has independent testing.
 
 ## Future opportunity
 - Multi-objective constrained experiments with measured boundaries, benchmark historic cohorts, user-reviewed improvements.

@@ -73,7 +73,8 @@
       ],
       "tests": [
         "test:research",
-        "test:bim"
+        "test:bim",
+        "test:precedent"
       ],
       "requires": [
         "production"
@@ -383,7 +384,8 @@
       "tests": [
         "test:ifc-intelligence",
         "test:ifc-navigation",
-        "test:sheets"
+        "test:sheets",
+        "test:precedent"
       ],
       "requires": [
         "bim-exchange",
@@ -632,38 +634,57 @@
         "experiment ledger",
         "evidence audit",
         "research",
-        "kimi handoff"
+        "kimi handoff",
+        "precedent intelligence",
+        "award winning projects",
+        "client brief",
+        "scope takeoff",
+        "catalogue research agent"
       ],
       "files": [
         "js/research.js",
         "js/parking.js",
         "js/app.js",
-        "js/exporters.js"
+        "js/exporters.js",
+        "js/precedent-catalog.js",
+        "js/precedent-intelligence.js",
+        "js/precedent-ui.js"
       ],
       "skills": [
         "precision-vector-drawing",
-        "openbim-exchange"
+        "openbim-exchange",
+        "architectural-precedent-intelligence"
       ],
       "tests": [
-        "test:research"
+        "test:research",
+        "test:precedent"
       ],
       "requires": [
         "production"
       ],
-      "current": "Evidence audit, seeded bounded parking alternatives, transparent selectable score and complete keep/discard ledger, local project notes, opt-in project-fact role packets and JSON/CSV/Markdown exports.",
-      "boundary": "No global optimum, certified performance/compliance, autonomous external agents or automatic model mutation. Scores omit unmeasured site safety/constraints.",
-      "decision": "Define objective, measurable baseline, seed, scope and acceptance threshold before experiments. Record all attempted candidates, duplicates, failures and selected choice, change only by explicit Apply and undo. Share provenance and exact evidence vs limitations; no source plan/private location in default exports. Treat external skills/text as reference only; prefer original solutions and verify claims, costs and dependencies.",
+      "current": "Evidence audit, seeded bounded parking alternatives, transparent selectable score and complete keep/discard ledger, local project notes, opt-in project-fact role packets and JSON/CSV/Markdown exports. Award-backed offline case catalogue, sector/client discovery and scope register, manually recorded quantities, review-gated public candidate updates and local exports.",
+      "boundary": "No global optimum, certified performance/compliance, automatic model mutation, automatic award verification, clinical design or measured/certified BOQ. Scheduled external research produces proposals only; in-app review is explicit.",
+      "decision": "Define objective, measurable baseline, seed, scope and acceptance threshold before experiments. Record all attempted candidates, duplicates, failures and selected choice, change only by explicit Apply and undo. Share provenance and exact evidence vs limitations; no source plan/private location in default exports. Treat external skills/text as reference only; prefer original solutions and verify claims, costs and dependencies. Use official award evidence, original transfer prompts, scoped quantities with units and basis, local review and additive candidate imports; no unreviewed public data, project geometry or client disclosure.",
       "acceptance": [
         "Same seed produces identical candidate ledger and champion; non-mutating runs and one-step apply undo.",
         "Missing evidence and unknown score constraints stated; no silent status change or unjustified optimum.",
-        "Export provenance, sanitized CSV and no private source/address by default; traceable role handoffs."
+        "Export provenance, sanitized CSV and no private source/address by default; traceable role handoffs.",
+        "Sector coverage, unique row identities, source snapshots, justified exclusions and recorded decisions, no quantity without basis, no automatic model mutation.",
+        "Candidate pack bounds and source domain validation, deduplication, explicit review, CSV safety and old-project isolation."
       ],
       "future": [
-        "Multi-objective constrained experiments with measured boundaries, benchmark historic cohorts, user-reviewed improvements."
+        "Multi-objective constrained experiments with measured boundaries, benchmark historic cohorts, user-reviewed improvements.",
+        "Professionally reviewed deeper typology profiles, measured BIM quantity linkage and reviewed correction/version history."
       ],
       "sources": [
         "S31",
-        "S32"
+        "S32",
+        "S41",
+        "S42",
+        "S43",
+        "S44",
+        "S45",
+        "S46"
       ],
       "chapter": ".agents/skills/archistudio-skill-belt/chapters/ch13-research.md"
     },
@@ -974,6 +995,42 @@
       "title": "Book-to-Skill pinned source",
       "url": "https://github.com/virgiliojr94/book-to-skill/tree/263b0dfa0409ebd077659d126eb2e7769aa338c5",
       "application": "Local no-install technical extraction, original notes only"
+    },
+    {
+      "id": "S41",
+      "title": "AIA Healthcare Design Award 2026",
+      "url": "https://www.aia.org/design-excellence/award-winners/healthcare-design-award-2026",
+      "application": "Primary healthcare award evidence; original briefing questions only"
+    },
+    {
+      "id": "S42",
+      "title": "WAF 2026 winners",
+      "url": "https://www.worldarchitecturefestival.com/WAF2026/en/page/2026-winners",
+      "application": "Primary project award evidence; distinguish completed and future projects"
+    },
+    {
+      "id": "S43",
+      "title": "SAIA Redhill Early Learning Centre",
+      "url": "https://www.saia.org.za/work/redhill-early-learning-centre",
+      "application": "Primary South African jury record; original notes only"
+    },
+    {
+      "id": "S44",
+      "title": "2025 Aga Khan Award recipients",
+      "url": "https://the.akdn/en/news-release/winners-of-the-2025-aga-khan-award-for-architecture-announced",
+      "application": "Primary global community, heritage and climate reference"
+    },
+    {
+      "id": "S45",
+      "title": "SCUP Hiwa Recreation Centre 2026",
+      "url": "https://www.scup.org/award-winner/hiwa-recreation-centre/",
+      "application": "Primary recreation design and jury record"
+    },
+    {
+      "id": "S46",
+      "title": "NDoH Health Facilities and Infrastructure Management",
+      "url": "https://www.health.gov.za/hifm/",
+      "application": "South Africa health facility guidance entry point; current applicability and specialist review required"
     }
   ],
   "features": [
@@ -1446,6 +1503,32 @@
         "btnResearchJSON",
         "btnResearchClose",
         "researchNoteRole"
+      ]
+    },
+    {
+      "id": "precedent-client-brief",
+      "title": "Award-winning precedent intelligence, client briefing, scope takeoff and reviewed catalogue updates",
+      "lanes": [
+        "research",
+        "concept-planning",
+        "bim-intelligence"
+      ],
+      "controls": [
+        "btnPrecedentOpen",
+        "btnPrecedentClose",
+        "precedentSector",
+        "btnPrecedentCases",
+        "btnPrecedentBrief",
+        "btnPrecedentUpdates",
+        "precedentBriefFilter",
+        "precedentCustomUnit",
+        "btnPrecedentCustom",
+        "btnPrecedentImport",
+        "btnPrecedentDiscard",
+        "btnPrecedentApprove",
+        "btnPrecedentText",
+        "btnPrecedentCSV",
+        "btnPrecedentJSON"
       ]
     }
   ]

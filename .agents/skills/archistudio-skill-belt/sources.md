@@ -55,6 +55,13 @@
 | S39 | [Blender MCP skill candidate](https://github.com/ildargiv/blender-mcp-skill) | MIT skill license inspected; executes Blender Python and exposes optional services; NOT selected/installed |
 | S40 | [Book-to-Skill pinned source](https://github.com/virgiliojr94/book-to-skill/tree/263b0dfa0409ebd077659d126eb2e7769aa338c5) | Local no-install technical extraction, original notes only |
 
+| S41 | [AIA Healthcare Design Award 2026](https://www.aia.org/design-excellence/award-winners/healthcare-design-award-2026) | Primary healthcare award evidence; original briefing questions only |
+| S42 | [WAF 2026 winners](https://www.worldarchitecturefestival.com/WAF2026/en/page/2026-winners) | Primary project award evidence; distinguish completed and future projects |
+| S43 | [SAIA Redhill Early Learning Centre](https://www.saia.org.za/work/redhill-early-learning-centre) | Primary South African jury record; original notes only |
+| S44 | [2025 Aga Khan Award recipients](https://the.akdn/en/news-release/winners-of-the-2025-aga-khan-award-for-architecture-announced) | Primary global community, heritage and climate reference |
+| S45 | [SCUP Hiwa Recreation Centre 2026](https://www.scup.org/award-winner/hiwa-recreation-centre/) | Primary recreation design and jury record |
+| S46 | [NDoH Health Facilities and Infrastructure Management](https://www.health.gov.za/hifm/) | South Africa health facility guidance entry point; current applicability and specialist review required |
+
 ## Candidate toolbox disposition (not installed)
 
 | Candidate | Decision |

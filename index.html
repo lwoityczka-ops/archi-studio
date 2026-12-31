@@ -178,6 +178,7 @@
   <div class="ribbon-panel" id="ribbon-research" style="display:none">
     <div class="rgroup">
       <button id="btnResearch" title="Audit project evidence, evolve measurable parking options and create reusable Kimi research handoffs">🧭 Research &amp; Evolution Studio</button>
+      <button id="btnPrecedentOpen" title="Browse award recipients and build a sourced client briefing and scope register">Precedents &amp; Client Brief</button>
     </div>
     <div class="rgroup"><span class="badge">Evidence audit · bounded keep/discard experiments · shared knowledge · graded role handoffs</span></div>
     <span class="badge">Local &amp; private · model unchanged until you apply an option · concept screening only</span>
@@ -793,6 +794,67 @@ Passage: 1.5 x 10</textarea>
     </div>
   </div>
 </div>
+
+<!-- Local architectural precedents and client briefing -->
+<dialog id="precedentDlg" aria-labelledby="precedentTitle" class="precedent-dialog">
+  <header class="precedent-header">
+    <div><h2 id="precedentTitle">Precedents &amp; Client Brief</h2><p>Explore recognised architecture. Translate design lessons into your own project requirements.</p></div>
+    <button id="btnPrecedentClose" type="button">Close</button>
+  </header>
+  <div class="precedent-toolbar">
+    <label class="precedent-field"><span>Project sector</span><select id="precedentSector"></select></label>
+    <div><p id="precedentSectorNote"></p><p id="precedentCatalogInfo" class="precedent-meta"></p></div>
+  </div>
+  <div id="precedentMetrics" class="precedent-metrics" aria-label="Sector briefing totals"></div>
+  <nav class="precedent-navigation" aria-label="Precedent intelligence sections">
+    <button id="btnPrecedentCases" type="button" aria-pressed="true">Award-winning projects</button>
+    <button id="btnPrecedentBrief" type="button" aria-pressed="false">Client brief &amp; scope takeoff</button>
+    <button id="btnPrecedentUpdates" type="button" aria-pressed="false">Catalogue updates</button>
+  </nav>
+  <p id="precedentStatus" role="status" aria-live="polite"></p>
+  <section id="precedentPanel-cases" class="precedent-panel" aria-label="Award-winning precedents">
+    <div class="precedent-section-toolbar">
+      <label class="precedent-field"><span>Search projects in this sector</span><input id="precedentSearch" type="text" maxlength="200" placeholder="Project, country, architect, year"></label>
+      <p id="precedentResults" class="precedent-meta"></p>
+    </div>
+    <div id="precedentCaseList" class="precedent-cases"></div>
+    <p class="precedent-meta">Official source links open on request; project photographs and drawings remain with their rights holders. No precedent geometry or quantities are copied.</p>
+  </section>
+  <section id="precedentPanel-brief" class="precedent-panel" aria-label="Client briefing register" hidden>
+    <div class="precedent-callout"><strong>Briefing register, not a certified bill of quantities.</strong> Review each question with the client. Record decisions and exclusions with reasons. Optional quantities need a source or explicit target; professional design and measured takeoff come later. Use Record decision before switching sections.</div>
+    <div class="precedent-section-toolbar">
+      <label class="precedent-field"><span>Show briefing items</span><select id="precedentBriefFilter"><option value="all">All items</option><option value="critical">Critical unresolved</option><option value="unresolved">All unresolved</option><option value="recorded">Recorded decisions and exclusions</option><option value="lessons">Selected precedent lessons</option></select></label>
+      <p id="precedentBriefCount" class="precedent-meta"></p>
+    </div>
+    <div id="precedentBriefList"></div>
+    <details class="precedent-custom"><summary>Add a client-specific requirement</summary>
+      <form id="precedentCustomForm" class="precedent-decision-form">
+        <label class="precedent-field"><span>Requirement</span><input id="precedentCustomTitle" type="text" maxlength="150" required></label>
+        <label class="precedent-field"><span>Question to discuss</span><textarea id="precedentCustomQuestion" maxlength="400" rows="2" required></textarea></label>
+        <label class="precedent-field"><span>Measurement unit (optional)</span><select id="precedentCustomUnit"></select></label>
+        <label class="precedent-field"><span>Review owner / discipline</span><input id="precedentCustomOwner" type="text" maxlength="120" required></label>
+        <button id="btnPrecedentCustom" class="precedent-primary" type="submit">Add requirement</button>
+      </form>
+    </details>
+    <div class="precedent-callout"><strong>Reference starting points — check current local applicability.</strong><div id="precedentGuidance" class="precedent-sources"></div></div>
+  </section>
+  <section id="precedentPanel-updates" class="precedent-panel" aria-label="Reviewed catalogue additions" hidden>
+    <div class="precedent-callout"><strong>Research update workflow.</strong> The scheduled research agent produces candidate JSON from public award sources. The app never makes external requests or automatically accepts a claim. Review every award/source and the original transfer questions before adding to this browser's local catalogue. Selected cases travel with saved project files.</div>
+    <div class="precedent-section-toolbar">
+      <button id="btnPrecedentImport" type="button">Open candidate JSON</button>
+      <input id="precedentFile" type="file" accept=".json,application/json" hidden>
+      <button id="btnPrecedentDiscard" type="button">Discard preview</button>
+    </div>
+    <div id="precedentCandidateList" class="precedent-cases"></div>
+    <label class="precedent-ack"><input id="precedentAcknowledge" type="checkbox" disabled> I reviewed each source, confirmed the award and reviewed the transfer questions. I understand this is not a compliance determination.</label>
+    <button id="btnPrecedentApprove" class="precedent-primary" type="button" disabled>Approve visible additions</button>
+  </section>
+  <footer class="precedent-footer">
+    <div class="precedent-export"><strong>Client handoff</strong><button id="btnPrecedentText" type="button">Readable client brief .txt</button><button id="btnPrecedentCSV" type="button">Scope register .csv</button><button id="btnPrecedentJSON" type="button">Evidence + brief .json</button></div>
+    <p class="precedent-meta">Exports contain the current sector and all decisions; review your free text for private information. Use Project → Save to retain your brief.</p>
+    <details><summary>Important limitations</summary><ul id="precedentLimits"></ul></details>
+  </footer>
+</dialog>
 
 <div id="toasts"></div>
 

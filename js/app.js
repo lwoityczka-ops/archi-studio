@@ -1,6 +1,8 @@
 // app.js — 2D plan editor, project state, undo, import/calibration, save/load, UI glue.
 import { init3D, setProject, rebuild3D, tick3D, setMode, setPreset, setSunTime, setSeason, setQuality, setConceptStudio, getConceptRenderStatus, screenshot3D, capture3D, resize3D, getSunDebug, setCameraView, exportGLB, setCleanView } from './viewer3d.js';
 import { studioSettings } from './concept-render-profiles.js';
+import { normalizeBrief } from './precedent-intelligence.js';
+import { initPrecedentStudio } from './precedent-ui.js';
 import { createIFCLineage, validLineage, nextProjectId } from './ifc-identity.js';
 import { initIFCRevisionReview } from './ifc-revision-ui.js';
 import { initIFCClashReview } from './ifc-clash-ui.js';
@@ -50,6 +52,7 @@ const state = {
   services: { electrical: { items: [], visible: true }, drainage: { items: [], lines: [], visible: true } },
   parking: null, // commercial parking layout from autoParking()
   research: { run: null, notes: [] }, // local experiment ledger + shared decisions; saved with the project
+  clientBrief: normalizeBrief(), // sector-specific local briefing decisions, selected precedent snapshots
 };
 let nextId = 1;
 const uid = () => nextId++;
@@ -603,6 +606,7 @@ canvas.addEventListener('dblclick', e => {
 
 /* ================= KEYBOARD ================= */
 addEventListener('keydown', e => {
+  if (document.getElementById('precedentDlg').open) return;
   if (document.getElementById('dlg').style.display !== 'none') return;
   if (document.getElementById('sketchDlg').style.display !== 'none') return;
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
@@ -887,6 +891,7 @@ document.getElementById('fileLoad').addEventListener('change', async e => {
   if (!('importMeta' in d)) state.importMeta = null;
   state.nativeReference=d.nativeReference??null;cachedNative=null;
   state.renderStudio=studioSettings(d.renderStudio);syncConceptControls();
+  state.clientBrief=normalizeBrief(d.clientBrief); // old or different projects never inherit another client's answers
   if (!('voiceBrief' in d)) state.voiceBrief = '';
   if (!('voiceMeta' in d)) state.voiceMeta = null;
   if (!('northConfirmed' in d)) state.northConfirmed = false;
@@ -2085,6 +2090,7 @@ function syncSiteUI() {
 }
 
 /* ================= BOOT ================= */
+initPrecedentStudio({getBrief:()=>state.clientBrief,setBrief:b=>{state.clientBrief=b;},downloadText});
 setTool('select');
 init3D(document.getElementById('view3d'));
 setProject(state);

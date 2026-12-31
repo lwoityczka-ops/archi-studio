@@ -75,7 +75,7 @@ test('every static named button and select has a functional route',()=>{
   assert.deepEqual(mapped,controls);
   for(const [control,expected] of [
     ['btnShotHQ','rendering'],['ifcLighting','rendering'],['ifcFinish','rendering'],
-    ['btnAutoElec','building-services'],['btnFlatSite','site-solar'],['btnIFCClashRun','coordination'],
+    ['btnPrecedentOpen','research'],['btnPrecedentCSV','bim-intelligence'],['btnAutoElec','building-services'],['btnFlatSite','site-solar'],['btnIFCClashRun','coordination'],
     ['btnVideoSRT','media-ai'],['sheetPlanScale','documentation'],['btnMic','concept-planning']
   ]) assert.ok(ids(resolveBelt(manifest,{control})).includes(expected),control);
   assert.deepEqual(resolveBelt(manifest,{control:'unknown-control'}),[]);
