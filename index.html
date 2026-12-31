@@ -131,6 +131,7 @@
       <label class="mini">Exposure <input id="conceptExposure" type="range" min="-1.5" max="1.5" step="0.1" value="0" style="width:90px" aria-label="Exposure compensation in EV"></label>
       <span id="conceptExposureValue" class="badge">0.0 EV</span>
       <button id="btnConceptReset" title="Reset preview surfaces and exposure (does not change geometry)">Reset look</button>
+      <button id="btnVisualSceneOpen" title="Author a detached offline architectural visualization">Scene studio</button>
       <button id="btnConceptReport" title="Download local camera, lighting, materials and resource report">Render setup</button>
     </div>
     <span id="conceptRenderStatus" class="badge" title="Preview resource status; CPU render-call time is not GPU timing">Classic preview</span>
@@ -801,6 +802,14 @@ Passage: 1.5 x 10</textarea>
 </div>
 
 <!-- Local architectural precedents and client briefing -->
+<dialog id="visualSceneDlg" class="precedent-dialog programme-dialog" aria-labelledby="visualSceneTitle">
+  <div class="programme-card-head"><h2 id="visualSceneTitle">Architectural scene studio</h2><button id="btnVisualSceneClose">Close</button></div>
+  <p class="precedent-meta">Offline Blender scene authoring. Staging and finish selections do not change your drawings, IFC, quantities or current viewport. Export a visual scene GLB, then render it with the local reviewed Blender runner.</p>
+  <div class="visual-toolbar"><button id="btnVisualSceneCreate">Create scene</button><button id="btnVisualSceneClear">Clear scene</button><button id="btnVisualSceneExport" class="precedent-primary">Export scene GLB</button></div>
+  <p id="visualSceneStatus" role="status" aria-live="polite"></p>
+  <div id="visualSceneContent"></div>
+</dialog>
+
 <dialog id="roomDataDlg" aria-labelledby="roomDataTitle" class="precedent-dialog programme-dialog">
   <header class="precedent-header"><div><h2 id="roomDataTitle">Intelligent room data sheets</h2><p>Coordinate room-specific requirements, owners, quantities, specialist review and drawing references.</p></div><button id="btnRoomDataClose" type="button">Close</button></header>
   <div class="programme-grid">

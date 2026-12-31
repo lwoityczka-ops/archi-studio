@@ -136,6 +136,7 @@ export function buildConceptShell(project,{bounds=conceptPlanBounds(project),cei
       m.rotation.y = Math.atan2(uy, ux);
       m.castShadow = true; m.receiveShadow = true;
       m.name = "Wall "+w.id;
+      m.userData={sourceRole:"wall",wallId:w.id,uvX:s.a,uvY:s.y0};
       wallGroup.add(m);
     }
   }

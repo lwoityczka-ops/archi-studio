@@ -1,3 +1,5 @@
+import {initVisualScene} from './visual-scene-ui.js';
+import {normalizeVisualScene} from './visual-scene.js';
 import {exportTexturedShellGLB} from './textured-glb.js';
 // app.js — 2D plan editor, project state, undo, import/calibration, save/load, UI glue.
 import { init3D, setProject, rebuild3D, tick3D, setMode, setPreset, setSunTime, setSeason, setQuality, setConceptStudio, getConceptRenderStatus, benchmarkConceptRender, screenshot3D, capture3D, resize3D, getSunDebug, setCameraView, exportGLB, setCleanView } from './viewer3d.js';
@@ -40,6 +42,7 @@ const state = {
   wallThickness: 0.15,
   matWalls: 'white',
   matFloor: 'oak',
+  visualScene: null, // detached offline scene styling, never BIM
   renderStudio: studioSettings(), // presentation state, not BIM/material assignment
   walls: [],    // {id,x1,y1,x2,y2} metres
   doors: [],    // {id,wallId,t,width,height}
@@ -618,6 +621,7 @@ addEventListener('keydown', e => {
   if (document.getElementById('programmeDlg').open) return;
   if (document.getElementById('spaceReconDlg').open) return;
   if (document.getElementById('roomDataDlg').open) return;
+  if (document.getElementById('visualSceneDlg').open) return;
   if (document.getElementById('dlg').style.display !== 'none') return;
   if (document.getElementById('sketchDlg').style.display !== 'none') return;
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
@@ -902,6 +906,9 @@ document.getElementById('fileLoad').addEventListener('change', async e => {
   if (!('importMeta' in d)) state.importMeta = null;
   state.nativeReference=d.nativeReference??null;cachedNative=null;
   state.renderStudio=studioSettings(d.renderStudio);syncConceptControls();
+  visualSceneUI.reset();
+  state.visualScene=normalizeVisualScene(state,d.visualScene);
+  if(d.visualScene!=null&&!state.visualScene)toast('Invalid saved visual scene omitted; original file unchanged.');
   roomDataUI.reset();
   state.roomDataSheets=normalizeRoomData(d.roomDataSheets); // old projects never inherit room data sheets
   const roomDataNormalized=d.roomDataSheets!=null&&JSON.stringify(d.roomDataSheets)!==JSON.stringify(state.roomDataSheets);
@@ -2122,6 +2129,7 @@ function syncSiteUI() {
 }
 
 /* ================= BOOT ================= */
+const visualSceneUI=initVisualScene({getProject:()=>state,getScene:()=>state.visualScene,setScene:v=>{state.visualScene=v;},downloadBlob});
 const roomDataUI=initRoomDataSheets({getData:()=>state.roomDataSheets,setData:d=>{state.roomDataSheets=d;},getProgramme:()=>state.roomProgramme,getBrief:()=>state.clientBrief,getProjectName:()=>state.projectName,downloadText,downloadBlob});
 const spaceReconciliation=initSpaceReconciliation({getProgramme:()=>state.roomProgramme,getBrief:()=>state.clientBrief,downloadText});
 initRoomProgramme({getProgramme:()=>state.roomProgramme,setProgramme:p=>{state.roomProgramme=p;},getBrief:()=>state.clientBrief,downloadText,onSketchSchedule:text=>{

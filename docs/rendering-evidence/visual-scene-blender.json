@@ -1,0 +1,161 @@
+{
+  "format": "archistudio-visual-scene-render-evidence",
+  "version": 1,
+  "glbSHA256": "92d3eed21f1e5777e75ad18801d4255108f1d4734e3d1eebca94ee115c654b37",
+  "sourceSHA256": "e654ec7cde19dec6be36a5f9d44c615dc53af0c637c7b03f54dc59f607fa8128",
+  "blender": "4.3.2",
+  "engine": "CYCLES",
+  "device": "CPU",
+  "resolution": [
+    1200,
+    800
+  ],
+  "samples": 160,
+  "denoise": false,
+  "sourceMeshCount": 35,
+  "stagingMeshCount": 203,
+  "authoredObjectCount": 19,
+  "sourceBoundsMetresZUp": [
+    [
+      -2.0,
+      -1.999999761581421,
+      -0.10000000149011612
+    ],
+    [
+      12.0,
+      9.399999618530273,
+      3.200000047683716
+    ]
+  ],
+  "materials": [
+    {
+      "name": "Studio floor oak",
+      "textures": [
+        {
+          "name": "Image_0",
+          "size": [
+            256,
+            256
+          ],
+          "colorSpace": "sRGB"
+        },
+        {
+          "name": "Image_1",
+          "size": [
+            256,
+            256
+          ],
+          "colorSpace": "Non-Color"
+        }
+      ],
+      "normalNode": true
+    },
+    {
+      "name": "Studio walls plaster",
+      "textures": [
+        {
+          "name": "Image_6",
+          "size": [
+            256,
+            256
+          ],
+          "colorSpace": "sRGB"
+        },
+        {
+          "name": "Image_7",
+          "size": [
+            256,
+            256
+          ],
+          "colorSpace": "Non-Color"
+        }
+      ],
+      "normalNode": true
+    },
+    {
+      "name": "Studio walls white",
+      "textures": [
+        {
+          "name": "Image_2",
+          "size": [
+            256,
+            256
+          ],
+          "colorSpace": "sRGB"
+        },
+        {
+          "name": "Image_3",
+          "size": [
+            256,
+            256
+          ],
+          "colorSpace": "Non-Color"
+        }
+      ],
+      "normalNode": true
+    },
+    {
+      "name": "Studio walls wood",
+      "textures": [
+        {
+          "name": "Image_4",
+          "size": [
+            256,
+            256
+          ],
+          "colorSpace": "sRGB"
+        },
+        {
+          "name": "Image_5",
+          "size": [
+            256,
+            256
+          ],
+          "colorSpace": "Non-Color"
+        }
+      ],
+      "normalNode": true
+    }
+  ],
+  "renders": [
+    {
+      "shot": 1,
+      "file": "view-01.png",
+      "name": "Garden pavilion exterior",
+      "eye": [
+        16.8,
+        -12.3,
+        5.05
+      ],
+      "target": [
+        5.1,
+        3.2,
+        1.35
+      ],
+      "lensMm": 38,
+      "mood": "day",
+      "seconds": 77.65,
+      "sha256": "2e481bdde55848793d19cb306d3d240c837dd42af8d53a887ad790812f6c2559"
+    },
+    {
+      "shot": 2,
+      "file": "view-02.png",
+      "name": "Warm contemporary lounge",
+      "eye": [
+        1.03,
+        6.2,
+        1.64
+      ],
+      "target": [
+        6.2,
+        2,
+        1.35
+      ],
+      "lensMm": 23,
+      "mood": "golden",
+      "seconds": 213.83,
+      "sha256": "b46708151708179ba33117a8e8305f8cf77e116ce99006020679a3251dca44d4"
+    }
+  ],
+  "limitations": "Illustrative environment, staging and lights only; no source geometry edits, geolocated terrain, calibrated daylight, engineering fit or client quality certification."
+}

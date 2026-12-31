@@ -311,7 +311,7 @@ The project-local [precision vector drawing skill](.agents/skills/precision-vect
 
 ## Comprehensive ArchiStudio engineering skill belt (milestone 011)
 
-Future ArchiStudio development starts with the [project-wide skill belt](.agents/skills/archistudio-skill-belt/SKILL.md) and root `AGENTS.md`. The belt integrates the existing precision geometry, architectural rendering, IFC and Archicad/Revit specialist skills, with 14 discipline chapters and 46 source/discovery references. The [feature map](docs/archistudio-skill-belt/feature-map.md) covers all 63 current application JS modules and 254 statically named buttons/selects in 34 feature groups. This is a developer knowledge and verification layer, not new runtime features.
+Future ArchiStudio development starts with the [project-wide skill belt](.agents/skills/archistudio-skill-belt/SKILL.md) and root `AGENTS.md`. The belt integrates the existing precision geometry, architectural rendering, IFC and Archicad/Revit specialist skills, with 14 discipline chapters and 46 source/discovery references. The [feature map](docs/archistudio-skill-belt/feature-map.md) covers all 68 current application JS modules and 259 statically named buttons/selects in 35 feature groups. This is a developer knowledge and verification layer, not new runtime features.
 
 ```sh
 npm run skill:belt -- --list
@@ -342,3 +342,6 @@ Research → **Room Data Sheets**. Create a saved sheet for an existing room pro
 
 ### Rendering-first priority (018)
 See [restored rendering roadmap](docs/rendering-priority-roadmap.md). Separate textured architectural-shell GLB, original metric PBR maps, local independent Blender/Cycles synthetic proof; classic export retained. Desktop hardware/browser acceptance remains outstanding; no client-quality or BIM exchange claim.
+
+### Architectural scene studio (019)
+Visualize → **Scene studio** creates a source-bound detached offline GLB with whole-wall visual finishes, floor/ceiling/frame/glazing styling, original staging objects and camera/mood recipes. Save the project to retain the scene. Stale geometry prevents export. Run the local Blender recipe runner for actual stills; scene styling is not applied to the editable model, IFC, quantities, or real-time viewport. See [scene authoring validation](docs/visual-scene-validation.md).

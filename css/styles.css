@@ -546,3 +546,15 @@ button:disabled { opacity: .55; cursor: wait; }
 .room-data-card p{overflow-wrap:anywhere}
 .room-data-review-state{font-size:12px;color:#a3d4ce;text-transform:uppercase;overflow-wrap:anywhere}
 .room-data-card textarea{min-height:58px}
+
+.visual-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.visual-scene-card{margin:14px 0;padding:14px}
+.visual-scene-card h3{margin:0 0 5px;font-size:16px}
+.visual-list-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
+.visual-list-row p{margin:3px 0;overflow-wrap:anywhere}
+.visual-list-row strong{overflow-wrap:anywhere}
+@media(max-width:520px){.visual-list-row{grid-template-columns:1fr 1fr}.visual-list-row>div{grid-column:1/-1}}
+
+.visual-plan-panel{border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:11px 0}
+.visual-plan-panel canvas{display:block;width:100%;height:auto;cursor:crosshair;touch-action:manipulation}
+.visual-plan-panel p{margin:8px 10px}

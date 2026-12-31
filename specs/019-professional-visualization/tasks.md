@@ -1,0 +1,7 @@
+- [x] Baseline, scope, Spec Kit
+- [x] RED and source-bound scene authoring
+- [x] Scene GLB, starting asset library, placement diagram, UI
+- [x] Independent Blender and desktop acceptance runbook; Chromium launch blocker documented
+- [x] Regression, original rendered example and source audit
+- [ ] Verify separate GitHub branch (publication)
+- [ ] Real browser, hardware/GPU, live download and actual desktop acceptance

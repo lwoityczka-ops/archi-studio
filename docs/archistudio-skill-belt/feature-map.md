@@ -1,6 +1,6 @@
 # Existing feature coverage map
 
-The following matrix covers every statically named button and select in the verified `index.html` (188 buttons + 66 selects). The 63 JavaScript-module coverage independently covers dynamic controls, state and non-UI paths at the module level. This is a routing inventory, not evidence that each control has a passing browser test. Input fields, canvas gestures and generated buttons are covered by their owning feature lane, not counted as static buttons/selects.
+The following matrix covers every statically named button and select in the verified `index.html` (193 buttons + 66 selects). The 68 JavaScript-module coverage independently covers dynamic controls, state and non-UI paths at the module level. This is a routing inventory, not evidence that each control has a passing browser test. Input fields, canvas gestures and generated buttons are covered by their owning feature lane, not counted as static buttons/selects.
 
 | Feature group | Responsible lanes | Named buttons/selects |
 |---|---|---:|
@@ -35,14 +35,12 @@ The following matrix covers every statically named button and select in the veri
 | Seeded evolution ledger, preview and apply | research, parking | 5 |
 | Project research notes, local handoffs and evidence exports | research | 9 |
 | Award-winning precedent intelligence, client brief, scope takeoff and reviewed updates | research, concept-planning, bim-intelligence | 15 |
-
 | Room programme, adjacency, and explicit dimensional handoff | concept-planning, research, bim-intelligence | 21 |
-
 | BIM space source review, programme reconciliation and evidence export | bim-exchange, bim-intelligence, concept-planning | 13 |
-
 | Source-bound room data sheets, specialist review and exports | concept-planning, building-services, bim-intelligence, documentation, research | 18 |
+| Detached professional visualization scene studio | rendering, documentation | 5 |
 
-Total: **34 feature groups, 254 named controls, 14 engineering lanes**.
+Total: **35 feature groups, 259 named controls, 14 engineering lanes**.
 
 Use `npm run skill:belt -- --control ifcLighting` to find the render lane plus shared production assurance.
 

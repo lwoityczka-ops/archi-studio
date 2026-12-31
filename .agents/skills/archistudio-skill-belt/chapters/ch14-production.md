@@ -42,3 +42,6 @@ Relevant existing test scripts: `npm run test:research`, `npm run test:bim`, `np
 
 ## Milestone 018 — desktop-first rendering gate
 Use scripts/test-render-performance-browser.py for small and medium synthetic shell cases in classic draft, studio draft and studio high; record actual renderer, hardware/software hint, framebuffer, draw/triangle and memory counts, p50/p95 CPU and cadence, optional non-disjoint GPU query samples. Review same-camera screenshots and all prior browser/independent gates. Do not merge merely because CPU tests or Blender proof pass.
+
+## Milestone 019 — scene studio
+Bound source snapshot and scene counts, validate source on edit/export, preserve stale scenes but block their application to another geometry revision. Local scene GLB only, no arbitrary external asset URIs or scripts; import with reviewed Blender and disabled autoexec. New focused regression and browser script; no new install. Record visual limitations and desktop gate.

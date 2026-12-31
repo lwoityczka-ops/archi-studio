@@ -24,6 +24,7 @@ test('cross-cutting topics choose domain and production/safety validation lanes'
     ['photorealistic rendering',['rendering','production']],
     ['textured GLB',['rendering','production']],
     ['GPU performance validation',['rendering','production']],
+    ['scene studio',['rendering','production']],
     ['cinematic walkthrough',['media-ai','production']],
     ['north and terrain',['site-solar','production']],
     ['parking optimisation',['parking','research','production']],
@@ -77,7 +78,7 @@ test('every static named button and select has a functional route',()=>{
   const mapped=manifest.features.flatMap(f=>f.controls).sort();
   assert.deepEqual(mapped,controls);
   for(const [control,expected] of [
-    ['btnShotHQ','rendering'],['btnExportTexturedGLB','documentation'],['ifcLighting','rendering'],['ifcFinish','rendering'],
+    ['btnShotHQ','rendering'],['btnExportTexturedGLB','documentation'],['btnVisualSceneOpen','rendering'],['btnVisualSceneExport','documentation'],['ifcLighting','rendering'],['ifcFinish','rendering'],
     ['btnPrecedentOpen','research'],['btnPrecedentCSV','bim-intelligence'],['btnAutoElec','building-services'],['btnFlatSite','site-solar'],['btnIFCClashRun','coordination'],
     ['btnVideoSRT','media-ai'],['sheetPlanScale','documentation'],['btnMic','concept-planning']
   ]) assert.ok(ids(resolveBelt(manifest,{control})).includes(expected),control);

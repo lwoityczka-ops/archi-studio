@@ -43,3 +43,6 @@ Read intelligent-room-data-sheets. Explicit project-specific multidisciplinary q
 
 ## Milestone 018 — visual interchange
 The new textured shell GLB is separate from Classic GLB and vector/BIM documents. It is visual-only, with no source IFC entities, quantity/approval claim or scenes/lights. Follow rendering-priority-roadmap.md before advancing to verified technical elevations, sections, associative dimensions and coordinated issue sheets.
+
+## Milestone 019 — scene presentation
+Detached visual-scene GLB explicitly separates source shell and staged objects; no dimensions, semantic room or furniture takeoff, site survey or construction material changes. Record source hash, camera, mood and offline runner settings; review actual output and image bounds. Classic and textured shell exports remain separate.
