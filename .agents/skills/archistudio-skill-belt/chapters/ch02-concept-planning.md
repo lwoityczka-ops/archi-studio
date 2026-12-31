@@ -1,0 +1,31 @@
+# Chapter 2: Sketch, spoken brief and intelligent concept planning
+
+## Current project capability
+Text/voice parser, specified room dimensions, corridor-based layout, missing-space suggestions, user-approved additions and undo; room labels and model editable.
+
+**Boundary:** Speech may use browser online service; code-compliant spatial planning, automatic optimal layouts, and handwriting recognition are not established.
+
+## Decision rules
+Keep original brief, parsed facts and assumptions distinct. Explicit dimensions override defaults; show ambiguity rather than guessing. Preview generation and accepted suggestions, preserve existing project until approval, validate geometry, room/door connectivity and undo. Request microphone only from explicit action; typed offline fallback and no audio persistence. Label every generated layout a concept; accessibility, occupancy, fire and municipality decisions need professional checks.
+
+## Implementation entry points
+- `js/layoutgen.js`
+- `js/voicegen.js`
+- `js/app.js`
+
+Read existing specialised skills before modifying their responsibilities: `precision-vector-drawing`. The belt routes to them, not duplicates or overrides them.
+
+## Acceptance gates
+- Explicit dimension, decimal comma, number word and unsupported ambiguity fixtures.
+- No destructive apply before confirmation; one-step undo and unchanged model on invalid input.
+- Microphone denied/offline typed fallback; no saved audio; inspect room connectivity and labelled assumptions.
+
+Relevant existing test scripts: `npm run test:research`, `npm run test:bim`. These are baseline regression hooks; they are not a substitute for the new acceptance cases or a claim that every capability already has independent testing.
+
+## Future opportunity
+- Adjacency graphs, constrained layout alternatives, accessible circulation analysis with qualified review.
+
+## Research pointers
+- [MDN SpeechRecognition](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition): Browser support and online-recognition privacy
+- [South African National Building Regulations Act](https://www.gov.za/documents/national-building-regulations-and-building-standards-act-16-apr-2015-1302): Jurisdiction information; not SANS text or compliance proof
+- [A BIM Professional’s Guide to Learning Archicad](https://subscription.packtpub.com/book/business-and-other/9781803246574/pref/preflvl1sec01/preface): Book catalog/preface only; BIM project workflows

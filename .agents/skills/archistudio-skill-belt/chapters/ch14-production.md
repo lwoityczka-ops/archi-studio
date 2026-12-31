@@ -1,0 +1,41 @@
+# Chapter 14: Product engineering, accessibility, privacy and release assurance
+
+## Current project capability
+Local offline-first authoring, saved projects, Node test suites, targeted browser and independent fixtures, bounded IFC workers and rendering, explicit import/export controls; network site lookup and optional speech exceptions.
+
+**Boundary:** No universal browser/device performance guarantee, accessibility certification, comprehensive security audit, cloud sync/auth or production-grade statutory compliance.
+
+## Decision rules
+Use Spec Kit and test-first incremental development, update belt for new module. Inspect AGENTS and repository branch; preserve working features. Threat-model untrusted files/archives/provenance, type/size/schema limits, cancellation, sanitize transport/CSV/XML, no external processing without explicit approval/rights. Validate save/migration and rollback, use version-pinned dependency review (license, supply chain, transitive cost, performance). Measure tested device targets and p50/p95; keyboard operability, focus, contrast/non-color cues, status messages and usable small screens. Document independent or browser gates not run; no main merge or live deploy without approval.
+
+## Implementation entry points
+- `js/app.js`
+- `js/viewer3d.js`
+- `js/importers.js`
+- `js/ifc-worker.js`
+- `js/ifc-clash-worker.js`
+- `index.html`
+- `css/styles.css`
+- `scripts/dev.js`
+- `package.json`
+
+Read existing specialised skills before modifying their responsibilities: `architectural-rendering`, `openbim-exchange`, `precision-vector-drawing`. The belt routes to them, not duplicates or overrides them.
+
+## Acceptance gates
+- Regression suites plus targeted actual browser/independent tool checks on representative synthetic fixtures; verify feature claims.
+- Limits and cancellation, malformed ZIP/PDF/IFC/JSON, lost GPU context, repeated open/close and offline mode.
+- Keyboard/mouse and mobile flows, accessible focus/status, privacy/rights and safe export, dependency/license audit; no new spend.
+
+Relevant existing test scripts: `npm run test:research`, `npm run test:bim`, `npm run test:ifc-geometry`, `npm run test:ifc-navigation`, `npm run test:ifc-intelligence`, `npm run test:ifc-presentation`, `npm run test:ifc-render-studio`, `npm run test:sheets`, `npm run test:ifc-revision`, `npm run test:ifc-coordination`, `npm run test:ifc-clash`, `npm run test:precision-skill`. These are baseline regression hooks; they are not a substitute for the new acceptance cases or a claim that every capability already has independent testing.
+
+## Future opportunity
+- Automate representative-device performance, WCAG review, security/threat-model checks, reproducible releases and controlled desktop acceptance.
+
+## Research pointers
+- [MDN SpeechRecognition](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition): Browser support and online-recognition privacy
+- [OWASP File Upload Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html): Untrusted file handling reference, adapt to offline browser
+- [W3C WCAG 2.2](https://www.w3.org/TR/WCAG22/): Accessibility acceptance reference; not certification
+- [Playwright trace viewer](https://playwright.dev/docs/trace-viewer): Browser acceptance evidence reference; no new install
+- [South African Protection of Personal Information Act](https://www.gov.za/documents/protection-personal-information-act): Privacy design reference; no legal certification
+- [GitHub Spec Kit](https://github.com/github/spec-kit): Previously reviewed templates; use project workflow without installing new CLI
+- [Book-to-Skill pinned source](https://github.com/virgiliojr94/book-to-skill/tree/263b0dfa0409ebd077659d126eb2e7769aa338c5): Local no-install technical extraction, original notes only

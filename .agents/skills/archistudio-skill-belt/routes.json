@@ -1,0 +1,1440 @@
+{
+  "version": 1,
+  "baseline": "2a716151f08a8a3c2350ae6479d3386b7e36c54f",
+  "precisionSkill": "f0e7995dd4e20367fbc8f55b18e1e3029509b3a7",
+  "lanes": [
+    {
+      "id": "cad-authoring",
+      "title": "Precision drawing and model authoring",
+      "aliases": [
+        "native cad curves",
+        "cad geometry",
+        "drawing editing",
+        "plan import",
+        "pdf dxf",
+        "elevation reference"
+      ],
+      "files": [
+        "js/app.js",
+        "js/importers.js",
+        "js/exporters.js",
+        "js/layoutgen.js"
+      ],
+      "skills": [
+        "precision-vector-drawing",
+        "archicad-revit-workflow"
+      ],
+      "tests": [
+        "test:bim",
+        "test:sheets",
+        "test:precision-skill"
+      ],
+      "requires": [
+        "production"
+      ],
+      "current": "Metre-based straight-wall editing, hosted doors/windows, grid and endpoint snaps, measurement, undo/save, calibrated raster PDF/image underlays, ASCII DXF as straight segments, vertical elevation references.",
+      "boundary": "No true native arc editor, parametric curved walls, DWG/PLN/RVT parser, automatically semantic vector PDF import or construction-grade section.",
+      "decision": "Read precision-vector-drawing first. Use immutable source IDs/units/frame, normalized native CAD primitives and separate view samples; preserve loss counts. Never label a raster underlay calibrated without measured reference. Do not invent BIM types, levels or opening hosts. Version saved-project changes and preview edits; keep one-step undo. Verify orientation, dimensions and source transforms before generating 3D or sheets.",
+      "acceptance": [
+        "Synthetic mm/metre/unitless and mirrored/bulged DXF; preserve source and block false fixed scales.",
+        "Known wall/opening dimensions and rollback after invalid edit; save/reload and old-project migration.",
+        "Round-trip independently read native geometry and layers where supported; report unsupported entities."
+      ],
+      "future": [
+        "Native line/arc/circle/polycurve reference layer; robust intersections; associative dimensions and editable parametric objects."
+      ],
+      "sources": [
+        "S01",
+        "S02",
+        "S03",
+        "S37"
+      ],
+      "chapter": ".agents/skills/archistudio-skill-belt/chapters/ch01-cad-authoring.md"
+    },
+    {
+      "id": "concept-planning",
+      "title": "Sketch, spoken brief and intelligent concept planning",
+      "aliases": [
+        "voice brief",
+        "sketch to plan",
+        "room schedule",
+        "concept layout",
+        "space planning"
+      ],
+      "files": [
+        "js/layoutgen.js",
+        "js/voicegen.js",
+        "js/app.js"
+      ],
+      "skills": [
+        "precision-vector-drawing"
+      ],
+      "tests": [
+        "test:research",
+        "test:bim"
+      ],
+      "requires": [
+        "production"
+      ],
+      "current": "Text/voice parser, specified room dimensions, corridor-based layout, missing-space suggestions, user-approved additions and undo; room labels and model editable.",
+      "boundary": "Speech may use browser online service; code-compliant spatial planning, automatic optimal layouts, and handwriting recognition are not established.",
+      "decision": "Keep original brief, parsed facts and assumptions distinct. Explicit dimensions override defaults; show ambiguity rather than guessing. Preview generation and accepted suggestions, preserve existing project until approval, validate geometry, room/door connectivity and undo. Request microphone only from explicit action; typed offline fallback and no audio persistence. Label every generated layout a concept; accessibility, occupancy, fire and municipality decisions need professional checks.",
+      "acceptance": [
+        "Explicit dimension, decimal comma, number word and unsupported ambiguity fixtures.",
+        "No destructive apply before confirmation; one-step undo and unchanged model on invalid input.",
+        "Microphone denied/offline typed fallback; no saved audio; inspect room connectivity and labelled assumptions."
+      ],
+      "future": [
+        "Adjacency graphs, constrained layout alternatives, accessible circulation analysis with qualified review."
+      ],
+      "sources": [
+        "S04",
+        "S05",
+        "S06"
+      ],
+      "chapter": ".agents/skills/archistudio-skill-belt/chapters/ch02-concept-planning.md"
+    },
+    {
+      "id": "rendering",
+      "title": "Architectural rendering, PBR, 3D views and walkthroughs",
+      "aliases": [
+        "photorealistic rendering",
+        "cinematic rendering",
+        "3d rendering",
+        "walkthrough",
+        "materials",
+        "lighting",
+        "clipping",
+        "render studio",
+        "screenshots",
+        "orthographic"
+      ],
+      "files": [
+        "js/viewer3d.js",
+        "js/renderprofiles.js",
+        "js/ifc-presentation.js",
+        "js/ifc-render-studio.js",
+        "js/ifc-studio-renderer.js",
+        "js/ifc-viewer.js",
+        "js/ifc-review-viewport.js",
+        "js/ifc-review-visual-model.js"
+      ],
+      "skills": [
+        "architectural-rendering",
+        "precision-vector-drawing"
+      ],
+      "tests": [
+        "test:bim",
+        "test:ifc-presentation",
+        "test:ifc-render-studio",
+        "test:ifc-navigation"
+      ],
+      "requires": [
+        "production"
+      ],
+      "current": "Vendored Three.js r160 WebGL concept scene, orbit/walk/ViewCube, day/sunset/overcast/studio/night (ACESFilmic), orbit/walk/ViewCube, draft/high and clean view, bounded PNG/GLB; IFC clipping, storey separation, perspective/orthographic, original/clay plus day/overcast/evening/interior, exposure ±1.5, selected finish plaster/concrete/terracotta/timber/steel/glass, generated local reflection field and optional opaque shadows.",
+      "boundary": "Browser is raster real-time preview, not path traced, calibrated daylight, automatic furniture, native material authoring, or technical section drawings.",
+      "decision": "Record engine revision, device and before/after camera; keep metric model, storey and component identity and source material/opacity unchanged. Distinguish true solar geometry from stylized light, source materials from reversible preview finishes. Use color-space-aware PBR, controlled exposure, world/material appearance, budgets and original/licensed assets. Compare identical camera/resolution, measure p50/p95 frame time and resource use, validate clean view, clipping retained side, selection, undo/reset and disposal. Quality ladder: baseline interactive draft (stable picking, low-end fallback); high preview (bounded shadows, tested environment and same camera); client still (purpose-built camera and controlled capture size, approved textures and assets, no geometry invention); offline photorealism (validated GLB + separately approved local Blender/Cycles, sampling/denoising, linear/color-managed output). These are proposed release grades, not current rendering capabilities or performance claims. Local GLB plus approved Blender/Cycles is an optional higher-fidelity workflow, not installed or promised. Preserve the current distinct IFC shadow limits (1500 parts, 350000 triangles, model diagonal 200 m and map size <=1024) unless new measured budgets justify a change; shadows pause when clipping or storeys are separated. Source renderer supports a generated 128×64 reflection field, not an HDRI asset.",
+      "acceptance": [
+        "Same-camera baseline vs proposed frame, visually inspect exposure, glass, shadows, orientation and asset provenance.",
+        "Record GPU/render budgets, frame p50/p95, draw calls, memory proxy and capture size; draft fallback, repeated resource cleanup.",
+        "Framebuffer/picking check for clipping, explode and source identity; verify reset and 3D/sheet export unchanged."
+      ],
+      "future": [
+        "Texture/material library and physically plausible IBL; measure low-end GPU, add approved local high-fidelity render workflow and cinematic camera paths."
+      ],
+      "sources": [
+        "S07",
+        "S08",
+        "S09",
+        "S10",
+        "S11",
+        "S38",
+        "S39"
+      ],
+      "chapter": ".agents/skills/archistudio-skill-belt/chapters/ch03-rendering.md"
+    },
+    {
+      "id": "site-solar",
+      "title": "Site, terrain, geospatial and solar studies",
+      "aliases": [
+        "north and terrain",
+        "site contours",
+        "solar study",
+        "north",
+        "daylight",
+        "geocoding",
+        "flat site",
+        "elevation"
+      ],
+      "files": [
+        "js/site.js",
+        "js/solar.js",
+        "js/regions.js",
+        "js/app.js",
+        "js/viewer3d.js"
+      ],
+      "skills": [
+        "architectural-rendering",
+        "precision-vector-drawing"
+      ],
+      "tests": [
+        "test:bim",
+        "test:research"
+      ],
+      "requires": [
+        "production"
+      ],
+      "current": "ZA-biased Nominatim geocoding, Mapzen Terrarium elevation-grid terrain/contours, manual north, flat-site fallback, location/day/solar-time sun path, imported vertical elevation references.",
+      "boundary": "Terrain is approximate external elevation (including possible missing samples/interpolation), not a land survey, verified property boundary, flood/grade study or energy/daylight simulation. Solar-time slider is not civil clock; current solar position uses approximate declination, not the full NREL Solar Position Algorithm.",
+      "decision": "Keep geocoder/elevation provider, attribution, fetch date, lat/lon order, datum/units and local frame recorded; request address only on action; keep exact location out of public/sent exports by default. Verify true north against user confirmation, solar azimuth convention, hemisphere/date, solar vs civil time. Respect provider policy and rate/cache/attribution; stale/failure fallback explicit. Do not turn DEM samples into authoritative contours or drainage certification. Distinguish shadow visualization from lux/energy calculation; separate specialist simulation with validated inputs.",
+      "acceptance": [
+        "Test north rotation, known Southern/Northern dates and high-latitude edge cases against independent solar reference.",
+        "Validate tile decode/metres, lat/lon and axis convention, source attribution, provider fail/cancel and offline flat-site.",
+        "Check project save/reload, no exact location in default research/media exports; do not imply survey accuracy; verify missing tile/sample coverage."
+      ],
+      "future": [
+        "Verified coordinate reference system transformations, survey import, documented accuracy and independent daylight/Radiance feasibility spike."
+      ],
+      "sources": [
+        "S12",
+        "S13",
+        "S14",
+        "S15",
+        "S16"
+      ],
+      "chapter": ".agents/skills/archistudio-skill-belt/chapters/ch04-site-solar.md"
+    },
+    {
+      "id": "building-services",
+      "title": "Schematic electrical, drainage and building systems",
+      "aliases": [
+        "schematic electrical and drainage",
+        "mep",
+        "services",
+        "electrical",
+        "drainage",
+        "stormwater",
+        "service schedule"
+      ],
+      "files": [
+        "js/services.js",
+        "js/regions.js",
+        "js/app.js",
+        "js/viewer3d.js",
+        "js/exporters.js"
+      ],
+      "skills": [
+        "precision-vector-drawing",
+        "openbim-exchange"
+      ],
+      "tests": [
+        "test:bim",
+        "test:research"
+      ],
+      "requires": [
+        "production"
+      ],
+      "current": "Rule-based schematic lighting, socket/switch/DB locations, wet-room points, schematic sewer trunk/laterals, gullies and manholes, labels, visibility, schedule and DXF layers.",
+      "boundary": "No certified electrical installation, circuit sizing, hydraulic model, pipe capacity, engineered fall, underground utility survey or automatic code compliance.",
+      "decision": "Preserve system class, point/route source, model unit, elevation and assumptions; keep indicative placement separate from engineering. Distinguish proposed versus verified, fail invalid topology and route not connected, never use inferred terrain as final invert or gradient. Region-specific guidance needs current authorised normative texts, jurisdiction, version and qualified sign-off; no SANS reproduction or fabricated standards. Model visualization and quantity screening only.",
+      "acceptance": [
+        "Known synthetic room/door/wet-room case, missing rooms and invalid host/route; no orphan symbols. Do not blindly trust current regional heuristic defaults or standards labels.",
+        "Verify visibility independent of model, 3D and DXF labels/counts, schedule unit and assumption consistency.",
+        "Explicit review checkpoint for electrical/drainage specialist and region-specific compliance; no unverified construction issue."
+      ],
+      "future": [
+        "System graph connectivity, vertical risers and clearance screening; engineer-reviewed electrical/hydraulic design adapters only under new specification."
+      ],
+      "sources": [
+        "S05",
+        "S17",
+        "S18"
+      ],
+      "chapter": ".agents/skills/archistudio-skill-belt/chapters/ch05-building-services.md"
+    },
+    {
+      "id": "parking",
+      "title": "Parking, access and vehicle circulation",
+      "aliases": [
+        "parking optimisation",
+        "parking",
+        "traffic flow",
+        "vehicle circulation",
+        "accessible bays"
+      ],
+      "files": [
+        "js/parking.js",
+        "js/research.js",
+        "js/app.js",
+        "js/viewer3d.js",
+        "js/exporters.js"
+      ],
+      "skills": [
+        "precision-vector-drawing"
+      ],
+      "tests": [
+        "test:research",
+        "test:bim"
+      ],
+      "requires": [
+        "research",
+        "production"
+      ],
+      "current": "Rule-based 45/60/90 degree parking modules, one/two-way aisle markings, access/accessible-bay concepts, side and target-count, stats, presentation exports.",
+      "boundary": "No site-boundary, actual swept-path, road authority, level/gradient, fire lane, pedestrian risk or legal accessibility validation; score is not proof of optimum.",
+      "decision": "Generate alternatives deterministically with declared assumptions; check polygon geometry, aisles and directional paths without calling them safe. Keep target count, efficiency and circulation as separate measures. Reject geometry collisions in implemented scope and report untested real-world access conditions. Require known cadastral boundary, entrances and professional vehicle/access review before claims; municipality and project context determine governing requirements.",
+      "acceptance": [
+        "Check bay counts, marking geometry, aisle directions, access assumptions, saved state and one-step undo.",
+        "Seeded alternatives reproduce scores, do not mutate project until explicit apply; score ties deterministic.",
+        "Expose unknown site/fire/pedestrian/accessible route constraints; do not claim swept-path or regulatory proof."
+      ],
+      "future": [
+        "Verified boundaries, pedestrian path graph, measured turning-envelope simulation and actual access/gradient constraints."
+      ],
+      "sources": [
+        "S05",
+        "S19",
+        "S20"
+      ],
+      "chapter": ".agents/skills/archistudio-skill-belt/chapters/ch06-parking.md"
+    },
+    {
+      "id": "bim-exchange",
+      "title": "OpenBIM, IFC geometry and desktop interoperability",
+      "aliases": [
+        "ifc import",
+        "bim exchange",
+        "ifc export",
+        "native ifc",
+        "archicad revit",
+        "glb model"
+      ],
+      "files": [
+        "js/bim.js",
+        "js/ifc-geometry.js",
+        "js/ifc-worker.js",
+        "js/ifc-viewer.js",
+        "js/ifc-spatial.js",
+        "js/ifc-identity.js",
+        "js/exporters.js"
+      ],
+      "skills": [
+        "openbim-exchange",
+        "archicad-revit-workflow",
+        "precision-vector-drawing"
+      ],
+      "tests": [
+        "test:bim",
+        "test:ifc-geometry",
+        "test:ifc-navigation",
+        "test:ifc-revision"
+      ],
+      "requires": [
+        "production"
+      ],
+      "current": "Metric IFC4 concept wall/opening export with stable local lineage, bounded STEP inventory and real web-ifc WASM triangulated read-only preview, source storeys/classes/identity.",
+      "boundary": "No native .RVT/.PLN/.DWG authoring adapter or full editable IFC mapping; triangulated preview not a complete BRep, schema certification or desktop round-trip.",
+      "decision": "Use existing OpenBIM skill. Pin engine/schema, source hash and IFC lineage, preserve placement chain and units; STEP identifiers are source-local, GlobalIds only usable when unique and related. Validate geometry independently with a separate IFC engine, hosted openings, storey, units, camera/frame and source-data omissions. Record desktop app/build/translator and real round-trip before claiming compatibility. Never send client files externally or auto-edit a production model.",
+      "acceptance": [
+        "Independent source/target counts, placements and known dimensions in mm/m and rotated hosted opening fixtures.",
+        "Reject malformed/over-budget IFC, handle cancellation, unknown schema/missing geometry, duplicate identity, source project unchanged.",
+        "Controlled desktop Archicad/Revit acceptance recorded separately; native format/support claims reflect actual scope."
+      ],
+      "future": [
+        "Versioned semantic mapping spike, independent desktop round-trip and IDS requirements validation; no automatic runtime installation."
+      ],
+      "sources": [
+        "S21",
+        "S22",
+        "S23",
+        "S24"
+      ],
+      "chapter": ".agents/skills/archistudio-skill-belt/chapters/ch07-bim-exchange.md"
+    },
+    {
+      "id": "bim-intelligence",
+      "title": "BIM semantics, quantities, schedules and information quality",
+      "aliases": [
+        "published quantities",
+        "quantity takeoff",
+        "ifc schedule",
+        "properties",
+        "bim intelligence",
+        "material classification"
+      ],
+      "files": [
+        "js/ifc-intelligence.js",
+        "js/ifc-intelligence-ui.js",
+        "js/ifc-schedule.js",
+        "js/ifc-spatial.js",
+        "js/ifc-viewer.js",
+        "js/sheet-model.js"
+      ],
+      "skills": [
+        "openbim-exchange",
+        "archicad-revit-workflow"
+      ],
+      "tests": [
+        "test:ifc-intelligence",
+        "test:ifc-navigation",
+        "test:sheets"
+      ],
+      "requires": [
+        "bim-exchange",
+        "production"
+      ],
+      "current": "Source occurrence/type property sets, classification/material associations and simple published quantity units, visible class/storey counts and formula-safe CSV / sheet summaries.",
+      "boundary": "Published values and observed meshes != measured quantities or bill of quantities. Unknown or ambiguous properties never fabricated; preview filters are not physical cuts of quantities.",
+      "decision": "Keep raw value, unit, source property/quantity ID, occurrence vs type provenance, coverage and display filter separate. Avoid mixing gross/net, duplicate quantity sets and type sums. Report no quantity rather than using mesh proxy as published; distinguish derived estimates and visible counts. For future IDS, define requirements and schema/version; checking data requirements is separate from geometry and compliance.",
+      "acceptance": [
+        "Known source-set, occurrence/type and SI/conversion cases; ambiguous unit/group/coverage tests.",
+        "Visibility/storey filters and duplicate IDs; no clipping-dependent quantity renormalization.",
+        "Check CSV formula-injection protection, PDF source/scope/coverage and independent semantic extraction."
+      ],
+      "future": [
+        "Independent IDS checking, audited derived quantities, schedule comparison and controlled export to professional quantity workflows."
+      ],
+      "sources": [
+        "S21",
+        "S22",
+        "S24"
+      ],
+      "chapter": ".agents/skills/archistudio-skill-belt/chapters/ch08-bim-intelligence.md"
+    },
+    {
+      "id": "revision-review",
+      "title": "Drawing and BIM revision evidence",
+      "aliases": [
+        "raster revision",
+        "drawing revision",
+        "ifc revision",
+        "overlay comparison",
+        "change register"
+      ],
+      "files": [
+        "js/revisions.js",
+        "js/ifc-revision.js",
+        "js/ifc-revision-source.js",
+        "js/ifc-revision-worker.js",
+        "js/ifc-revision-ui.js",
+        "js/ifc-identity.js",
+        "js/ifc-review-visual-model.js",
+        "js/ifc-review-viewport.js"
+      ],
+      "skills": [
+        "openbim-exchange",
+        "precision-vector-drawing"
+      ],
+      "tests": [
+        "test:ifc-revision",
+        "test:ifc-coordination",
+        "test:bim"
+      ],
+      "requires": [
+        "bim-exchange",
+        "production"
+      ],
+      "current": "Pixel-based PDF/JPG/PNG old/new overlay with manual alignment and change boxes, marker DXF/PNG/PDF/CSV; IFC revision screening by unique related GlobalIds, source fingerprints, bounds/area and supported semantic indicators.",
+      "boundary": "Pixel differences are not semantic changes. Bounds/area and status colors are not exact shape equivalence or confirmed construction changes; absent identity and unknown frames must stay unresolved.",
+      "decision": "Archive both source fingerprints/page choice/units/alignment, filters, threshold and review state. Disable stale export after change. Label manual alignment and scale in markers; DXF unitless when not confirmed. Match unique related GUIDs only within confirmed lineage; do not compare positions before shared frame confirmation. Preserve immutable source geometry and independent preview framing; reviewer confirms classifications.",
+      "acceptance": [
+        "Known added/removed/modified raster fixture plus alignment/noise and unconfirmed scale; count cap and stale-export checks.",
+        "IFC unique/duplicate/unrelated identity, changed geometry and placement, mismatched frame, incomplete coverage.",
+        "Independently inspect images/PDF/CSV/marker layers and real mesh pick pairing; preserve source files unchanged."
+      ],
+      "future": [
+        "Independent vector revision matching and richer topology/semantic comparisons, no fuzzy identity auto-match."
+      ],
+      "sources": [
+        "S01",
+        "S21",
+        "S22",
+        "S25"
+      ],
+      "chapter": ".agents/skills/archistudio-skill-belt/chapters/ch09-revision-review.md"
+    },
+    {
+      "id": "coordination",
+      "title": "BIM coordination, clash and BCF issue management",
+      "aliases": [
+        "clash coordination",
+        "clash screening",
+        "bcf",
+        "clearance",
+        "issue backup",
+        "bim issues"
+      ],
+      "files": [
+        "js/ifc-coordination-issues.js",
+        "js/ifc-coordination-ui.js",
+        "js/ifc-clash-geometry.js",
+        "js/ifc-clash-issues.js",
+        "js/ifc-clash-pdf.js",
+        "js/ifc-clash-ui.js",
+        "js/ifc-clash-worker.js",
+        "js/ifc-bcf-import.js",
+        "js/ifc-review-viewport.js",
+        "js/ifc-review-visual-model.js"
+      ],
+      "skills": [
+        "openbim-exchange",
+        "archicad-revit-workflow",
+        "architectural-rendering"
+      ],
+      "tests": [
+        "test:ifc-revision",
+        "test:ifc-coordination",
+        "test:ifc-clash"
+      ],
+      "requires": [
+        "bim-exchange",
+        "revision-review",
+        "production"
+      ],
+      "current": "Side-by-side source mesh review, BCF 2.1 issues and viewpoints, native local IFC triangle-surface contact/proximity screening after BVH pruning, pair selection, source-fingerprint backup, detached inbound BCF metadata and explicit relink, PDF issue report.",
+      "boundary": "No solid penetration depth, proven containment, federated multi-model screening, automated intentional-join exclusion, lossless BCF round-trip or regulatory clearance certification. Incomplete run not clear.",
+      "decision": "Use actual triangles and recorded class pair/distance, distinguish contact, measured separation, bounds containment unconfirmed and coverage incomplete; broad-phase overlap only candidate, never hard clash proof. Keep thresholds, source frame/hash, unique GUID selection and immutable screenshot/camera tied to issue. Preserve detached BCF topics until explicit relink of actual unique components. Validate ZIP/XML against pinned version, guard archives and export text safely; desktop issue exchange independent.",
+      "acceptance": [
+        "Exact synthetic triangle separation/contact, containment false-positive case, budget truncation and unrepresented reference coverage.",
+        "Issue pair source/hash and camera/selection, backup source rejection, detached import/relink, archive traversal and schema checks.",
+        "Local actual framebuffer, PDF footprint/metric labels, source unchanged; independently verify BCF source target and no certification."
+      ],
+      "future": [
+        "Independent solid-geometry/clearance methods, federation with proven shared frame, professional rules and desktop BCF round-trip."
+      ],
+      "sources": [
+        "S21",
+        "S22",
+        "S25",
+        "S26"
+      ],
+      "chapter": ".agents/skills/archistudio-skill-belt/chapters/ch10-coordination.md"
+    },
+    {
+      "id": "documentation",
+      "title": "Technical plans, presentation sheets and reliable exports",
+      "aliases": [
+        "scaled pdf",
+        "presentation sheets",
+        "drawing sheets",
+        "vector pdf",
+        "glb export",
+        "dxf export",
+        "pdf report"
+      ],
+      "files": [
+        "js/sheet-model.js",
+        "js/sheet-pdf.js",
+        "js/sheet-ui.js",
+        "js/exporters.js",
+        "js/revisions.js",
+        "js/ifc-clash-pdf.js",
+        "js/viewer3d.js"
+      ],
+      "skills": [
+        "precision-vector-drawing",
+        "architectural-rendering",
+        "openbim-exchange"
+      ],
+      "tests": [
+        "test:sheets",
+        "test:ifc-clash",
+        "test:bim",
+        "test:precision-skill"
+      ],
+      "requires": [
+        "cad-authoring",
+        "production"
+      ],
+      "current": "A1–A4 local multipage PDF, true-scale vector concept plan, raster 3D/IFC NTS snapshots, published schedule coverage/revision/title block, PNG/DXF/GLB and review reports.",
+      "boundary": "No real cut-derived construction elevations or sections, perfectly faithful native vector round-trip or unlimited capture; captured raster orthographic views remain NTS.",
+      "decision": "Establish drawing purpose, revision, view source and scale status, exact paper dimensions, source geometry versus raster. At 1:100 a 5 m line is 50 mm; independently inspect vector paths, page size, clip and print Actual size. Reject oversize or provisional fixed-scale plan, never resize silently. Keep title blocks editable, counts and units traceable, raster NTS. Validate GLB with independent glTF validator and viewer; materials/units/geometry compare with source.",
+      "acceptance": [
+        "Actual PDF MediaBox, physical length, hosted opening gaps, fixed-scale block and Fit NTS.",
+        "Representative sheets rendered/read at full size for legibility, no clipping, source/revision caption and quantity coverage.",
+        "Read DXF/GLB independently; export size/device caps and no hidden client location or unsupported claims."
+      ],
+      "future": [
+        "Vector section/elevation derivation, associativity and sheet templates, checked independent GLB and real printer validation."
+      ],
+      "sources": [
+        "S01",
+        "S03",
+        "S27",
+        "S28",
+        "S37",
+        "S38"
+      ],
+      "chapter": ".agents/skills/archistudio-skill-belt/chapters/ch11-documentation.md"
+    },
+    {
+      "id": "media-ai",
+      "title": "Architectural AI visual enhancement and video production",
+      "aliases": [
+        "video package",
+        "ai render",
+        "photorealistic clip",
+        "video studio",
+        "cinematic video",
+        "ai enhancement",
+        "marketing video",
+        "srt"
+      ],
+      "files": [
+        "js/videogen.js",
+        "js/exporters.js",
+        "js/viewer3d.js",
+        "js/app.js"
+      ],
+      "skills": [
+        "architectural-rendering",
+        "precision-vector-drawing"
+      ],
+      "tests": [
+        "test:research",
+        "test:bim"
+      ],
+      "requires": [
+        "rendering",
+        "production"
+      ],
+      "current": "Geometry-aware render prompt from actual facts, local video pre-production master brief, timed shot list CSV and synchronized textual captions SRT, selected settings/audience/aspect/CTA.",
+      "boundary": "The app creates prompts and timed text, not generated video, recorded walkthrough, cloud AI integration or automatically photorealistic output. AI output is illustrative.",
+      "decision": "Set purpose, audience, aspect, duration, locked source revision and camera facts. Keep geometry/openings/levels fixed and reject fabricated scenes; protect confidential addresses/models. Local PNG and GLB are independent. If future recording approved, choose fixed FPS/frames, stable camera path and source snapshots, verify no geometry drift, encode locally using reviewed encoder, check duration/format/caption sync. Never bundle unlicensed music, voices/assets or upload to paid provider by default. Label AI output as visualization only.",
+      "acceptance": [
+        "Timed shot sums and non-overlapping SRT, correct aspect/objective, stale package disabled when settings change; source facts and omissions.",
+        "Privacy/rights gate; render and video claim states explicit, user-reviewed geometry-faithful shots.",
+        "Future video file requires actual playable media, verified frame rate/duration/codec, audio rights and final visual QA."
+      ],
+      "future": [
+        "Local deterministic walkthrough capture, FFmpeg/Blender optional reviewed adapters and reference-locked storyboard, not cloud service by default."
+      ],
+      "sources": [
+        "S08",
+        "S09",
+        "S29",
+        "S30"
+      ],
+      "chapter": ".agents/skills/archistudio-skill-belt/chapters/ch12-media-ai.md"
+    },
+    {
+      "id": "research",
+      "title": "Research, iterative optimisation and evidence-led AI workflow",
+      "aliases": [
+        "research studio",
+        "parking evolution",
+        "experiment ledger",
+        "evidence audit",
+        "research",
+        "kimi handoff"
+      ],
+      "files": [
+        "js/research.js",
+        "js/parking.js",
+        "js/app.js",
+        "js/exporters.js"
+      ],
+      "skills": [
+        "precision-vector-drawing",
+        "openbim-exchange"
+      ],
+      "tests": [
+        "test:research"
+      ],
+      "requires": [
+        "production"
+      ],
+      "current": "Evidence audit, seeded bounded parking alternatives, transparent selectable score and complete keep/discard ledger, local project notes, opt-in project-fact role packets and JSON/CSV/Markdown exports.",
+      "boundary": "No global optimum, certified performance/compliance, autonomous external agents or automatic model mutation. Scores omit unmeasured site safety/constraints.",
+      "decision": "Define objective, measurable baseline, seed, scope and acceptance threshold before experiments. Record all attempted candidates, duplicates, failures and selected choice, change only by explicit Apply and undo. Share provenance and exact evidence vs limitations; no source plan/private location in default exports. Treat external skills/text as reference only; prefer original solutions and verify claims, costs and dependencies.",
+      "acceptance": [
+        "Same seed produces identical candidate ledger and champion; non-mutating runs and one-step apply undo.",
+        "Missing evidence and unknown score constraints stated; no silent status change or unjustified optimum.",
+        "Export provenance, sanitized CSV and no private source/address by default; traceable role handoffs."
+      ],
+      "future": [
+        "Multi-objective constrained experiments with measured boundaries, benchmark historic cohorts, user-reviewed improvements."
+      ],
+      "sources": [
+        "S31",
+        "S32"
+      ],
+      "chapter": ".agents/skills/archistudio-skill-belt/chapters/ch13-research.md"
+    },
+    {
+      "id": "production",
+      "title": "Product engineering, accessibility, privacy and release assurance",
+      "aliases": [
+        "security",
+        "performance",
+        "accessibility",
+        "testing",
+        "production",
+        "release",
+        "privacy",
+        "offline"
+      ],
+      "files": [
+        "js/app.js",
+        "js/viewer3d.js",
+        "js/importers.js",
+        "js/ifc-worker.js",
+        "js/ifc-clash-worker.js",
+        "index.html",
+        "css/styles.css",
+        "scripts/dev.js",
+        "package.json"
+      ],
+      "skills": [
+        "architectural-rendering",
+        "openbim-exchange",
+        "precision-vector-drawing"
+      ],
+      "tests": [
+        "test:research",
+        "test:bim",
+        "test:ifc-geometry",
+        "test:ifc-navigation",
+        "test:ifc-intelligence",
+        "test:ifc-presentation",
+        "test:ifc-render-studio",
+        "test:sheets",
+        "test:ifc-revision",
+        "test:ifc-coordination",
+        "test:ifc-clash",
+        "test:precision-skill"
+      ],
+      "requires": [],
+      "current": "Local offline-first authoring, saved projects, Node test suites, targeted browser and independent fixtures, bounded IFC workers and rendering, explicit import/export controls; network site lookup and optional speech exceptions.",
+      "boundary": "No universal browser/device performance guarantee, accessibility certification, comprehensive security audit, cloud sync/auth or production-grade statutory compliance.",
+      "decision": "Use Spec Kit and test-first incremental development, update belt for new module. Inspect AGENTS and repository branch; preserve working features. Threat-model untrusted files/archives/provenance, type/size/schema limits, cancellation, sanitize transport/CSV/XML, no external processing without explicit approval/rights. Validate save/migration and rollback, use version-pinned dependency review (license, supply chain, transitive cost, performance). Measure tested device targets and p50/p95; keyboard operability, focus, contrast/non-color cues, status messages and usable small screens. Document independent or browser gates not run; no main merge or live deploy without approval.",
+      "acceptance": [
+        "Regression suites plus targeted actual browser/independent tool checks on representative synthetic fixtures; verify feature claims.",
+        "Limits and cancellation, malformed ZIP/PDF/IFC/JSON, lost GPU context, repeated open/close and offline mode.",
+        "Keyboard/mouse and mobile flows, accessible focus/status, privacy/rights and safe export, dependency/license audit; no new spend."
+      ],
+      "future": [
+        "Automate representative-device performance, WCAG review, security/threat-model checks, reproducible releases and controlled desktop acceptance."
+      ],
+      "sources": [
+        "S04",
+        "S33",
+        "S34",
+        "S35",
+        "S36",
+        "S32",
+        "S40"
+      ],
+      "chapter": ".agents/skills/archistudio-skill-belt/chapters/ch14-production.md"
+    }
+  ],
+  "sources": [
+    {
+      "id": "S01",
+      "title": "Prior precision vector drawing source register",
+      "url": "https://github.com/lwoityczka-ops/archi-studio/blob/f0e7995dd4e20367fbc8f55b18e1e3029509b3a7/.agents/skills/precision-vector-drawing/sources.md",
+      "application": "Prior project skill, includes Autodesk DXF and Graphisoft GDL, geometry"
+    },
+    {
+      "id": "S02",
+      "title": "Graphisoft GDL 2D shapes",
+      "url": "https://gdl.graphisoft.com/reference-guide/2d-shapes/",
+      "application": "Official CAD/vector and parametric reference"
+    },
+    {
+      "id": "S03",
+      "title": "Architectural Graphic Standards, 12th ed.",
+      "url": "https://www.wiley.com/en-us/Architectural%2BGraphic%2BStandards-p-9781118909508",
+      "application": "Book catalog only; drawing conventions, details; check local standards"
+    },
+    {
+      "id": "S04",
+      "title": "MDN SpeechRecognition",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition",
+      "application": "Browser support and online-recognition privacy"
+    },
+    {
+      "id": "S05",
+      "title": "South African National Building Regulations Act",
+      "url": "https://www.gov.za/documents/national-building-regulations-and-building-standards-act-16-apr-2015-1302",
+      "application": "Jurisdiction information; not SANS text or compliance proof"
+    },
+    {
+      "id": "S06",
+      "title": "A BIM Professional’s Guide to Learning Archicad",
+      "url": "https://subscription.packtpub.com/book/business-and-other/9781803246574/pref/preflvl1sec01/preface",
+      "application": "Book catalog/preface only; BIM project workflows"
+    },
+    {
+      "id": "S07",
+      "title": "Three.js MeshStandardMaterial",
+      "url": "https://threejs.org/docs/pages/MeshStandardMaterial.html",
+      "application": "Official online docs; match vendored r160 before implementation"
+    },
+    {
+      "id": "S08",
+      "title": "Physically Based Rendering, 4th ed.",
+      "url": "https://pbr-book.org/",
+      "application": "Author/official book site; bibliographic discovery, no extracted text; path tracing and light transport"
+    },
+    {
+      "id": "S09",
+      "title": "Blender Cycles sampling",
+      "url": "https://docs.blender.org/manual/en/latest/render/cycles/render_settings/sampling.html",
+      "application": "Official offline-render guidance; check installed version"
+    },
+    {
+      "id": "S10",
+      "title": "cesartevisual/threejs-skills",
+      "url": "https://github.com/cesartevisual/threejs-skills",
+      "application": "Community skill catalog reference; MIT license file inspected; no installation"
+    },
+    {
+      "id": "S11",
+      "title": "Real-Time Rendering, 4th ed.",
+      "url": "https://www.realtimerendering.com/",
+      "application": "Book resource; catalog only; interactive graphics and render algorithms"
+    },
+    {
+      "id": "S12",
+      "title": "Mapzen Terrain Tiles",
+      "url": "https://registry.opendata.aws/terrain-tiles/",
+      "application": "Official dataset registry; attribution and source accuracy"
+    },
+    {
+      "id": "S13",
+      "title": "OpenStreetMap Nominatim usage policy",
+      "url": "https://operations.osmfoundation.org/policies/nominatim/",
+      "application": "Official provider policy; rate limits, attribution, caching, switching"
+    },
+    {
+      "id": "S14",
+      "title": "PROJ coordinate conversions",
+      "url": "https://proj.org/en/stable/tutorials/EUREF2019/exercises/conversions.html",
+      "application": "Reference CRS, axes, unit conversion; no install"
+    },
+    {
+      "id": "S15",
+      "title": "NREL Solar Position Algorithm",
+      "url": "https://docs.nrel.gov/docs/fy08osti/34302.pdf",
+      "application": "Independent solar reference; not integrated or reproduced"
+    },
+    {
+      "id": "S16",
+      "title": "US DOE Radiance",
+      "url": "https://www.energy.gov/cmei/buildings/articles/radiance",
+      "application": "Daylight simulation candidate; no install, unverified integration"
+    },
+    {
+      "id": "S17",
+      "title": "Mechanical and Electrical Equipment for Buildings, 13th ed.",
+      "url": "https://www.wiley.com/en-kr/mechanical-and-electrical-equipment-for-buildings-13th-edition-p-9781119492634",
+      "application": "Book catalog only; environmental and building services"
+    },
+    {
+      "id": "S18",
+      "title": "ArchiStudio regional source",
+      "url": "https://github.com/lwoityczka-ops/archi-studio/blob/2a716151f08a8a3c2350ae6479d3386b7e36c54f/js/regions.js",
+      "application": "Existing guidance/labels are not normative, use lawfully licensed current SANS with experts"
+    },
+    {
+      "id": "S19",
+      "title": "City of Cape Town roads and stormwater guidance",
+      "url": "https://www.capetown.gov.za/media/43wnttmh/standards_guidelines_rsw.pdf",
+      "application": "Local policy reference; site/project requirements require verification"
+    },
+    {
+      "id": "S20",
+      "title": "Site Engineering for Landscape Architects, 6th ed.",
+      "url": "https://www.wiley.com/en-us/site-engineering-for-landscape-architects-6th-edition-p-9781118090862",
+      "application": "Book catalog only; grading/roads/drainage"
+    },
+    {
+      "id": "S21",
+      "title": "buildingSMART IFC 4.3 geometric model",
+      "url": "https://standards.buildingsmart.org/IFC/RELEASE/IFC4_3/HTML/ifcgeometricmodelresource/content.html",
+      "application": "Official geometry and topology; match selected schema"
+    },
+    {
+      "id": "S22",
+      "title": "IfcOpenShell geometry processing",
+      "url": "https://docs.ifcopenshell.org/ifcopenshell-cpp/geometry_processing.html",
+      "application": "Independent tool reference; upstream README declares LGPL ecosystem, component licence review"
+    },
+    {
+      "id": "S23",
+      "title": "Graphisoft Archicad JSON API",
+      "url": "https://archicadapi.graphisoft.com/JSONInterfaceDocumentation/",
+      "application": "Existing verified project reference; exact app/API capability gate"
+    },
+    {
+      "id": "S24",
+      "title": "buildingSMART IDS",
+      "url": "https://www.buildingsmart.org/Standards/Bsi-Standards/Information-Delivery-Specification-Ids/",
+      "application": "Official model-information requirements standard; no current runtime implementation"
+    },
+    {
+      "id": "S25",
+      "title": "buildingSMART BCF XML releases",
+      "url": "https://github.com/buildingSMART/BCF-XML/releases",
+      "application": "Official versioned BCF schemas, 2.1 used in project"
+    },
+    {
+      "id": "S26",
+      "title": "three-mesh-bvh",
+      "url": "https://github.com/gkjohnson/three-mesh-bvh",
+      "application": "MIT license file inspected; spatial-query candidate, existing bounded local kernel not replaced"
+    },
+    {
+      "id": "S27",
+      "title": "Khronos glTF Validator",
+      "url": "https://github.com/KhronosGroup/glTF-Validator",
+      "application": "Apache-2.0 license inspected; independent validation candidate, not bundled"
+    },
+    {
+      "id": "S28",
+      "title": "jsPDF",
+      "url": "https://github.com/parallax/jsPDF",
+      "application": "Existing vendored library reference; versioned PDF independent verification still needed"
+    },
+    {
+      "id": "S29",
+      "title": "FFmpeg documentation",
+      "url": "https://www.ffmpeg.org/ffmpeg-all.html",
+      "application": "Optional local encoding evaluation; build/codec/license review, no install"
+    },
+    {
+      "id": "S30",
+      "title": "Blender motion paths",
+      "url": "https://docs.blender.org/manual/en/latest/animation/motion_paths.html",
+      "application": "Reference for camera path, frame consistency; no installed integration"
+    },
+    {
+      "id": "S31",
+      "title": "karpathy/autoresearch",
+      "url": "https://github.com/karpathy/autoresearch",
+      "application": "Already documented method inspiration; controlled score/ledger, no runtime added"
+    },
+    {
+      "id": "S32",
+      "title": "GitHub Spec Kit",
+      "url": "https://github.com/github/spec-kit",
+      "application": "Previously reviewed templates; use project workflow without installing new CLI"
+    },
+    {
+      "id": "S33",
+      "title": "OWASP File Upload Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html",
+      "application": "Untrusted file handling reference, adapt to offline browser"
+    },
+    {
+      "id": "S34",
+      "title": "W3C WCAG 2.2",
+      "url": "https://www.w3.org/TR/WCAG22/",
+      "application": "Accessibility acceptance reference; not certification"
+    },
+    {
+      "id": "S35",
+      "title": "Playwright trace viewer",
+      "url": "https://playwright.dev/docs/trace-viewer",
+      "application": "Browser acceptance evidence reference; no new install"
+    },
+    {
+      "id": "S36",
+      "title": "South African Protection of Personal Information Act",
+      "url": "https://www.gov.za/documents/protection-personal-information-act",
+      "application": "Privacy design reference; no legal certification"
+    },
+    {
+      "id": "S37",
+      "title": "PDF.js getting started",
+      "url": "https://mozilla.github.io/pdf.js/getting_started/",
+      "application": "Official rendering API overview, not semantic vector extraction"
+    },
+    {
+      "id": "S38",
+      "title": "Khronos glTF format",
+      "url": "https://github.com/KhronosGroup/glTF",
+      "application": "Official interchange specification; verify extension support"
+    },
+    {
+      "id": "S39",
+      "title": "Blender MCP skill candidate",
+      "url": "https://github.com/ildargiv/blender-mcp-skill",
+      "application": "MIT skill license inspected; executes Blender Python and exposes optional services; NOT selected/installed"
+    },
+    {
+      "id": "S40",
+      "title": "Book-to-Skill pinned source",
+      "url": "https://github.com/virgiliojr94/book-to-skill/tree/263b0dfa0409ebd077659d126eb2e7769aa338c5",
+      "application": "Local no-install technical extraction, original notes only"
+    }
+  ],
+  "features": [
+    {
+      "id": "workspace",
+      "title": "2D/3D navigation, project save/load, editing dialogs",
+      "lanes": [
+        "production",
+        "cad-authoring",
+        "rendering"
+      ],
+      "controls": [
+        "tab2d",
+        "tab3d",
+        "btnSave",
+        "btnLoad",
+        "dlgOk",
+        "dlgCancel"
+      ]
+    },
+    {
+      "id": "cad-import",
+      "title": "Plan import, PDF resolution, DXF units and calibration",
+      "lanes": [
+        "cad-authoring"
+      ],
+      "controls": [
+        "btnImport",
+        "btnCalibrate",
+        "btnImportConfirm",
+        "btnImportCancel",
+        "pdfScale",
+        "dxfUnit",
+        "dxfMode"
+      ]
+    },
+    {
+      "id": "cad-tools",
+      "title": "Grid, fit, undo, elevation reference",
+      "lanes": [
+        "cad-authoring"
+      ],
+      "controls": [
+        "btnUndo",
+        "btnGrid",
+        "btnFit",
+        "btnElImport",
+        "elSide"
+      ]
+    },
+    {
+      "id": "sketch",
+      "title": "Sketch-based plan generation",
+      "lanes": [
+        "concept-planning"
+      ],
+      "controls": [
+        "btnSketch",
+        "btnSketchImage",
+        "btnGenLayout",
+        "sketchClose"
+      ]
+    },
+    {
+      "id": "voice",
+      "title": "Speech/typed brief, layout preview and suggested spaces",
+      "lanes": [
+        "concept-planning"
+      ],
+      "controls": [
+        "btnVoice",
+        "btnMic",
+        "btnVoiceGenerate",
+        "btnVoiceView",
+        "voiceClose"
+      ]
+    },
+    {
+      "id": "site",
+      "title": "Site geocoding, elevation-grid size/interval, flat site and reset",
+      "lanes": [
+        "site-solar"
+      ],
+      "controls": [
+        "btnGeocode",
+        "btnSite",
+        "btnSiteClear",
+        "btnFlatSite",
+        "siteSize",
+        "siteInterval"
+      ]
+    },
+    {
+      "id": "solar",
+      "title": "Season and geographical daylight",
+      "lanes": [
+        "site-solar",
+        "rendering"
+      ],
+      "controls": [
+        "seasonSel"
+      ]
+    },
+    {
+      "id": "render",
+      "title": "Orbit/walk, material and mood presets, quality and screenshot ratio",
+      "lanes": [
+        "rendering"
+      ],
+      "controls": [
+        "btnOrbit",
+        "btnWalk",
+        "btnQuality",
+        "btnShot",
+        "btnShotHQ",
+        "presetSel",
+        "shotScale",
+        "matWalls",
+        "matFloor"
+      ]
+    },
+    {
+      "id": "services",
+      "title": "Electrical and drainage assistants, clear and schedules",
+      "lanes": [
+        "building-services"
+      ],
+      "controls": [
+        "btnAutoElec",
+        "btnAutoDrain",
+        "btnServicesClear",
+        "btnSchedule"
+      ]
+    },
+    {
+      "id": "parking",
+      "title": "Parking modules, angles, flow and sides",
+      "lanes": [
+        "parking"
+      ],
+      "controls": [
+        "btnParking",
+        "btnParkClear",
+        "parkAngle",
+        "parkFlow",
+        "parkSide"
+      ]
+    },
+    {
+      "id": "region",
+      "title": "Regional settings and jurisdictional guidance",
+      "lanes": [
+        "production",
+        "building-services",
+        "site-solar"
+      ],
+      "controls": [
+        "regionSel"
+      ]
+    },
+    {
+      "id": "cad-export",
+      "title": "DXF export",
+      "lanes": [
+        "cad-authoring",
+        "documentation"
+      ],
+      "controls": [
+        "btnExportDXF"
+      ]
+    },
+    {
+      "id": "glb-export",
+      "title": "GLB output",
+      "lanes": [
+        "rendering",
+        "documentation"
+      ],
+      "controls": [
+        "btnExportGLB"
+      ]
+    },
+    {
+      "id": "ifc-export",
+      "title": "IFC export and lineage reset",
+      "lanes": [
+        "bim-exchange"
+      ],
+      "controls": [
+        "btnNewIFCLineage",
+        "btnExportIFC"
+      ]
+    },
+    {
+      "id": "ifc-inspect",
+      "title": "IFC inventory and JSON report",
+      "lanes": [
+        "bim-exchange",
+        "bim-intelligence"
+      ],
+      "controls": [
+        "btnInspectIFC",
+        "btnIFCReport",
+        "btnIFCClose"
+      ]
+    },
+    {
+      "id": "ifc-geometry",
+      "title": "True IFC mesh preview, cancellation, fit, class/storey/element and visibility",
+      "lanes": [
+        "bim-exchange",
+        "rendering",
+        "bim-intelligence"
+      ],
+      "controls": [
+        "btnImportIFCGeometry",
+        "btnIFCCloseGeometry",
+        "btnIFCCancel",
+        "btnIFCFit",
+        "btnIFCHide",
+        "btnIFCIsolate",
+        "btnIFCResetVisibility",
+        "ifcStoreySelect",
+        "ifcClassSelect",
+        "ifcElementSelect"
+      ]
+    },
+    {
+      "id": "ifc-view",
+      "title": "IFC clipping axes/sides, view presets and styles, snapshot/reset",
+      "lanes": [
+        "rendering",
+        "bim-exchange"
+      ],
+      "controls": [
+        "btnIFCViewPNG",
+        "btnIFCResetPresentation",
+        "ifcSectionAxis",
+        "ifcSectionSide",
+        "ifcViewPreset",
+        "ifcRenderStyle"
+      ]
+    },
+    {
+      "id": "ifc-studio",
+      "title": "IFC mood lighting, finishes and reversible studio resets",
+      "lanes": [
+        "rendering"
+      ],
+      "controls": [
+        "ifcLighting",
+        "ifcFinish",
+        "btnIFCClearFinishes",
+        "btnIFCResetStudio"
+      ]
+    },
+    {
+      "id": "ifc-schedule",
+      "title": "Published IFC quantities, class/storey schedules",
+      "lanes": [
+        "bim-intelligence"
+      ],
+      "controls": [
+        "btnIFCScheduleCSV"
+      ]
+    },
+    {
+      "id": "sheets",
+      "title": "Presentation sheets, layouts, paper orientation, plan scale, IFC image and schedule capture",
+      "lanes": [
+        "documentation"
+      ],
+      "controls": [
+        "btnSheetOpen",
+        "btnSheetCapture3D",
+        "btnIFCAddSheetView",
+        "btnIFCAddSheetSchedule",
+        "btnSheetClose",
+        "btnSheetAddPlan",
+        "btnSheetClear",
+        "btnSheetPDF",
+        "sheetFormat",
+        "sheetOrientation",
+        "sheetTemplate",
+        "sheetPlanScale"
+      ]
+    },
+    {
+      "id": "ifc-rev",
+      "title": "IFC revision compare/report, filter, navigation and real mesh view",
+      "lanes": [
+        "revision-review"
+      ],
+      "controls": [
+        "btnIFCRevisionReview",
+        "btnIFCRevisionClose",
+        "btnIFCRevCompare",
+        "btnIFCRevCancel",
+        "btnIFCRevJSON",
+        "btnIFCRevCSV",
+        "btnIFCRevFitBoth",
+        "btnIFCRevFocus",
+        "btnIFCRevPrev",
+        "btnIFCRevNext",
+        "ifcRevFilter"
+      ]
+    },
+    {
+      "id": "bcf-issue",
+      "title": "Source-specific revision issue records and BCF/JSON/CSV",
+      "lanes": [
+        "coordination",
+        "revision-review"
+      ],
+      "controls": [
+        "btnIFCRevNewIssue",
+        "btnIFCIssueSave",
+        "btnIFCIssueCancel",
+        "btnIFCIssueBCF",
+        "btnIFCIssueJSON",
+        "btnIFCIssueCSV",
+        "btnIFCIssueClear",
+        "ifcIssuePriority",
+        "ifcIssueStatus",
+        "ifcIssueSide"
+      ]
+    },
+    {
+      "id": "clash",
+      "title": "IFC surface clash/clearance screen and report",
+      "lanes": [
+        "coordination"
+      ],
+      "controls": [
+        "btnIFCClashReview",
+        "btnIFCClashClose",
+        "btnIFCClashLoad",
+        "btnIFCClashRun",
+        "btnIFCClashCancel",
+        "btnIFCClashJSON",
+        "btnIFCClashCSV",
+        "btnIFCClashFit",
+        "btnIFCClashFocus",
+        "btnIFCClashPrev",
+        "btnIFCClashNext",
+        "ifcClashClassA",
+        "ifcClashClassB",
+        "ifcClashFilter"
+      ]
+    },
+    {
+      "id": "clash-issue",
+      "title": "Clash issue capture, backup and BCF/CSV/PDF",
+      "lanes": [
+        "coordination",
+        "documentation"
+      ],
+      "controls": [
+        "btnIFCClashNewIssue",
+        "btnIFCClashBackup",
+        "btnIFCClashBCF",
+        "btnIFCClashIssueCSV",
+        "btnIFCClashPDF",
+        "btnIFCClashIssueSave",
+        "btnIFCClashIssueCancel",
+        "ifcClashIssuePriority",
+        "ifcClashIssueStatus"
+      ]
+    },
+    {
+      "id": "ai-brief",
+      "title": "Geometry-aware AI render prompt",
+      "lanes": [
+        "media-ai"
+      ],
+      "controls": [
+        "btnExportAI",
+        "btnCopyAI"
+      ]
+    },
+    {
+      "id": "video",
+      "title": "Video brief, audience and cinematic choices, planned captions and timelines",
+      "lanes": [
+        "media-ai"
+      ],
+      "controls": [
+        "btnVideoStudio",
+        "btnVideoGenerate",
+        "btnVideoCopy",
+        "btnVideoMD",
+        "btnVideoCSV",
+        "btnVideoSRT",
+        "btnVideoClose",
+        "videoPurpose",
+        "videoDuration",
+        "videoAspect",
+        "videoStyle",
+        "videoVoice",
+        "videoMusic"
+      ]
+    },
+    {
+      "id": "raster-review",
+      "title": "Raster comparison, register, overlay/crop/DXF/PDF/CSV",
+      "lanes": [
+        "revision-review",
+        "documentation"
+      ],
+      "controls": [
+        "btnReview",
+        "btnRevCompare",
+        "btnRevPrev",
+        "btnRevNext",
+        "btnRevOverlay",
+        "btnRevChanges",
+        "btnRevDXF",
+        "btnRevPDF",
+        "btnRevCSV",
+        "btnRevClose",
+        "revItemStatus"
+      ]
+    },
+    {
+      "id": "research-audit",
+      "title": "Project evidence audit",
+      "lanes": [
+        "research"
+      ],
+      "controls": [
+        "btnResearch",
+        "btnResearchRefresh"
+      ]
+    },
+    {
+      "id": "research-evolution",
+      "title": "Seeded evolution ledger, preview and apply",
+      "lanes": [
+        "research",
+        "parking"
+      ],
+      "controls": [
+        "btnResearchRun",
+        "btnResearchApply",
+        "btnResearchView",
+        "researchIterations",
+        "researchPriority"
+      ]
+    },
+    {
+      "id": "research-knowledge",
+      "title": "Project research notes, local handoffs and evidence exports",
+      "lanes": [
+        "research"
+      ],
+      "controls": [
+        "btnResearchNoteAdd",
+        "btnResearchHandoff",
+        "btnResearchCopyHandoff",
+        "btnResearchHandoffMD",
+        "btnResearchReport",
+        "btnResearchCSV",
+        "btnResearchJSON",
+        "btnResearchClose",
+        "researchNoteRole"
+      ]
+    }
+  ]
+}

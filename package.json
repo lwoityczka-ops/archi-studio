@@ -7,7 +7,7 @@
     "dev": "node scripts/dev.js",
     "test:research": "node scripts/test-research.mjs",
     "test:bim": "node scripts/test-bim.mjs",
-    "test": "npm run test:research && npm run test:bim && npm run test:ifc-geometry && npm run test:ifc-navigation && npm run test:ifc-intelligence && npm run test:ifc-presentation && npm run test:ifc-render-studio && npm run test:sheets && npm run test:ifc-revision && npm run test:ifc-coordination && npm run test:ifc-clash",
+    "test": "npm run test:research && npm run test:bim && npm run test:ifc-geometry && npm run test:ifc-navigation && npm run test:ifc-intelligence && npm run test:ifc-presentation && npm run test:ifc-render-studio && npm run test:sheets && npm run test:ifc-revision && npm run test:ifc-coordination && npm run test:ifc-clash && npm run test:precision-skill && npm run test:skill-belt",
     "test:ifc-geometry": "node scripts/test-ifc-geometry.mjs",
     "test:ifc-navigation": "node scripts/test-ifc-navigation.mjs",
     "test:ifc-intelligence": "node scripts/test-ifc-intelligence.mjs",
@@ -16,7 +16,10 @@
     "test:sheets": "node scripts/test-sheets.mjs",
     "test:ifc-revision": "node scripts/test-ifc-revision.mjs",
     "test:ifc-coordination": "node scripts/test-ifc-coordination.mjs",
-    "test:ifc-clash": "node scripts/test-ifc-clash.mjs"
+    "test:ifc-clash": "node scripts/test-ifc-clash.mjs",
+    "test:precision-skill": "node --test scripts/test-precision-drawing-skill.mjs",
+    "skill:belt": "node scripts/archistudio-skill-belt.mjs",
+    "test:skill-belt": "node --test scripts/test-skill-belt.mjs"
   },
   "dependencies": {
     "web-ifc": "0.0.81"

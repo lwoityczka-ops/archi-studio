@@ -1,0 +1,216 @@
+{
+  "chapters": {
+    "01": {
+      "start": 9,
+      "end": 21,
+      "title": "## 01 Precision drawing and model authoring (cad-authoring)"
+    },
+    "02": {
+      "start": 22,
+      "end": 34,
+      "title": "## 02 Sketch, spoken brief and intelligent concept planning (concept-planning)"
+    },
+    "03": {
+      "start": 35,
+      "end": 47,
+      "title": "## 03 Architectural rendering, PBR, 3D views and walkthroughs (rendering)"
+    },
+    "04": {
+      "start": 48,
+      "end": 60,
+      "title": "## 04 Site, terrain, geospatial and solar studies (site-solar)"
+    },
+    "05": {
+      "start": 61,
+      "end": 73,
+      "title": "## 05 Schematic electrical, drainage and building systems (building-services)"
+    },
+    "06": {
+      "start": 74,
+      "end": 86,
+      "title": "## 06 Parking, access and vehicle circulation (parking)"
+    },
+    "07": {
+      "start": 87,
+      "end": 99,
+      "title": "## 07 OpenBIM, IFC geometry and desktop interoperability (bim-exchange)"
+    },
+    "08": {
+      "start": 100,
+      "end": 112,
+      "title": "## 08 BIM semantics, quantities, schedules and information quality (bim-intelligence)"
+    },
+    "09": {
+      "start": 113,
+      "end": 125,
+      "title": "## 09 Drawing and BIM revision evidence (revision-review)"
+    },
+    "10": {
+      "start": 126,
+      "end": 138,
+      "title": "## 10 BIM coordination, clash and BCF issue management (coordination)"
+    },
+    "11": {
+      "start": 139,
+      "end": 151,
+      "title": "## 11 Technical plans, presentation sheets and reliable exports (documentation)"
+    },
+    "12": {
+      "start": 152,
+      "end": 164,
+      "title": "## 12 Architectural AI visual enhancement and video production (media-ai)"
+    },
+    "13": {
+      "start": 165,
+      "end": 177,
+      "title": "## 13 Research, iterative optimisation and evidence-led AI workflow (research)"
+    },
+    "14": {
+      "start": 178,
+      "end": 189,
+      "title": "## 14 Product engineering, accessibility, privacy and release assurance (production)"
+    }
+  },
+  "claims": [
+    {
+      "id": "c01",
+      "chapter": "01",
+      "claim": "Metre-based straight-wall editing, hosted doors/windows, grid and endpoint snaps, measurement, undo/save, calibrated raster PDF/image underlays, ASCII DXF as straight segments, vertical elevation references.",
+      "terms": [
+        "cad-authoring",
+        "Metre-based straight-wall editing",
+        "No true native arc editor"
+      ]
+    },
+    {
+      "id": "c02",
+      "chapter": "02",
+      "claim": "Text/voice parser, specified room dimensions, corridor-based layout, missing-space suggestions, user-approved additions and undo; room labels and model editable.",
+      "terms": [
+        "concept-planning",
+        "Text/voice parser",
+        "Speech may use browser online service"
+      ]
+    },
+    {
+      "id": "c03",
+      "chapter": "03",
+      "claim": "Vendored Three.js r160 WebGL concept scene, orbit/walk/ViewCube, day/sunset/overcast/studio/night (ACESFilmic), orbit/walk/ViewCube, draft/high and clean view, bounded PNG/GLB; IFC clipping, storey separation, perspective/orthographic, original/clay plus day/overcast/evening/interior, exposure ±1.5, selected finish plaster/concrete/terracotta/timber/steel/glass, generated local reflection field and optional opaque shadows.",
+      "terms": [
+        "rendering",
+        "Vendored Three.js r160 WebGL concept scene",
+        "Browser is raster real-time preview"
+      ]
+    },
+    {
+      "id": "c04",
+      "chapter": "04",
+      "claim": "ZA-biased Nominatim geocoding, Mapzen Terrarium elevation-grid terrain/contours, manual north, flat-site fallback, location/day/solar-time sun path, imported vertical elevation references.",
+      "terms": [
+        "site-solar",
+        "ZA-biased Nominatim geocoding",
+        "Terrain is approximate external elevation (including possible missing samples/interpolation)"
+      ]
+    },
+    {
+      "id": "c05",
+      "chapter": "05",
+      "claim": "Rule-based schematic lighting, socket/switch/DB locations, wet-room points, schematic sewer trunk/laterals, gullies and manholes, labels, visibility, schedule and DXF layers.",
+      "terms": [
+        "building-services",
+        "Rule-based schematic lighting",
+        "No certified electrical installation"
+      ]
+    },
+    {
+      "id": "c06",
+      "chapter": "06",
+      "claim": "Rule-based 45/60/90 degree parking modules, one/two-way aisle markings, access/accessible-bay concepts, side and target-count, stats, presentation exports.",
+      "terms": [
+        "parking",
+        "Rule-based 45/60/90 degree parking modules",
+        "No site-boundary"
+      ]
+    },
+    {
+      "id": "c07",
+      "chapter": "07",
+      "claim": "Metric IFC4 concept wall/opening export with stable local lineage, bounded STEP inventory and real web-ifc WASM triangulated read-only preview, source storeys/classes/identity.",
+      "terms": [
+        "bim-exchange",
+        "Metric IFC4 concept wall/opening export with stable local lineage",
+        "No native .RVT/.PLN/.DWG authoring adapter or full editable IFC mapping"
+      ]
+    },
+    {
+      "id": "c08",
+      "chapter": "08",
+      "claim": "Source occurrence/type property sets, classification/material associations and simple published quantity units, visible class/storey counts and formula-safe CSV / sheet summaries.",
+      "terms": [
+        "bim-intelligence",
+        "Source occurrence/type property sets",
+        "Published values and observed meshes != measured quantities or bill of quantities. Unknown or ambiguous properties never fabricated"
+      ]
+    },
+    {
+      "id": "c09",
+      "chapter": "09",
+      "claim": "Pixel-based PDF/JPG/PNG old/new overlay with manual alignment and change boxes, marker DXF/PNG/PDF/CSV; IFC revision screening by unique related GlobalIds, source fingerprints, bounds/area and supported semantic indicators.",
+      "terms": [
+        "revision-review",
+        "Pixel-based PDF/JPG/PNG old/new overlay with manual alignment and change boxes",
+        "Pixel differences are not semantic changes. Bounds/area and status colors are not exact shape equivalence or confirmed construction changes"
+      ]
+    },
+    {
+      "id": "c10",
+      "chapter": "10",
+      "claim": "Side-by-side source mesh review, BCF 2.1 issues and viewpoints, native local IFC triangle-surface contact/proximity screening after BVH pruning, pair selection, source-fingerprint backup, detached inbound BCF metadata and explicit relink, PDF issue report.",
+      "terms": [
+        "coordination",
+        "Side-by-side source mesh review",
+        "No solid penetration depth"
+      ]
+    },
+    {
+      "id": "c11",
+      "chapter": "11",
+      "claim": "A1–A4 local multipage PDF, true-scale vector concept plan, raster 3D/IFC NTS snapshots, published schedule coverage/revision/title block, PNG/DXF/GLB and review reports.",
+      "terms": [
+        "documentation",
+        "A1–A4 local multipage PDF",
+        "No real cut-derived construction elevations or sections"
+      ]
+    },
+    {
+      "id": "c12",
+      "chapter": "12",
+      "claim": "Geometry-aware render prompt from actual facts, local video pre-production master brief, timed shot list CSV and synchronized textual captions SRT, selected settings/audience/aspect/CTA.",
+      "terms": [
+        "media-ai",
+        "Geometry-aware render prompt from actual facts",
+        "The app creates prompts and timed text"
+      ]
+    },
+    {
+      "id": "c13",
+      "chapter": "13",
+      "claim": "Evidence audit, seeded bounded parking alternatives, transparent selectable score and complete keep/discard ledger, local project notes, opt-in project-fact role packets and JSON/CSV/Markdown exports.",
+      "terms": [
+        "research",
+        "Evidence audit",
+        "No global optimum"
+      ]
+    },
+    {
+      "id": "c14",
+      "chapter": "14",
+      "claim": "Local offline-first authoring, saved projects, Node test suites, targeted browser and independent fixtures, bounded IFC workers and rendering, explicit import/export controls; network site lookup and optional speech exceptions.",
+      "terms": [
+        "production",
+        "Local offline-first authoring",
+        "No universal browser/device performance guarantee"
+      ]
+    }
+  ]
+}

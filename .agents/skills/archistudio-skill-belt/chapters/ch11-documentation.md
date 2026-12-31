@@ -1,0 +1,38 @@
+# Chapter 11: Technical plans, presentation sheets and reliable exports
+
+## Current project capability
+A1–A4 local multipage PDF, true-scale vector concept plan, raster 3D/IFC NTS snapshots, published schedule coverage/revision/title block, PNG/DXF/GLB and review reports.
+
+**Boundary:** No real cut-derived construction elevations or sections, perfectly faithful native vector round-trip or unlimited capture; captured raster orthographic views remain NTS.
+
+## Decision rules
+Establish drawing purpose, revision, view source and scale status, exact paper dimensions, source geometry versus raster. At 1:100 a 5 m line is 50 mm; independently inspect vector paths, page size, clip and print Actual size. Reject oversize or provisional fixed-scale plan, never resize silently. Keep title blocks editable, counts and units traceable, raster NTS. Validate GLB with independent glTF validator and viewer; materials/units/geometry compare with source.
+
+## Implementation entry points
+- `js/sheet-model.js`
+- `js/sheet-pdf.js`
+- `js/sheet-ui.js`
+- `js/exporters.js`
+- `js/revisions.js`
+- `js/ifc-clash-pdf.js`
+- `js/viewer3d.js`
+
+Read existing specialised skills before modifying their responsibilities: `precision-vector-drawing`, `architectural-rendering`, `openbim-exchange`. The belt routes to them, not duplicates or overrides them.
+
+## Acceptance gates
+- Actual PDF MediaBox, physical length, hosted opening gaps, fixed-scale block and Fit NTS.
+- Representative sheets rendered/read at full size for legibility, no clipping, source/revision caption and quantity coverage.
+- Read DXF/GLB independently; export size/device caps and no hidden client location or unsupported claims.
+
+Relevant existing test scripts: `npm run test:sheets`, `npm run test:ifc-clash`, `npm run test:bim`, `npm run test:precision-skill`. These are baseline regression hooks; they are not a substitute for the new acceptance cases or a claim that every capability already has independent testing.
+
+## Future opportunity
+- Vector section/elevation derivation, associativity and sheet templates, checked independent GLB and real printer validation.
+
+## Research pointers
+- [Prior precision vector drawing source register](https://github.com/lwoityczka-ops/archi-studio/blob/f0e7995dd4e20367fbc8f55b18e1e3029509b3a7/.agents/skills/precision-vector-drawing/sources.md): Prior project skill, includes Autodesk DXF and Graphisoft GDL, geometry
+- [Architectural Graphic Standards, 12th ed.](https://www.wiley.com/en-us/Architectural%2BGraphic%2BStandards-p-9781118909508): Book catalog only; drawing conventions, details; check local standards
+- [Khronos glTF Validator](https://github.com/KhronosGroup/glTF-Validator): Apache-2.0 license inspected; independent validation candidate, not bundled
+- [jsPDF](https://github.com/parallax/jsPDF): Existing vendored library reference; versioned PDF independent verification still needed
+- [PDF.js getting started](https://mozilla.github.io/pdf.js/getting_started/): Official rendering API overview, not semantic vector extraction
+- [Khronos glTF format](https://github.com/KhronosGroup/glTF): Official interchange specification; verify extension support

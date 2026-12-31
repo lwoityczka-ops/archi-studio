@@ -1,0 +1,33 @@
+# Chapter 12: Architectural AI visual enhancement and video production
+
+## Current project capability
+Geometry-aware render prompt from actual facts, local video pre-production master brief, timed shot list CSV and synchronized textual captions SRT, selected settings/audience/aspect/CTA.
+
+**Boundary:** The app creates prompts and timed text, not generated video, recorded walkthrough, cloud AI integration or automatically photorealistic output. AI output is illustrative.
+
+## Decision rules
+Set purpose, audience, aspect, duration, locked source revision and camera facts. Keep geometry/openings/levels fixed and reject fabricated scenes; protect confidential addresses/models. Local PNG and GLB are independent. If future recording approved, choose fixed FPS/frames, stable camera path and source snapshots, verify no geometry drift, encode locally using reviewed encoder, check duration/format/caption sync. Never bundle unlicensed music, voices/assets or upload to paid provider by default. Label AI output as visualization only.
+
+## Implementation entry points
+- `js/videogen.js`
+- `js/exporters.js`
+- `js/viewer3d.js`
+- `js/app.js`
+
+Read existing specialised skills before modifying their responsibilities: `architectural-rendering`, `precision-vector-drawing`. The belt routes to them, not duplicates or overrides them.
+
+## Acceptance gates
+- Timed shot sums and non-overlapping SRT, correct aspect/objective, stale package disabled when settings change; source facts and omissions.
+- Privacy/rights gate; render and video claim states explicit, user-reviewed geometry-faithful shots.
+- Future video file requires actual playable media, verified frame rate/duration/codec, audio rights and final visual QA.
+
+Relevant existing test scripts: `npm run test:research`, `npm run test:bim`. These are baseline regression hooks; they are not a substitute for the new acceptance cases or a claim that every capability already has independent testing.
+
+## Future opportunity
+- Local deterministic walkthrough capture, FFmpeg/Blender optional reviewed adapters and reference-locked storyboard, not cloud service by default.
+
+## Research pointers
+- [Physically Based Rendering, 4th ed.](https://pbr-book.org/): Author/official book site; bibliographic discovery, no extracted text; path tracing and light transport
+- [Blender Cycles sampling](https://docs.blender.org/manual/en/latest/render/cycles/render_settings/sampling.html): Official offline-render guidance; check installed version
+- [FFmpeg documentation](https://www.ffmpeg.org/ffmpeg-all.html): Optional local encoding evaluation; build/codec/license review, no install
+- [Blender motion paths](https://docs.blender.org/manual/en/latest/animation/motion_paths.html): Reference for camera path, frame consistency; no installed integration

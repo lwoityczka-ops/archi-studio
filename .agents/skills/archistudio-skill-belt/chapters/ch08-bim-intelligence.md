@@ -1,0 +1,34 @@
+# Chapter 8: BIM semantics, quantities, schedules and information quality
+
+## Current project capability
+Source occurrence/type property sets, classification/material associations and simple published quantity units, visible class/storey counts and formula-safe CSV / sheet summaries.
+
+**Boundary:** Published values and observed meshes != measured quantities or bill of quantities. Unknown or ambiguous properties never fabricated; preview filters are not physical cuts of quantities.
+
+## Decision rules
+Keep raw value, unit, source property/quantity ID, occurrence vs type provenance, coverage and display filter separate. Avoid mixing gross/net, duplicate quantity sets and type sums. Report no quantity rather than using mesh proxy as published; distinguish derived estimates and visible counts. For future IDS, define requirements and schema/version; checking data requirements is separate from geometry and compliance.
+
+## Implementation entry points
+- `js/ifc-intelligence.js`
+- `js/ifc-intelligence-ui.js`
+- `js/ifc-schedule.js`
+- `js/ifc-spatial.js`
+- `js/ifc-viewer.js`
+- `js/sheet-model.js`
+
+Read existing specialised skills before modifying their responsibilities: `openbim-exchange`, `archicad-revit-workflow`. The belt routes to them, not duplicates or overrides them.
+
+## Acceptance gates
+- Known source-set, occurrence/type and SI/conversion cases; ambiguous unit/group/coverage tests.
+- Visibility/storey filters and duplicate IDs; no clipping-dependent quantity renormalization.
+- Check CSV formula-injection protection, PDF source/scope/coverage and independent semantic extraction.
+
+Relevant existing test scripts: `npm run test:ifc-intelligence`, `npm run test:ifc-navigation`, `npm run test:sheets`. These are baseline regression hooks; they are not a substitute for the new acceptance cases or a claim that every capability already has independent testing.
+
+## Future opportunity
+- Independent IDS checking, audited derived quantities, schedule comparison and controlled export to professional quantity workflows.
+
+## Research pointers
+- [buildingSMART IFC 4.3 geometric model](https://standards.buildingsmart.org/IFC/RELEASE/IFC4_3/HTML/ifcgeometricmodelresource/content.html): Official geometry and topology; match selected schema
+- [IfcOpenShell geometry processing](https://docs.ifcopenshell.org/ifcopenshell-cpp/geometry_processing.html): Independent tool reference; upstream README declares LGPL ecosystem, component licence review
+- [buildingSMART IDS](https://www.buildingsmart.org/Standards/Bsi-Standards/Information-Delivery-Specification-Ids/): Official model-information requirements standard; no current runtime implementation

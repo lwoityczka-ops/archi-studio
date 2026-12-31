@@ -1,0 +1,40 @@
+# Existing feature coverage map
+
+The following matrix covers every statically named button and select in the verified `index.html` (132 buttons + 47 selects). The 44 JavaScript-module coverage independently covers dynamic controls, state and non-UI paths at the module level. This is a routing inventory, not evidence that each control has a passing browser test. Input fields, canvas gestures and generated buttons are covered by their owning feature lane, not counted as static buttons/selects.
+
+| Feature group | Responsible lanes | Named buttons/selects |
+|---|---|---:|
+| 2D/3D navigation, project save/load, editing dialogs | production, cad-authoring, rendering | 6 |
+| Plan import, PDF resolution, DXF units and calibration | cad-authoring | 7 |
+| Grid, fit, undo, elevation reference | cad-authoring | 5 |
+| Sketch-based plan generation | concept-planning | 4 |
+| Speech/typed brief, layout preview and suggested spaces | concept-planning | 5 |
+| Site geocoding, elevation-grid size/interval, flat site and reset | site-solar | 6 |
+| Season and geographical daylight | site-solar, rendering | 1 |
+| Orbit/walk, material and mood presets, quality and screenshot ratio | rendering | 9 |
+| Electrical and drainage assistants, clear and schedules | building-services | 4 |
+| Parking modules, angles, flow and sides | parking | 5 |
+| Regional settings and jurisdictional guidance | production, building-services, site-solar | 1 |
+| DXF export | cad-authoring, documentation | 1 |
+| GLB output | rendering, documentation | 1 |
+| IFC export and lineage reset | bim-exchange | 2 |
+| IFC inventory and JSON report | bim-exchange, bim-intelligence | 3 |
+| True IFC mesh preview, cancellation, fit, class/storey/element and visibility | bim-exchange, rendering, bim-intelligence | 10 |
+| IFC clipping axes/sides, view presets and styles, snapshot/reset | rendering, bim-exchange | 6 |
+| IFC mood lighting, finishes and reversible studio resets | rendering | 4 |
+| Published IFC quantities, class/storey schedules | bim-intelligence | 1 |
+| Presentation sheets, layouts, paper orientation, plan scale, IFC image and schedule capture | documentation | 12 |
+| IFC revision compare/report, filter, navigation and real mesh view | revision-review | 11 |
+| Source-specific revision issue records and BCF/JSON/CSV | coordination, revision-review | 10 |
+| IFC surface clash/clearance screen and report | coordination | 14 |
+| Clash issue capture, backup and BCF/CSV/PDF | coordination, documentation | 9 |
+| Geometry-aware AI render prompt | media-ai | 2 |
+| Video brief, audience and cinematic choices, planned captions and timelines | media-ai | 13 |
+| Raster comparison, register, overlay/crop/DXF/PDF/CSV | revision-review, documentation | 11 |
+| Project evidence audit | research | 2 |
+| Seeded evolution ledger, preview and apply | research, parking | 5 |
+| Project research notes, local handoffs and evidence exports | research | 9 |
+
+Total: **30 feature groups, 179 named controls, 14 engineering lanes**.
+
+Use `npm run skill:belt -- --control ifcLighting` to find the render lane plus shared production assurance.
