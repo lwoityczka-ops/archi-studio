@@ -155,6 +155,7 @@
 
   <div class="ribbon-panel" id="ribbon-review" style="display:none">
     <div class="rgroup">
+      <button id="btnIFCRevisionReview">IFC revision review</button>
       <button id="btnReview" title="Compare two PDF/image plan revisions, number changes and issue a coordinated review package">🟦🟥 Revision Compare</button>
     </div>
     <div class="rgroup">
@@ -185,6 +186,7 @@
     <div class="rgroup">
       <button id="btnExportGLB" title="3D model for Blender, Twinmotion, D5 Render, SketchUp viewers">🧊 Model .glb</button>
       <button id="btnExportDXF" title="2D plan for Archicad, Revit, AutoCAD — walls, openings, room names, metres">📐 Plan .dxf</button>
+      <button id="btnNewIFCLineage" title="Only for an independent project copy; breaks prior GlobalId matches">New IFC lineage</button>
       <button id="btnExportIFC" title="Export concept walls and openings as IFC4 in metres">BIM .ifc</button>
       <button id="btnInspectIFC" title="Inspect IFC STEP schema and entity counts locally; no geometry import">Inspect IFC</button>
       <input id="fileIFC" type="file" accept=".ifc" hidden>
@@ -360,6 +362,28 @@
     <p>Storey/class/hide/isolate-filtered whole elements only. Section and exploded views do not change quantities. Published occurrence values; type quantities and mesh extents excluded. Coverage is not a certified bill of quantities.</p>
     <div id="ifcScheduleData"></div>
   </details>
+</dialog>
+<dialog id="ifcRevisionDialog" class="ifc-revision-dialog" aria-labelledby="ifcRevisionTitle">
+  <header class="ifc-rev-head"><div><h2 id="ifcRevisionTitle">IFC exchange &amp; revision review</h2><p>Compare unique GlobalIds across two local IFC files. Your editable model remains unchanged.</p></div><button id="btnIFCRevisionClose">Close</button></header>
+  <section class="ifc-rev-inputs">
+    <label>Prior IFC file<input type="file" id="ifcRevPrior" accept=".ifc"></label>
+    <label>Current IFC file<input type="file" id="ifcRevCurrent" accept=".ifc"></label>
+    <label>Prior application / version / export settings<input id="ifcRevPriorInfo" maxlength="240" placeholder="Optional: source and translator"></label>
+    <label>Current application / version / export settings<input id="ifcRevCurrentInfo" maxlength="240" placeholder="Optional: source and translator"></label>
+    <label>Bounds tolerance (mm)<input id="ifcRevTolerance" type="number" min="1" max="100" step="1" value="10"></label>
+    <label class="ifc-rev-check"><input id="ifcRevShared" type="checkbox"> Confirm both files use the same model origin and coordinate axes</label>
+  </section>
+  <div class="ifc-rev-actions"><button id="btnIFCRevCompare">Compare IFC files</button><button id="btnIFCRevCancel" disabled>Cancel</button><button id="btnIFCRevJSON" disabled>Download JSON evidence</button><button id="btnIFCRevCSV" disabled>Download CSV register</button></div>
+  <p id="ifcRevStatus" role="status" aria-live="polite">Choose two IFC STEP files (up to 16 MiB each).</p>
+  <div id="ifcRevResults" hidden>
+    <div id="ifcRevSources" class="ifc-rev-sources"></div>
+    <div id="ifcRevCounts" class="ifc-rev-counts"></div>
+    <ul id="ifcRevWarnings" class="ifc-rev-warnings"></ul>
+    <div class="ifc-rev-actions"><label>Show <select id="ifcRevFilter"><option value="attention">Needs review</option><option value="all">All elements</option><option value="changed indicators">Changed indicators</option><option value="prior only">Prior only</option><option value="current only">Current only</option><option value="identity unresolved">Identity unresolved</option><option value="review incomplete">Review incomplete</option><option value="not flagged">Not flagged</option></select></label><label>Find GlobalId or name<input id="ifcRevSearch" placeholder="Search elements" maxlength="100"></label><button id="btnIFCRevPrev" disabled>Previous</button><button id="btnIFCRevNext" disabled>Next</button><span id="ifcRevPage" role="status" aria-live="polite"></span></div>
+    <div class="ifc-rev-scroll"><table><thead><tr><th>Status / GlobalId</th><th>Prior element</th><th>Current element</th><th>Observed indicators / unassessed</th></tr></thead><tbody id="ifcRevRows"></tbody></table></div>
+    <details id="ifcRevDetail"><summary>Selected row — source evidence</summary><pre id="ifcRevDetailText">Select a row in the register.</pre></details>
+  </div>
+  <p class="muted small">Only unique IFC GlobalIds are matched. Prior/current-only rows are not confirmed additions or deletions. Mesh bounds and surface area are indicators, not exact shape equality. No native RVT/PLN read, schema certification or desktop round-trip test is performed here.</p>
 </dialog>
 <dialog id="sheetDialog" class="sheet-dialog" aria-labelledby="sheetTitle">
   <header class="sheet-header"><div><h2 id="sheetTitle">Presentation sheet designer</h2><p>Compose local PDF sheets from captured views and source-model snapshots.</p></div><button id="btnSheetClose">Close</button></header>

@@ -1,5 +1,7 @@
 // app.js — 2D plan editor, project state, undo, import/calibration, save/load, UI glue.
 import { init3D, setProject, rebuild3D, tick3D, setMode, setPreset, setSunTime, setSeason, setQuality, screenshot3D, capture3D, resize3D, getSunDebug, setCameraView, exportGLB, setCleanView } from './viewer3d.js';
+import { createIFCLineage, validLineage, nextProjectId } from './ifc-identity.js';
+import { initIFCRevisionReview } from './ifc-revision-ui.js';
 import { buildIFC, inspectIFC, IFC_MAX_BYTES } from './bim.js';
 import { initIFCReader } from './ifc-viewer.js';
 import { initSheetDesigner } from './sheet-ui.js';
@@ -21,6 +23,7 @@ const $ = id => document.getElementById(id);
 /* ================= STATE ================= */
 const state = {
   projectName: 'Client Showhouse',
+  ifcLineage: createIFCLineage(), // stable, private random project namespace for IFC revision exchange
   region: 'ZA', // South Africa is the default market; selectable for worldwide use
   wallHeight: 2.7,
   wallThickness: 0.15,
@@ -813,16 +816,20 @@ document.getElementById('btnSave').onclick = () => {
 document.getElementById('btnLoad').onclick = () => document.getElementById('fileLoad').click();
 document.getElementById('fileLoad').addEventListener('change', async e => {
   const f = e.target.files[0]; if (!f) return;
-  pushUndo();
   const d = JSON.parse(await f.text());
+  // A project load is a new undo boundary: do not mix local IDs between lineages.
+  undoStack.length=0;
   for (const k of Object.keys(state)) if (k in d) state[k] = d[k];
+  for(const k of ['walls','doors','windows','rooms','elevations'])if(!Array.isArray(d[k]))state[k]=[];
   if (!('importMeta' in d)) state.importMeta = null;
   if (!('voiceBrief' in d)) state.voiceBrief = '';
   if (!('voiceMeta' in d)) state.voiceMeta = null;
   if (!('northConfirmed' in d)) state.northConfirmed = false;
   if (!state.research || !Array.isArray(state.research.notes)) state.research = { run: null, notes: [] };
   $('voiceBrief').value = state.voiceBrief || DEFAULT_VOICE_BRIEF;
-  nextId = d.nextId || 1000;
+  const migrated=!validLineage(d.ifcLineage);
+  state.ifcLineage=migrated?createIFCLineage():d.ifcLineage;
+  nextId = nextProjectId(state,d.nextId);
   await loadPlanImage();
   syncSiteUI();
   // The saved project is authoritative; refresh numeric/text controls before BIM export.
@@ -831,7 +838,7 @@ document.getElementById('fileLoad').addEventListener('change', async e => {
   updateProps(); scheduleRebuild();
   if (is3D) rebuild3D();
   updateSun();
-  toast('Project loaded');
+  toast(migrated?'Project loaded — save the upgraded project to retain IFC revision IDs.':'Project loaded');
   e.target.value = '';
 });
 
@@ -1088,6 +1095,12 @@ $('btnExportIFC').onclick = () => {
     toast('IFC4 concept exported — verify in the target BIM application');
   } catch (err) { toast('IFC export blocked: ' + err.message); }
 };
+$('btnNewIFCLineage').onclick=()=>{
+  if(!confirm('Start a new IFC identity lineage for this independent project copy? Future exports will not match earlier GlobalIds. Save the project after changing lineage.'))return;
+  state.ifcLineage=createIFCLineage();
+  toast('New IFC lineage started — save this project before exporting.');
+};
+initIFCRevisionReview();
 let ifcReport = null;
 $('btnInspectIFC').onclick = () => $('fileIFC').click();
 $('fileIFC').onchange = async e => {

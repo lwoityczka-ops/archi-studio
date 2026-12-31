@@ -1,0 +1,22 @@
+{
+  "chromium": "158.0.8127.0",
+  "browser_matched": 4,
+  "counts": {
+    "changed indicators": 4,
+    "prior only": 1,
+    "current only": 1,
+    "not flagged": 0,
+    "review incomplete": 0,
+    "identity unresolved": 0
+  },
+  "hashes_verified_bytes": true,
+  "saved_lineage_stable": true,
+  "fork_disjoint": true,
+  "geometry_and_project_unchanged_by_review": true,
+  "mobile_checked": true,
+  "cancel_and_stale_export_checked": true,
+  "malformed_rejected": true,
+  "no_external_requests": true,
+  "no_page_errors": true,
+  "no_failed_http_responses": true
+}
