@@ -49,10 +49,13 @@ function geometry(parts){
   }
   return results;
 }
-export function createRevisionSnapshot(api,W,bytes,source,sha256){
+export function createRevisionSnapshot(api,W,bytes,source,sha256,onGeometry=null){
   const step=inspectIFC(new TextDecoder().decode(bytes));
   const result=extractIFCGeometry(api,W,bytes,IFC_LIMITS,{revision:true});
-  const shapes=geometry(result.parts),sem=new Map((result.intelligence?.elements||[]).map(x=>[x.id,semantic(x)]));
+  const shapes=geometry(result.parts);
+  // The worker may retain a separately bounded preview from these exact meshes.
+  if(onGeometry)onGeometry(result.parts,result.report);
+  const sem=new Map((result.intelligence?.elements||[]).map(x=>[x.id,semantic(x)]));
   const elements=result.revisionSource.map(e=>({
     id:e.id,guid:e.guid,identityOk:e.identityOk&&validGlobalId(e.guid),type:e.type,name:e.name,
     storey:e.storey,links:linksOf(e.links),represented:e.represented,

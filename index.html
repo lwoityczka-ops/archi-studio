@@ -379,9 +379,45 @@
     <div id="ifcRevSources" class="ifc-rev-sources"></div>
     <div id="ifcRevCounts" class="ifc-rev-counts"></div>
     <ul id="ifcRevWarnings" class="ifc-rev-warnings"></ul>
+    <details id="ifcRevVisualPanel" class="ifc-coord-panel" open>
+      <summary>3D revision comparison</summary>
+      <p id="ifcRevVisualStatus" role="status" aria-live="polite">Waiting for source geometry.</p>
+      <div id="ifcRevVisualContent" hidden>
+        <div class="ifc-rev-actions"><button id="btnIFCRevFitBoth">Fit both</button><button id="btnIFCRevFocus" disabled>Focus selected</button><label class="ifc-coord-check"><input type="checkbox" id="ifcRevAttention"> Show flagged / selected only</label></div>
+        <div class="ifc-coord-legend" aria-label="Diagnostic colors"><span data-rev-color="prior">Prior only</span><span data-rev-color="current">Current only</span><span data-rev-color="changed">Changed indicators</span><span data-rev-color="neutral">Not flagged</span><span data-rev-color="unresolved">Identity unresolved</span><span data-rev-color="incomplete">Review incomplete</span></div>
+        <div class="ifc-coord-views">
+          <section><header><strong>Prior revision</strong><span id="ifcRevPriorMeshCount"></span></header><div id="ifcRevPriorView" class="ifc-coord-view"></div></section>
+          <section><header><strong>Current revision</strong><span id="ifcRevCurrentMeshCount"></span></header><div id="ifcRevCurrentView" class="ifc-coord-view"></div></section>
+        </div>
+        <p class="muted small">Orbit / pan / zoom; click a model element or choose its register row. Colours represent the comparison indicators, not source materials or confirmed additions/deletions.</p>
+      </div>
+    </details>
+    <div class="ifc-coord-selected" aria-live="polite"><strong id="ifcRevSelected">No element selected</strong><span id="ifcRevSelectedCoverage"></span><button id="btnIFCRevNewIssue" disabled>New issue from selection</button></div>
     <div class="ifc-rev-actions"><label>Show <select id="ifcRevFilter"><option value="attention">Needs review</option><option value="all">All elements</option><option value="changed indicators">Changed indicators</option><option value="prior only">Prior only</option><option value="current only">Current only</option><option value="identity unresolved">Identity unresolved</option><option value="review incomplete">Review incomplete</option><option value="not flagged">Not flagged</option></select></label><label>Find GlobalId or name<input id="ifcRevSearch" placeholder="Search elements" maxlength="100"></label><button id="btnIFCRevPrev" disabled>Previous</button><button id="btnIFCRevNext" disabled>Next</button><span id="ifcRevPage" role="status" aria-live="polite"></span></div>
     <div class="ifc-rev-scroll"><table><thead><tr><th>Status / GlobalId</th><th>Prior element</th><th>Current element</th><th>Observed indicators / unassessed</th></tr></thead><tbody id="ifcRevRows"></tbody></table></div>
     <details id="ifcRevDetail"><summary>Selected row — source evidence</summary><pre id="ifcRevDetailText">Select a row in the register.</pre></details>
+    <details id="ifcIssuePanel" class="ifc-coord-panel">
+      <summary>Coordination issue register <span id="ifcIssueCount">0 issues</span></summary>
+      <p class="muted small">Session-only register. Export evidence before closing or clearing. BCF includes eligible source-specific viewpoints; issues without a valid capture remain in JSON and CSV.</p>
+      <div id="ifcIssueEditor" hidden>
+        <h3 id="ifcIssueEditorTitle">New coordination issue</h3>
+        <p id="ifcIssueLinked"></p>
+        <div class="ifc-rev-inputs">
+          <label>Title<input type="text" id="ifcIssueTitle" maxlength="120"></label>
+          <label>Reviewer / author<input type="text" id="ifcIssueAuthor" maxlength="100" placeholder="Your name or team"></label>
+          <label>Assigned to (optional)<input type="text" id="ifcIssueAssignee" maxlength="100"></label>
+          <label>Priority<select id="ifcIssuePriority"><option>Low</option><option selected>Normal</option><option>High</option><option>Critical</option></select></label>
+          <label>Status<select id="ifcIssueStatus"><option>Open</option><option>InProgress</option><option>Resolved</option><option>Closed</option></select></label>
+          <label>Source for viewpoint / issue<select id="ifcIssueSide"><option value="prior">Prior revision</option><option value="current">Current revision</option></select></label>
+          <label class="ifc-issue-wide">Review note<textarea id="ifcIssueNotes" rows="3" maxlength="1800"></textarea></label>
+          <label class="ifc-coord-check ifc-issue-wide"><input id="ifcIssueCapture" type="checkbox"> Capture actual selected source geometry for BCF (square PNG and source-coordinate camera)</label>
+        </div>
+        <div class="ifc-rev-actions"><button id="btnIFCIssueSave">Save issue locally</button><button id="btnIFCIssueCancel">Discard draft</button></div>
+      </div>
+      <div class="ifc-rev-actions"><button id="btnIFCIssueBCF" disabled>Export BCF 2.1</button><button id="btnIFCIssueJSON" disabled>Issue JSON</button><button id="btnIFCIssueCSV" disabled>Issue CSV</button><button id="btnIFCIssueClear" disabled>Clear issues / unlock inputs</button></div>
+      <p id="ifcIssueMessage" role="status" aria-live="polite"></p>
+      <div id="ifcIssueList" class="ifc-issue-list"></div>
+    </details>
   </div>
   <p class="muted small">Only unique IFC GlobalIds are matched. Prior/current-only rows are not confirmed additions or deletions. Mesh bounds and surface area are indicators, not exact shape equality. No native RVT/PLN read, schema certification or desktop round-trip test is performed here.</p>
 </dialog>

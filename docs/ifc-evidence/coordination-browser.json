@@ -1,0 +1,56 @@
+{
+  "chromium": "158.0.8127.0",
+  "actual_wasm_and_webgl": {
+    "sameFrame": true,
+    "synchronized": true,
+    "selectedBoth": true,
+    "matricesUnchanged": true,
+    "disposed": true,
+    "colors": {
+      "prior": {
+        "red": 7213,
+        "green": 0,
+        "amber": 5074,
+        "other": 7376
+      },
+      "current": {
+        "red": 5924,
+        "green": 3541,
+        "amber": 6033,
+        "other": 9658
+      }
+    },
+    "camera": {
+      "location": [
+        9.82269694427736,
+        -6.322696944277363,
+        6.2817036165363405
+      ],
+      "direction": [
+        -0.6191742749033099,
+        0.6191742749033099,
+        -0.4829559344245816
+      ],
+      "up": [
+        -0.3415014162459073,
+        0.3415014162459072,
+        0.8756446570407881
+      ],
+      "horizontalFov": 50
+    },
+    "captureBytes": 28580
+  },
+  "issues": 3,
+  "bcf_topics": 2,
+  "text_only_omitted": 1,
+  "immutable_viewpoints_after_edit": true,
+  "formula_safe_csv": true,
+  "session_guard": true,
+  "unchanged_project": true,
+  "mobile_checked": true,
+  "unconfirmed_frame_independent": true,
+  "stale_and_close_disposed": true,
+  "no_external_requests": true,
+  "no_page_errors": true,
+  "no_failed_http_responses": true
+}

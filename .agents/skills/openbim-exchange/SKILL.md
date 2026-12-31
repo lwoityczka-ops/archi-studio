@@ -18,3 +18,7 @@ Run the project's Spec Kit workflow first. Read `js/bim.js`, `js/importers.js`, 
 - For takeoff, preserve raw quantity/unit IDs, occurrence vs type origin and method; only normalize proven units. Never sum type quantities, ambiguous groups, gross and net, or geometry proxies as published quantities. Label coverage and sanitize CSV formula-leading source strings. Test independent property/unit extraction and source-data omissions.
 
 Primary references: https://ifcopenshell.org/ ; https://docs.ifcopenshell.org/ ; https://thatopen.github.io/engine_web-ifc/docs/ ; https://www.buildingsmart.org/standards/bsi-standards/industry-foundation-classes/ . See `docs/bim-tool-review.md` for candidate revisions and release gates.
+
+## Revision coordination and BCF
+- Preserve source revision/GlobalId/STEP identity and SHA-256. Never fabricate a selected component or place a viewpoint in an unconfirmed shared coordinate frame. Keep text-only issues separate from captured evidence.
+- Validate BCF ZIP/XML against the pinned official schema and camera/source coordinates using an independent IFC engine. Native desktop BCF import and round-trip require separately recorded application acceptance.

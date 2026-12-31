@@ -407,3 +407,36 @@ button:disabled { opacity: .55; cursor: wait; }
 #ifcRevDetailText{max-height:280px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px}
 #ifcRevStatus{font-size:13px;color:#e9edf1;overflow-wrap:anywhere}
 @media(max-width:650px){.ifc-revision-dialog{padding:12px;width:calc(100vw - 16px)}.ifc-rev-inputs,.ifc-rev-sources{grid-template-columns:minmax(0,1fr)}.ifc-rev-counts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Local BIM coordination: side-by-side status-colored actual meshes. */
+.ifc-coord-panel{border:1px solid var(--line);border-radius:8px;padding:12px;margin:12px 0;background:#20252d}
+.ifc-coord-panel>summary{font-weight:650;font-size:15px;cursor:pointer;margin-bottom:8px;color:#edf0f5}
+.ifc-coord-panel>p{margin:8px 0;line-height:1.45;overflow-wrap:anywhere}
+.ifc-coord-check{display:flex!important;flex-direction:row!important;align-items:center;gap:7px;min-width:0}
+.ifc-coord-legend{display:flex;flex-wrap:wrap;gap:5px 12px;margin:6px 0 10px;font-size:11px}
+.ifc-coord-legend span{display:flex;align-items:center;gap:5px}
+.ifc-coord-legend span:before{content:"";width:10px;height:10px;border-radius:2px;background:var(--swatch)}
+[data-rev-color=prior]{--swatch:#e96b75}[data-rev-color=current]{--swatch:#37c899}[data-rev-color=changed]{--swatch:#f4b454}[data-rev-color=neutral]{--swatch:#9baab9}[data-rev-color=unresolved]{--swatch:#bda3fa}[data-rev-color=incomplete]{--swatch:#80bde8}
+.ifc-coord-views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ifc-coord-views section{min-width:0;border:1px solid #414955;border-radius:6px;overflow:hidden;background:#182332}
+.ifc-coord-views header{min-height:36px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;background:#303b49;padding:7px 9px}
+.ifc-coord-views header span{font-size:11px;color:#b9c3d1}
+.ifc-coord-view{height:clamp(230px,33vh,360px);position:relative;overflow:hidden;touch-action:none}
+.ifc-coord-view canvas{display:block;width:100%;height:100%;outline:none;touch-action:none}
+.ifc-coord-view[data-context-lost=true]:after{content:"WebGL context lost — recompare or continue with the register.";position:absolute;inset:0;display:grid;place-items:center;background:#182332;padding:12px;text-align:center;color:#f2c687}
+.ifc-coord-selected{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;background:#222c39;border:1px solid #465466;border-radius:7px;padding:10px;margin:10px 0;overflow-wrap:anywhere}
+.ifc-coord-selected span{color:#b7c5d5;font-size:12px;flex:1}
+.ifc-rev-scroll tr.ifc-rev-selected td{background:#293a4d}
+#ifcIssueCount{float:right;font-size:12px;font-weight:400;color:#b7c5d5}
+#ifcIssueEditor{padding:12px;border:1px solid #43526a;border-radius:7px;margin-top:10px;background:#283342}
+#ifcIssueEditor h3{font-size:14px;margin-bottom:6px}
+#ifcIssueLinked{font-size:12px;color:#b9c5d4;margin-bottom:10px;overflow-wrap:anywhere}
+.ifc-issue-wide{grid-column:1/-1}
+#ifcIssueNotes{width:100%;background:#1f242c;color:#edf2f7;border:1px solid #414955;border-radius:5px;padding:8px;font:inherit;resize:vertical}
+.ifc-issue-list{display:grid;gap:8px;margin-top:10px}
+.ifc-issue-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;border:1px solid #3f4a59;border-radius:6px;padding:10px;background:#252c36}
+.ifc-issue-card strong,.ifc-issue-card p{overflow-wrap:anywhere}
+.ifc-issue-card p{font-size:12px;color:#b8c3d2;margin-top:4px}
+.ifc-issue-card .ifc-rev-actions{margin:0;align-content:flex-start;align-items:flex-start;justify-content:flex-end}
+#ifcIssueMessage{color:#edc58b;font-size:12px}
+@media(max-width:650px){.ifc-coord-views{grid-template-columns:minmax(0,1fr)}.ifc-coord-view{height:220px}.ifc-coord-panel{padding:8px}.ifc-issue-card{grid-template-columns:minmax(0,1fr)}.ifc-issue-card .ifc-rev-actions{justify-content:flex-start}}
