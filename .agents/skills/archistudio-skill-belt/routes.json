@@ -71,17 +71,23 @@
         "js/voicegen.js",
         "js/app.js",
         "js/room-programme.js",
-        "js/room-programme-ui.js"
+        "js/room-programme-ui.js",
+        "js/ifc-space-inventory.js",
+        "js/ifc-space-worker.js",
+        "js/space-reconciliation.js",
+        "js/space-reconciliation-ui.js"
       ],
       "skills": [
         "precision-vector-drawing",
-        "architectural-room-programme"
+        "architectural-room-programme",
+        "bim-space-reconciliation"
       ],
       "tests": [
         "test:research",
         "test:bim",
         "test:precedent",
-        "test:programme"
+        "test:programme",
+        "test:space-reconciliation"
       ],
       "requires": [
         "production"
@@ -93,7 +99,8 @@
         "Explicit dimension, decimal comma, number word and unsupported ambiguity fixtures.",
         "No destructive apply before confirmation; one-step undo and unchanged model on invalid input.",
         "Microphone denied/offline typed fallback; no saved audio; inspect room connectivity and labelled assumptions.",
-        "Keep room-type assumptions, source evidence and actual geometry distinct; review drift and do not infer counts or physical adjacency."
+        "Keep room-type assumptions, source evidence and actual geometry distinct; review drift and do not infer counts or physical adjacency.",
+        "Separate source-local reviewed IfcSpace occurrence counts, published net area, source scope and planned assumptions; never infer measured quantities."
       ],
       "future": [
         "Adjacency graphs, constrained layout alternatives, accessible circulation analysis with qualified review.",
@@ -332,18 +339,24 @@
         "js/ifc-viewer.js",
         "js/ifc-spatial.js",
         "js/ifc-identity.js",
-        "js/exporters.js"
+        "js/exporters.js",
+        "js/ifc-space-inventory.js",
+        "js/ifc-space-worker.js",
+        "js/space-reconciliation.js",
+        "js/space-reconciliation-ui.js"
       ],
       "skills": [
         "openbim-exchange",
         "archicad-revit-workflow",
-        "precision-vector-drawing"
+        "precision-vector-drawing",
+        "bim-space-reconciliation"
       ],
       "tests": [
         "test:bim",
         "test:ifc-geometry",
         "test:ifc-navigation",
-        "test:ifc-revision"
+        "test:ifc-revision",
+        "test:space-reconciliation"
       ],
       "requires": [
         "production"
@@ -354,7 +367,8 @@
       "acceptance": [
         "Independent source/target counts, placements and known dimensions in mm/m and rotated hosted opening fixtures.",
         "Reject malformed/over-budget IFC, handle cancellation, unknown schema/missing geometry, duplicate identity, source project unchanged.",
-        "Controlled desktop Archicad/Revit acceptance recorded separately; native format/support claims reflect actual scope."
+        "Controlled desktop Archicad/Revit acceptance recorded separately; native format/support claims reflect actual scope.",
+        "Separate source-local reviewed IfcSpace occurrence counts, published net area, source scope and planned assumptions; never infer measured quantities."
       ],
       "future": [
         "Versioned semantic mapping spike, independent desktop round-trip and IDS requirements validation; no automatic runtime installation."
@@ -376,7 +390,10 @@
         "ifc schedule",
         "properties",
         "bim intelligence",
-        "material classification"
+        "material classification",
+        "space reconciliation",
+        "room quantity reconciliation",
+        "ifc space schedule"
       ],
       "files": [
         "js/ifc-intelligence.js",
@@ -386,19 +403,25 @@
         "js/ifc-viewer.js",
         "js/sheet-model.js",
         "js/room-programme.js",
-        "js/room-programme-ui.js"
+        "js/room-programme-ui.js",
+        "js/ifc-space-inventory.js",
+        "js/ifc-space-worker.js",
+        "js/space-reconciliation.js",
+        "js/space-reconciliation-ui.js"
       ],
       "skills": [
         "openbim-exchange",
         "archicad-revit-workflow",
-        "architectural-room-programme"
+        "architectural-room-programme",
+        "bim-space-reconciliation"
       ],
       "tests": [
         "test:ifc-intelligence",
         "test:ifc-navigation",
         "test:sheets",
         "test:precedent",
-        "test:programme"
+        "test:programme",
+        "test:space-reconciliation"
       ],
       "requires": [
         "bim-exchange",
@@ -411,7 +434,8 @@
         "Known source-set, occurrence/type and SI/conversion cases; ambiguous unit/group/coverage tests.",
         "Visibility/storey filters and duplicate IDs; no clipping-dependent quantity renormalization.",
         "Check CSV formula-injection protection, PDF source/scope/coverage and independent semantic extraction.",
-        "Keep room-type assumptions, source evidence and actual geometry distinct; review drift and do not infer counts or physical adjacency."
+        "Keep room-type assumptions, source evidence and actual geometry distinct; review drift and do not infer counts or physical adjacency.",
+        "Separate source-local reviewed IfcSpace occurrence counts, published net area, source scope and planned assumptions; never infer measured quantities."
       ],
       "future": [
         "Independent IDS checking, audited derived quantities, schedule comparison and controlled export to professional quantity workflows.",
@@ -1582,6 +1606,30 @@
         "btnProgrammeText",
         "btnProgrammeSVG",
         "btnProgrammeSketch"
+      ]
+    },
+    {
+      "id": "bim-space-reconciliation",
+      "title": "Source-bound IFC room programme reconciliation with explicit decisions and published net quantity evidence",
+      "lanes": [
+        "concept-planning",
+        "bim-intelligence",
+        "bim-exchange"
+      ],
+      "controls": [
+        "btnSpaceReconOpen",
+        "btnSpaceReconClose",
+        "spaceReconSector",
+        "btnSpaceReconFile",
+        "btnSpaceReconCancel",
+        "spaceReconFilter",
+        "btnSpaceReconExact",
+        "btnSpaceReconPrev",
+        "btnSpaceReconNext",
+        "btnSpaceReconScope",
+        "btnSpaceReconSummary",
+        "btnSpaceReconEvidence",
+        "btnSpaceReconJSON"
       ]
     }
   ]

@@ -1,0 +1,6 @@
+- [x] Scope, baseline, Spec Kit and skills
+- [x] RED fixtures, semantic reader, reconciliation and export tests
+- [x] Local worker/UI wiring and project reset contract (static checks)
+- [x] Belt, independent source arithmetic and exported evidence, full suite
+- [ ] Live browser acceptance blocked by missing Chromium executable (exit 127); no merge/deploy
+- [x] Prepare verified candidate for separate branch commit

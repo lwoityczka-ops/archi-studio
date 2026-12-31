@@ -310,7 +310,7 @@ The project-local [precision vector drawing skill](.agents/skills/precision-vect
 
 ## Comprehensive ArchiStudio engineering skill belt (milestone 011)
 
-Future ArchiStudio development starts with the [project-wide skill belt](.agents/skills/archistudio-skill-belt/SKILL.md) and root `AGENTS.md`. The belt integrates the existing precision geometry, architectural rendering, IFC and Archicad/Revit specialist skills, with 14 discipline chapters and 46 source/discovery references. The [feature map](docs/archistudio-skill-belt/feature-map.md) covers all 52 current application JS modules and 222 statically named buttons/selects in 32 feature groups. This is a developer knowledge and verification layer, not new runtime features.
+Future ArchiStudio development starts with the [project-wide skill belt](.agents/skills/archistudio-skill-belt/SKILL.md) and root `AGENTS.md`. The belt integrates the existing precision geometry, architectural rendering, IFC and Archicad/Revit specialist skills, with 14 discipline chapters and 46 source/discovery references. The [feature map](docs/archistudio-skill-belt/feature-map.md) covers all 56 current application JS modules and 235 statically named buttons/selects in 33 feature groups. This is a developer knowledge and verification layer, not new runtime features.
 
 ```sh
 npm run skill:belt -- --list
@@ -332,3 +332,6 @@ Open **Research → Precedents & Client Brief** to browse 22 curated award recip
 
 ### Room programme and adjacency
 Research → **Room Programme & Adjacency**. Select relevant original sector prompts or manual spaces, link client briefing requirements, and explicitly record counts, dimensions or per-unit areas with bases. Source changes and excluded/missing requirements remain visible. Compare abstract room-type relationship diagrams, download vector SVG and CSV/JSON/TXT handoffs, and preview a reviewed dimensional indoor schedule in Sketch to Plan. No measured BIM, GFA, physical adjacency or compliance is claimed. See [validation](docs/room-programme-validation.md).
+
+### BIM space reconciliation
+Research → **BIM Space Reconciliation**. Select a local IFC STEP file (16 MiB, up to 2500 spaces) and compare all exact IfcSpace occurrences, including those without representation, with an existing indoor room programme. Independently review every mapping or reasoned exclusion; exact names are suggestions only. Confirm source scope and comparable area bases; review count differences separately from positive, unambiguous, occurrence published NetFloorArea. Download CSV summary, per-space quantity evidence and JSON with source SHA-256; state is session-only. No measured area, mesh proxy, native model editing, compliance or guaranteed real-world missing-space determination. [Validation and limits](docs/space-reconciliation-validation.md).

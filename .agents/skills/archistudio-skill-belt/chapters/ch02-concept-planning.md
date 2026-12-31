@@ -32,3 +32,6 @@ Relevant existing test scripts: `npm run test:research`, `npm run test:bim`. The
 
 ## Room programme and adjacency (015)
 Read architectural-room-programme. Sector prompts are optional; counts and area bases explicitly recorded. Source state is visible and reviewed before Sketch to Plan; compare abstract preference diagrams, not a floor plan. Test with test:programme. Actual published IFC space quantity linkage remains future work.
+
+## Milestone 016 — BIM space reconciliation
+Read bim-space-reconciliation. A bounded separate semantic source reader inventories exact IfcSpace occurrences, even without renderable geometry. Explicit one-to-one occurrence assignment to programme type, scope and area-basis review, positive unambiguous occurrence published net areas only; no measurement or compliance. No automatic matching approval, edit, or inferred missing physical room. Run test:space-reconciliation.

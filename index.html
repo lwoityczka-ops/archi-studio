@@ -180,6 +180,7 @@
       <button id="btnResearch" title="Audit project evidence, evolve measurable parking options and create reusable Kimi research handoffs">🧭 Research &amp; Evolution Studio</button>
       <button id="btnPrecedentOpen" title="Browse award recipients and build a sourced client briefing and scope register">Precedents &amp; Client Brief</button>
       <button id="btnProgrammeOpen" title="Prepare a traceable space schedule and conceptual relationship diagrams">Room Programme &amp; Adjacency</button>
+      <button id="btnSpaceReconOpen" title="Compare reviewed room programme with published IFC space quantities">BIM Space Reconciliation</button>
     </div>
     <div class="rgroup"><span class="badge">Evidence audit · bounded keep/discard experiments · shared knowledge · graded role handoffs</span></div>
     <span class="badge">Local &amp; private · model unchanged until you apply an option · concept screening only</span>
@@ -798,6 +799,40 @@ Passage: 1.5 x 10</textarea>
 </div>
 
 <!-- Local architectural precedents and client briefing -->
+<dialog id="spaceReconDlg" aria-labelledby="spaceReconTitle" class="precedent-dialog programme-dialog">
+  <header class="precedent-header"><div><h2 id="spaceReconTitle">BIM space reconciliation</h2><p>Compare client-approved room assumptions with explicitly reviewed IFC space occurrences, including unrepresented spaces.</p></div><button id="btnSpaceReconClose" type="button">Close</button></header>
+  <div class="precedent-section-toolbar">
+    <label class="precedent-field"><span>Programme sector</span><select id="spaceReconSector"></select></label>
+    <button id="btnSpaceReconFile" type="button">Choose local IFC</button><input id="spaceReconFile" type="file" accept=".ifc" hidden>
+    <button id="btnSpaceReconCancel" type="button" disabled>Cancel reading</button>
+  </div>
+  <p id="spaceReconStatus" role="status" aria-live="polite"></p>
+  <div id="spaceReconContent" hidden>
+    <div id="spaceReconSource" class="precedent-callout"></div>
+    <div id="spaceReconMetrics" class="precedent-metrics"></div>
+    <h3>1. Review IFC spaces</h3>
+    <p class="precedent-meta">One IFC space occurrence → one indoor programme type. Exact-name matches are suggestions only. Review each space; exclude out-of-scope or duplicate/ambiguous objects with reasons.</p>
+    <div class="precedent-section-toolbar">
+      <label class="precedent-field"><span>Find name, long name, STEP ID or storey</span><input id="spaceReconSearch" maxlength="200" type="search"></label>
+      <label class="precedent-field"><span>Decision filter</span><select id="spaceReconFilter"><option value="all">All spaces</option><option value="unreviewed">Unreviewed</option><option value="assigned">Assigned</option><option value="excluded">Excluded</option><option value="attention">Blocked or area unknown</option></select></label>
+      <button id="btnSpaceReconExact" type="button">Review exact-name suggestions</button>
+    </div>
+    <p id="spaceReconPage" class="precedent-meta"></p>
+    <div id="spaceReconList"></div>
+    <div class="space-recon-paging"><button id="btnSpaceReconPrev" type="button">Previous</button><button id="btnSpaceReconNext" type="button">Next</button></div>
+    <h3>2. Confirm scope</h3>
+    <form id="spaceReconScopeForm" class="programme-grid">
+      <label class="precedent-field"><span>Source scope and exclusion/overlap review basis</span><textarea id="spaceReconScopeNote" maxlength="500" rows="2" required placeholder="Describe the intended comparison scope, completeness and reviewed exclusions"></textarea></label>
+      <label class="space-recon-check"><input type="checkbox" id="spaceReconScopeCheck"> I reviewed source scope, possible overlaps, completeness and exclusions in relation to the programme.</label>
+      <button id="btnSpaceReconScope" type="submit">Record scope review</button>
+    </form>
+    <h3>3. Compare programme and published source</h3>
+    <div class="precedent-callout">Count differences refer to assigned occurrences, not proof of missing physical rooms. Area differences require a recorded comparable net area basis and complete assigned area coverage. Gross, shared, type or unresolved quantities are not substituted. External spaces and extra area allowances are not compared.</div>
+    <div id="spaceReconRows"></div>
+    <footer class="precedent-footer"><div class="precedent-export"><strong>Review evidence</strong><button id="btnSpaceReconSummary" type="button">Room comparison .csv</button><button id="btnSpaceReconEvidence" type="button">Space evidence .csv</button><button id="btnSpaceReconJSON" type="button">Review .json</button></div><p class="precedent-meta">Session only. Export evidence before closing or switching project, IFC or sector. Source file stays local. Review names and notes before forwarding. Not measured BIM area, a GFA/BOQ, or certification.</p></footer>
+  </div>
+</dialog>
+
 <dialog id="programmeDlg" aria-labelledby="programmeTitle" class="precedent-dialog programme-dialog">
   <header class="precedent-header"><div><h2 id="programmeTitle">Room programme &amp; adjacency</h2><p>Translate client decisions into a traceable spatial brief. Establish counts and areas before drawing.</p></div><button id="btnProgrammeClose" type="button">Close</button></header>
   <label class="precedent-field programme-sector"><span>Project sector</span><select id="programmeSector"></select></label>

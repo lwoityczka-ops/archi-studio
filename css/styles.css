@@ -530,3 +530,13 @@ button:disabled { opacity: .55; cursor: wait; }
 .programme-diagram-wrap img { display:block; width:100%; min-width:560px; height:auto; }
 .programme-dialog button[aria-pressed="true"] { border-color:#8aaff0; background:#294469; }
 @media(max-width:600px){.programme-card-head,.programme-relation-row{flex-wrap:wrap}.programme-grid{grid-template-columns:1fr}}
+
+/* Source-bound BIM space review */
+.space-recon-hash{font-family:monospace;overflow-wrap:anywhere;font-size:12px}
+.space-recon-values{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,126px),1fr));gap:8px;margin:8px 0}
+.space-recon-values>div{padding:8px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;display:flex;flex-direction:column;gap:4px;overflow-wrap:anywhere}
+.space-recon-values small{color:#b8c1cd}
+.space-recon-paging{display:flex;gap:8px;justify-content:flex-end}
+.space-recon-check{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.4}
+.space-recon-check input{flex:none}
+.space-recon-card p,.space-recon-card h4{overflow-wrap:anywhere}

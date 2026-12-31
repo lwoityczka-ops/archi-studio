@@ -34,3 +34,6 @@ Relevant existing test scripts: `npm run test:bim`, `npm run test:ifc-geometry`,
 - [IfcOpenShell geometry processing](https://docs.ifcopenshell.org/ifcopenshell-cpp/geometry_processing.html): Independent tool reference; upstream README declares LGPL ecosystem, component licence review
 - [Graphisoft Archicad JSON API](https://archicadapi.graphisoft.com/JSONInterfaceDocumentation/): Existing verified project reference; exact app/API capability gate
 - [buildingSMART IDS](https://www.buildingsmart.org/Standards/Bsi-Standards/Information-Delivery-Specification-Ids/): Official model-information requirements standard; no current runtime implementation
+
+## Milestone 016 — BIM space reconciliation
+Read bim-space-reconciliation. A bounded separate semantic source reader inventories exact IfcSpace occurrences, even without renderable geometry. Explicit one-to-one occurrence assignment to programme type, scope and area-basis review, positive unambiguous occurrence published net areas only; no measurement or compliance. No automatic matching approval, edit, or inferred missing physical room. Run test:space-reconciliation.

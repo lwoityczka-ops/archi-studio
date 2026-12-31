@@ -34,3 +34,6 @@ Relevant existing test scripts: `npm run test:ifc-intelligence`, `npm run test:i
 - [buildingSMART IDS](https://www.buildingsmart.org/Standards/Bsi-Standards/Information-Delivery-Specification-Ids/): Official model-information requirements standard; no current runtime implementation
 
 Room programme schedule quantities are user planning assumptions; never combine them silently with published IFC quantities. See architectural-room-programme.
+
+## Milestone 016 — BIM space reconciliation
+Read bim-space-reconciliation. A bounded separate semantic source reader inventories exact IfcSpace occurrences, even without renderable geometry. Explicit one-to-one occurrence assignment to programme type, scope and area-basis review, positive unambiguous occurrence published net areas only; no measurement or compliance. No automatic matching approval, edit, or inferred missing physical room. Run test:space-reconciliation.

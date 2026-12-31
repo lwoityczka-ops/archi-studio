@@ -111,3 +111,10 @@ test('room programme routes every new concept, research and BIM evidence lane',(
  assert.ok(selection.some(l=>l.skills.includes('architectural-room-programme')));
  assert.ok(ids(resolveBelt(manifest,{topic:'adjacency diagram'})).includes('concept-planning'));
 });
+
+test('space reconciliation routes planning and BIM exchange/intelligence lanes',()=>{
+ const selection=resolveBelt(manifest,{control:'btnSpaceReconOpen'});
+ for(const id of ['concept-planning','bim-intelligence','bim-exchange','production'])assert.ok(ids(selection).includes(id),id);
+ assert.ok(selection.some(l=>l.skills.includes('bim-space-reconciliation')));
+ assert.ok(ids(resolveBelt(manifest,{topic:'space reconciliation'})).includes('bim-intelligence'));
+});

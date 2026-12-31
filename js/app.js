@@ -3,6 +3,7 @@ import { init3D, setProject, rebuild3D, tick3D, setMode, setPreset, setSunTime, 
 import { studioSettings } from './concept-render-profiles.js';
 import { normalizeBrief } from './precedent-intelligence.js';
 import { blankProgramme, normalizeProgramme } from './room-programme.js';
+import { initSpaceReconciliation } from './space-reconciliation-ui.js';
 import { initRoomProgramme } from './room-programme-ui.js';
 import { initPrecedentStudio } from './precedent-ui.js';
 import { createIFCLineage, validLineage, nextProjectId } from './ifc-identity.js';
@@ -611,6 +612,7 @@ canvas.addEventListener('dblclick', e => {
 addEventListener('keydown', e => {
   if (document.getElementById('precedentDlg').open) return;
   if (document.getElementById('programmeDlg').open) return;
+  if (document.getElementById('spaceReconDlg').open) return;
   if (document.getElementById('dlg').style.display !== 'none') return;
   if (document.getElementById('sketchDlg').style.display !== 'none') return;
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
@@ -895,6 +897,7 @@ document.getElementById('fileLoad').addEventListener('change', async e => {
   if (!('importMeta' in d)) state.importMeta = null;
   state.nativeReference=d.nativeReference??null;cachedNative=null;
   state.renderStudio=studioSettings(d.renderStudio);syncConceptControls();
+  spaceReconciliation.reset(); // source-bound review session never carries across projects
   state.roomProgramme=normalizeProgramme(d.roomProgramme);
   if (!$('programmeSketchNotice').hidden) $('roomSchedule').value=$('roomSchedule').defaultValue;
   $('programmeSketchNotice').hidden=true;
@@ -2099,6 +2102,7 @@ function syncSiteUI() {
 }
 
 /* ================= BOOT ================= */
+const spaceReconciliation=initSpaceReconciliation({getProgramme:()=>state.roomProgramme,getBrief:()=>state.clientBrief,downloadText});
 initRoomProgramme({getProgramme:()=>state.roomProgramme,setProgramme:p=>{state.roomProgramme=p;},getBrief:()=>state.clientBrief,downloadText,onSketchSchedule:text=>{
   if (!confirm('Replace the existing Sketch to Plan draft with this programme? No drawing changes yet.')) return false;
   $('roomSchedule').value=text;
