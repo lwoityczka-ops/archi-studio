@@ -1,12 +1,12 @@
 # Existing feature coverage map
 
-The following matrix covers every statically named button and select in the verified `index.html` (132 buttons + 47 selects). The 44 JavaScript-module coverage independently covers dynamic controls, state and non-UI paths at the module level. This is a routing inventory, not evidence that each control has a passing browser test. Input fields, canvas gestures and generated buttons are covered by their owning feature lane, not counted as static buttons/selects.
+The following matrix covers every statically named button and select in the verified `index.html` (136 buttons + 47 selects). The 45 JavaScript-module coverage independently covers dynamic controls, state and non-UI paths at the module level. This is a routing inventory, not evidence that each control has a passing browser test. Input fields, canvas gestures and generated buttons are covered by their owning feature lane, not counted as static buttons/selects.
 
 | Feature group | Responsible lanes | Named buttons/selects |
 |---|---|---:|
 | 2D/3D navigation, project save/load, editing dialogs | production, cad-authoring, rendering | 6 |
 | Plan import, PDF resolution, DXF units and calibration | cad-authoring | 7 |
-| Grid, fit, undo, elevation reference | cad-authoring | 5 |
+| Grid, fit, undo, elevation and native reference visibility/removal | cad-authoring | 7 |
 | Sketch-based plan generation | concept-planning | 4 |
 | Speech/typed brief, layout preview and suggested spaces | concept-planning | 5 |
 | Site geocoding, elevation-grid size/interval, flat site and reset | site-solar | 6 |
@@ -15,7 +15,7 @@ The following matrix covers every statically named button and select in the veri
 | Electrical and drainage assistants, clear and schedules | building-services | 4 |
 | Parking modules, angles, flow and sides | parking | 5 |
 | Regional settings and jurisdictional guidance | production, building-services, site-solar | 1 |
-| DXF export | cad-authoring, documentation | 1 |
+| DXF plan/reference export and reference inventory | cad-authoring, documentation | 3 |
 | GLB output | rendering, documentation | 1 |
 | IFC export and lineage reset | bim-exchange | 2 |
 | IFC inventory and JSON report | bim-exchange, bim-intelligence | 3 |
@@ -35,6 +35,6 @@ The following matrix covers every statically named button and select in the veri
 | Seeded evolution ledger, preview and apply | research, parking | 5 |
 | Project research notes, local handoffs and evidence exports | research | 9 |
 
-Total: **30 feature groups, 179 named controls, 14 engineering lanes**.
+Total: **30 feature groups, 183 named controls, 14 engineering lanes**.
 
 Use `npm run skill:belt -- --control ifcLighting` to find the render lane plus shared production assurance.

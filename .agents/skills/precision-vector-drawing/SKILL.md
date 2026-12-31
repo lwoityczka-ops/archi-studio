@@ -13,9 +13,9 @@ Run Spec Kit (specify → plan → tasks → implement). Check the active spec, 
 
 | Existing area | Read before changes | Current boundary |
 |---|---|---|
-| DXF/PDF import | `js/importers.js` | straight wall segments; arcs tessellated, bulges flattened with a warning; PDF is a raster underlay |
+| DXF/PDF import | `js/importers.js`, `js/native-cad.js` | legacy wall segments (lossy), separate analytic supported 2D native reference; PDF is a raster underlay |
 | 2D authoring | `js/app.js` | metre-based straight walls and hosted openings; new primitive types need a migration/undo plan |
-| Export | `js/exporters.js` | DXF straight LINE/TEXT output; not faithful native-curve round-trip |
+| Export | `js/exporters.js`, `js/native-cad.js` | concept DXF geometry separate from analytic reference DXF in confirmed source frame; not whole-file reconstruction |
 | Sheets | `js/sheet-model.js`, `js/sheet-pdf.js`, `scripts/test-sheets.mjs` | actual paper-space vector plan; raster views NTS; fixed scale blocked for provisional input |
 | BIM | `js/bim.js`, `js/ifc-geometry.js` | concept IFC export and read-only imported mesh; raw CAD linework is not semantic BIM |
 

@@ -41,9 +41,11 @@
 
   <div class="ribbon-panel" id="ribbon-model">
     <div class="rgroup">
-      <button id="btnImport" title="Import JPG/PNG, a PDF drawing page, or editable ASCII DXF linework">📥 Import Plan</button>
+      <button id="btnImport" title="Import JPG/PNG, a PDF drawing page, or native/legacy ASCII DXF linework">📥 Import Plan</button>
       <button id="btnCalibrate" class="tool" data-tool="calibrate" title="Click two points on an imported plan, then type the real distance">📏 Calibrate</button>
       <span id="scaleBadge" class="badge">scale: not set</span>
+      <button id="btnNativeVisibility" disabled title="Show or hide the CAD reference (2D only)">Hide reference</button>
+      <button id="btnNativeRemove" disabled title="Remove only the native reference; Undo restores it">Remove reference</button>
       <button id="btnSketch" title="Hand-drawn sketch + written room dimensions → accurate CAD layout">✏️ Sketch to plan</button>
       <button id="btnVoice" title="Dictate or describe rooms, counts and positions → editable concept mock-up + missing-space suggestions">🎙 Voice to mock-up</button>
     </div>
@@ -187,6 +189,8 @@
     <div class="rgroup">
       <button id="btnExportGLB" title="3D model for Blender, Twinmotion, D5 Render, SketchUp viewers">🧊 Model .glb</button>
       <button id="btnExportDXF" title="2D plan for Archicad, Revit, AutoCAD — walls, openings, room names, metres">📐 Plan .dxf</button>
+      <button id="btnExportNative" disabled title="Export supported reference geometry only, in confirmed source units and coordinates">Reference .dxf</button>
+      <button id="btnNativeReport" disabled title="Download source fingerprint, units, original handles and omission reasons">Reference report</button>
       <button id="btnNewIFCLineage" title="Only for an independent project copy; breaks prior GlobalId matches">New IFC lineage</button>
       <button id="btnExportIFC" title="Export concept walls and openings as IFC4 in metres">BIM .ifc</button>
       <button id="btnInspectIFC" title="Inspect IFC STEP schema and entity counts locally; no geometry import">Inspect IFC</button>
@@ -768,11 +772,11 @@ Passage: 1.5 x 10</textarea>
     <div id="dxfImportOptions" style="display:none">
       <div class="row2">
         <label>Source units<select id="dxfUnit"><option value="auto">Auto ($INSUNITS)</option><option value="m">Metres</option><option value="mm">Millimetres</option><option value="cm">Centimetres</option><option value="in">Inches</option><option value="ft">Feet</option><option value="km">Kilometres</option></select></label>
-        <label>Existing geometry<select id="dxfMode"><option value="append">Append to model</option><option value="replace">Replace walls/openings</option></select></label>
+        <label>Import mode<select id="dxfMode"><option value="native">Native CAD reference (2D)</option><option value="append">Legacy: append straight walls</option><option value="replace">Legacy: replace walls/openings</option></select></label>
       </div>
       <label>Layer filter (optional, comma-separated)<input id="dxfLayerFilter" type="text" placeholder="All supported layers"></label>
       <div id="dxfSummary" class="import-summary"></div>
-      <div class="muted small">Supported: LINE, LWPOLYLINE, POLYLINE, CIRCLE and ARC. Segments become editable walls on their original layer names. Blocks, hatches and other unsupported entities are reported; text/dimensions are not converted into semantic BIM objects.</div>
+      <div class="muted small">Native mode preserves planar LINE, ARC, CIRCLE and LWPOLYLINE curves as a separate cyan reference; replaces the previous reference only. Confirm units and trace walls manually. The reference is independently positioned, not registered to existing walls, and does not appear in 3D, BIM or concept sheets. Legacy modes convert segments into walls and may flatten curves.</div>
     </div>
     <div id="importError" class="import-error" style="display:none"></div>
     <div class="dlg-btns">

@@ -18,7 +18,8 @@
         "js/app.js",
         "js/importers.js",
         "js/exporters.js",
-        "js/layoutgen.js"
+        "js/layoutgen.js",
+        "js/native-cad.js"
       ],
       "skills": [
         "precision-vector-drawing",
@@ -27,12 +28,13 @@
       "tests": [
         "test:bim",
         "test:sheets",
-        "test:precision-skill"
+        "test:precision-skill",
+        "test:native-cad"
       ],
       "requires": [
         "production"
       ],
-      "current": "Metre-based straight-wall editing, hosted doors/windows, grid and endpoint snaps, measurement, undo/save, calibrated raster PDF/image underlays, ASCII DXF as straight segments, vertical elevation references.",
+      "current": "Metre-based straight-wall editing, hosted doors/windows, grid and endpoint snaps, measurement, undo/save, calibrated raster PDF/image underlays, native planar DXF line/arc/circle/lightweight polyline reference with confirmed units, analytic display, source-frame export, legacy lossy wall import and vertical elevation references.",
       "boundary": "No true native arc editor, parametric curved walls, DWG/PLN/RVT parser, automatically semantic vector PDF import or construction-grade section.",
       "decision": "Read precision-vector-drawing first. Use immutable source IDs/units/frame, normalized native CAD primitives and separate view samples; preserve loss counts. Never label a raster underlay calibrated without measured reference. Do not invent BIM types, levels or opening hosts. Version saved-project changes and preview edits; keep one-step undo. Verify orientation, dimensions and source transforms before generating 3D or sheets.",
       "acceptance": [
@@ -41,7 +43,7 @@
         "Round-trip independently read native geometry and layers where supported; report unsupported entities."
       ],
       "future": [
-        "Native line/arc/circle/polycurve reference layer; robust intersections; associative dimensions and editable parametric objects."
+        "Editable analytic geometry and native CAD layers; robust intersections, registration, associative dimensions, vector reference sheets and parametric objects."
       ],
       "sources": [
         "S01",
@@ -1016,7 +1018,9 @@
         "btnGrid",
         "btnFit",
         "btnElImport",
-        "elSide"
+        "elSide",
+        "btnNativeVisibility",
+        "btnNativeRemove"
       ]
     },
     {
@@ -1137,7 +1141,9 @@
         "documentation"
       ],
       "controls": [
-        "btnExportDXF"
+        "btnExportDXF",
+        "btnExportNative",
+        "btnNativeReport"
       ]
     },
     {

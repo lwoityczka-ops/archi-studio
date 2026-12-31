@@ -13,6 +13,7 @@ import { parseSchedule, generateLayout } from './layoutgen.js';
 import { parseVoiceBrief, suggestSpaces } from './voicegen.js';
 import { buildVideoPackage, buildVideoCSV, buildVideoSRT } from './videogen.js';
 import { inspectPDF, renderPDFPage, parseDXF } from './importers.js';
+import { NATIVE_MAX_BYTES, parseNativeDXF, buildNativeDXF, validateNativeReference, nativeBounds, nativeSnapPoints, traceNativePath, nativeViewportTransform } from './native-cad.js';
 import { loadRevisionSource, compareRevisions, makeRevisionPreview, makeRevisionSheet, buildRevisionCSV, buildRevisionDXF, buildRevisionPDF } from './revisions.js';
 import { auditProject, runParkingStudy, researchCandidate, paramsLabel, buildExperimentCSV, buildResearchJSON, buildResearchReport, buildKimiHandoff } from './research.js';
 import { REGIONS, regionOf } from './regions.js';
@@ -37,6 +38,7 @@ const state = {
   planImage: null, // {dataURL,w,h}
   imgMetersPerPixel: null, // calibration; null = assume image is 12 m wide
   importMeta: null, // source format, PDF page or DXF units/layers/warnings
+  nativeReference: null, // separate analytic 2D WCS source, never semantic walls
   voiceBrief: '', // natural-language mock-up brief; audio itself is never stored
   voiceMeta: null, // parsed rooms/features and disclosed dimension assumptions
   site: null, // {address,lat,lon,size,interval,showContours,n,values,min,max}
@@ -52,21 +54,22 @@ const uid = () => nextId++;
 
 const undoStack = [];
 function snapshot() {
-  return JSON.stringify({
+  return {reference:state.nativeReference,data:JSON.stringify({
     walls: state.walls, doors: state.doors, windows: state.windows,
     rooms: state.rooms, wallHeight: state.wallHeight, wallThickness: state.wallThickness,
     imgMetersPerPixel: state.imgMetersPerPixel, planImage: state.planImage, importMeta: state.importMeta,
     voiceBrief: state.voiceBrief, voiceMeta: state.voiceMeta, parking: state.parking,
-  });
+  })};
 }
 function pushUndo() { undoStack.push(snapshot()); if (undoStack.length > 60) undoStack.shift(); }
 function undo() {
   const s = undoStack.pop();
   if (!s) { toast('Nothing to undo'); return; }
-  const d = JSON.parse(s);
-  Object.assign(state, d);
+  const d = JSON.parse(s.data),referenceChanged=state.nativeReference!==s.reference;
+  Object.assign(state, d);state.nativeReference=s.reference;if(referenceChanged)cachedNative=null;
   selection = null;
   rebuildAndRedraw(); updateProps();
+  if(referenceChanged&&!is3D)zoomFit();
 }
 
 /* ================= VIEW (2D) ================= */
@@ -111,11 +114,35 @@ function snap(p) {
       if (Math.hypot(p.x - ex, p.y - ey) < 10 / view.z) return { x: ex, y: ey };
     }
   }
+  if (state.nativeReference?.visible) {
+    let closest = null, distance = 10 / view.z;
+    for (const [x,y] of nativeCache().points) {
+      const d = Math.hypot(p.x-x,p.y+y);
+      if (d < distance) { closest = {x,y:-y}; distance = d; }
+    }
+    if (closest) return closest;
+  }
   const g = 0.05;
   return { x: Math.round(p.x / g) * g, y: Math.round(p.y / g) * g };
 }
 
 /* ================= DRAWING ================= */
+// Analytic Canvas2D arcs and lines, cached per reference object rather than
+// building a tessellated wall model or new paths on every frame.
+let cachedNative = null;
+function nativeCache() {
+  const r=state.nativeReference;
+  if(cachedNative?.reference===r)return cachedNative;
+  const path=traceNativePath(new Path2D(),r);
+  cachedNative={reference:r,path,points:nativeSnapPoints(r),bounds:nativeBounds(r)};return cachedNative;
+}
+function drawNative(dpr,W,H) {
+  if (!state.nativeReference?.visible) return;
+  ctx.save();
+  ctx.setTransform(...nativeViewportTransform(dpr,W,H,view));
+  ctx.strokeStyle='#55d7e9';ctx.lineWidth=1.35/view.z;ctx.stroke(nativeCache().path);
+  ctx.restore();
+}
 function draw() {
   const dpr = devicePixelRatio;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -132,6 +159,8 @@ function draw() {
     ctx.drawImage(im, sx(-wm / 2), sy(-hm / 2), wm * view.z, hm * view.z);
     ctx.globalAlpha = 1;
   }
+
+  drawNative(dpr,W,H);
 
   // rooms
   for (const r of state.rooms) {
@@ -286,7 +315,7 @@ function drawNorthArrow(W) {
 }
 
 function drawGrid(W, H) {
-  const step = view.z >= 40 ? 0.1 : view.z >= 12 ? 0.5 : 1;
+  const step = view.z >= 40 ? 0.1 : view.z >= 12 ? 0.5 : Math.max(1,10 ** Math.ceil(Math.log10(8/view.z)));
   ctx.lineWidth = 1;
   const x0 = Math.floor(wx(0) / step) * step, x1 = wx(W);
   const y0 = Math.floor(wy(0) / step) * step, y1 = wy(H);
@@ -548,7 +577,7 @@ canvas.addEventListener('wheel', e => {
   e.preventDefault();
   const p = evtPos(e);
   const before = { x: wx(p.x), y: wy(p.y) };
-  view.z = Math.max(2, Math.min(600, view.z * (e.deltaY < 0 ? 1.12 : 0.89)));
+  view.z = Math.max(state.nativeReference?.visible ? 0.001 : 2, Math.min(600, view.z * (e.deltaY < 0 ? 1.12 : 0.89)));
   view.cx += before.x - wx(p.x);
   view.cy += before.y - wy(p.y);
 }, { passive: false });
@@ -637,7 +666,8 @@ function updateStats() {
   document.getElementById('stats').innerHTML =
     `${state.walls.length} walls · ${total.toFixed(1)} m total<br>` +
     `${state.doors.length} doors · ${state.windows.length} windows<br>` +
-    `${state.rooms.length} rooms`;
+    `${state.rooms.length} rooms` + (state.nativeReference ? `<br>${state.nativeReference.entities.length} CAD reference entities · ${state.nativeReference.visible ? "visible" : "hidden"} · 2D only` : '');
+  syncNativeUI();
   updateBrowser();
 }
 
@@ -712,12 +742,31 @@ document.getElementById('viewcube').addEventListener('click', e => {
   setCameraView(b.dataset.cv);
 });
 
+function syncNativeUI() {
+  const r=state.nativeReference;
+  $('btnNativeVisibility').disabled=!r;
+  $('btnNativeVisibility').textContent=r?.visible===false?'Show reference':'Hide reference';
+  $('btnNativeRemove').disabled=!r;
+  $('btnExportNative').disabled=!r;
+  $('btnNativeReport').disabled=!r;
+}
+$('btnNativeVisibility').onclick=()=>{
+  if(!state.nativeReference)return;
+  // Visibility is presentation state; geometry remains immutable.
+  state.nativeReference={...state.nativeReference,visible:!state.nativeReference.visible};
+  updateProps();
+};
+$('btnNativeRemove').onclick=()=>{
+  if(!state.nativeReference)return;
+  pushUndo();state.nativeReference=null;cachedNative=null;updateProps();zoomFit();
+  toast('CAD reference removed — Undo restores it');
+};
 function updateProps() {
   document.getElementById('scaleBadge').textContent = state.importMeta?.kind === 'dxf'
-    ? `DXF: ${state.importMeta.unitLabel} → m ✓`
+    ? `DXF: ${state.importMeta.unitLabel} → m${state.importMeta.unitAssumed?' (assumed)':' ✓'}`
     : state.planImage
       ? (state.imgMetersPerPixel ? 'scale: calibrated ✓' : 'scale: assumed (calibrate!)')
-      : 'scale: not set';
+      : state.nativeReference ? `CAD ref: ${state.nativeReference.unit} → m (2D only)` : 'scale: not set';
   updateStats(); updateSelInfo();
 }
 
@@ -759,6 +808,7 @@ function zoomFit() {
   const eat = (x, y) => { minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y); };
   for (const w of state.walls) { eat(w.x1, w.y1); eat(w.x2, w.y2); }
   for (const r of state.rooms) eat(r.x, r.y);
+  if(state.nativeReference?.visible){const b=nativeCache().bounds;eat(b.minX,-b.maxY);eat(b.maxX,-b.minY);}
   if (state.planImage?.img) {
     const wm = state.planImage.w * mPerPx() / 2, hm = state.planImage.h * mPerPx() / 2;
     eat(-wm, -hm); eat(wm, hm);
@@ -766,7 +816,7 @@ function zoomFit() {
   if (!isFinite(minX)) { view.cx = 0; view.cy = 0; view.z = 60; return; }
   view.cx = (minX + maxX) / 2; view.cy = (minY + maxY) / 2;
   const W = canvas.width / devicePixelRatio, H = canvas.height / devicePixelRatio;
-  view.z = Math.max(2, Math.min(400, Math.min(W / (maxX - minX + 4), H / (maxY - minY + 4)) * 0.9));
+  view.z = Math.max(state.nativeReference?.visible ? 0.001 : 2, Math.min(400, Math.min(W / (maxX - minX + 4), H / (maxY - minY + 4)) * 0.9));
 }
 document.getElementById('btnFit').onclick = zoomFit;
 
@@ -817,12 +867,18 @@ document.getElementById('btnSave').onclick = () => {
 document.getElementById('btnLoad').onclick = () => document.getElementById('fileLoad').click();
 document.getElementById('fileLoad').addEventListener('change', async e => {
   const f = e.target.files[0]; if (!f) return;
-  const d = JSON.parse(await f.text());
+  let d;
+  try {
+    d=JSON.parse(await f.text());
+    if(!d||typeof d!=='object'||Array.isArray(d))throw Error('Invalid project');
+    if(d.nativeReference!=null)validateNativeReference(d.nativeReference);
+  }catch(err){toast('Project not loaded: '+err.message);e.target.value='';return;}
   // A project load is a new undo boundary: do not mix local IDs between lineages.
   undoStack.length=0;
   for (const k of Object.keys(state)) if (k in d) state[k] = d[k];
   for(const k of ['walls','doors','windows','rooms','elevations'])if(!Array.isArray(d[k]))state[k]=[];
   if (!('importMeta' in d)) state.importMeta = null;
+  state.nativeReference=d.nativeReference??null;cachedNative=null;
   if (!('voiceBrief' in d)) state.voiceBrief = '';
   if (!('voiceMeta' in d)) state.voiceMeta = null;
   if (!('northConfirmed' in d)) state.northConfirmed = false;
@@ -836,7 +892,7 @@ document.getElementById('fileLoad').addEventListener('change', async e => {
   // The saved project is authoritative; refresh numeric/text controls before BIM export.
   for (const [id,key] of [['propName','projectName'],['propHeight','wallHeight'],['propThick','wallThickness'],['matWalls','matWalls'],['matFloor','matFloor']]) $(id).value = state[key];
   selection = null; pendingWall = null;
-  updateProps(); scheduleRebuild();
+  updateProps(); zoomFit(); scheduleRebuild();
   if (is3D) rebuild3D();
   updateSun();
   toast(migrated?'Project loaded — save the upgraded project to retain IFC revision IDs.':'Project loaded');
@@ -872,6 +928,20 @@ function refreshDXFPreview() {
   if (pendingImport?.kind !== 'dxf') return;
   importError();
   try {
+    if($('dxfMode').value==='native'){
+      const result=parseNativeDXF(pendingImport.text,{...dxfOptions(),name:pendingImport.file.name,fingerprint:pendingImport.fingerprint});
+      pendingImport.preview=result;
+      const b=nativeBounds(result),counts={};
+      for(const o of result.omissions)counts[o.reason]=(counts[o.reason]||0)+1;
+      $('dxfSummary').textContent=[
+        `Native reference: ${result.entities.length} entities · ${(b.maxX-b.minX).toFixed(2)} × ${(b.maxY-b.minY).toFixed(2)} m`,
+        `Confirmed units: ${result.unit} (${result.unitSource}); ${new Set(result.entities.map(e=>e.layer)).size} layers`,
+        `Source origin: ${result.origin.join(', ')} ${result.unit} · independently positioned`,
+        `Omitted: ${result.omissions.length}`,...Object.entries(counts).map(([reason,n])=>`⚠ ${n} × ${reason}`),
+        'Supported curves stay analytic; no walls are created or replaced.'
+      ].join('\n');
+      return;
+    }
     const result = parseDXF(pendingImport.text, dxfOptions());
     pendingImport.preview = result;
     const s = result.stats;
@@ -922,14 +992,19 @@ document.getElementById('fileImport').addEventListener('change', async e => {
       $('pdfPageInfo').textContent = `${inspected.numPages} page${inspected.numPages === 1 ? '' : 's'} found. Large sheets are automatically capped at 4096 px.`;
       $('importDlg').style.display = '';
     } else if (extension === 'dxf') {
-      pendingImport = { kind: 'dxf', file, text: await file.text(), preview: null };
+      if(file.size>NATIVE_MAX_BYTES)throw Error('DXF exceeds 8 MiB import limit');
+      const bytes=await file.arrayBuffer();
+      if(!globalThis.crypto?.subtle)throw Error('Local DXF fingerprint requires a secure context (localhost or HTTPS)');
+      const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
+      const fingerprint=Array.from(hash,b=>b.toString(16).padStart(2,'0')).join('');
+      pendingImport = {kind:'dxf',file,text:new TextDecoder().decode(bytes),fingerprint,preview:null};
       $('importTitle').textContent = '📐 Import ASCII DXF linework';
       $('importFileName').textContent = file.name;
       $('pdfImportOptions').style.display = 'none';
       $('dxfImportOptions').style.display = '';
       $('dxfUnit').value = 'auto';
       $('dxfLayerFilter').value = '';
-      $('dxfMode').value = 'append';
+      $('dxfMode').value = 'native';
       $('importDlg').style.display = '';
       refreshDXFPreview();
     } else if (file.type.startsWith('image/') || /^(jpe?g|png|gif|webp|bmp)$/.test(extension)) {
@@ -948,6 +1023,7 @@ document.getElementById('fileImport').addEventListener('change', async e => {
 });
 
 $('dxfUnit').addEventListener('change', refreshDXFPreview);
+$('dxfMode').addEventListener('change', refreshDXFPreview);
 $('dxfLayerFilter').addEventListener('change', refreshDXFPreview);
 $('btnImportCancel').onclick = closeImportDialog;
 $('btnImportConfirm').onclick = async () => {
@@ -964,6 +1040,12 @@ $('btnImportConfirm').onclick = async () => {
       await loadPlanImage();
       updateProps(); zoomFit(); setTool('calibrate');
       toast(`PDF page ${rendered.page} imported — calibrate one known dimension`);
+    } else if($('dxfMode').value==='native') {
+      const reference=parseNativeDXF(current.text,{...dxfOptions(),name:current.file.name,fingerprint:current.fingerprint});
+      pushUndo();state.nativeReference=reference;cachedNative=null;
+      if(is3D)switchTab(false);
+      updateProps();zoomFit();setTool('select');
+      toast(`Native CAD reference: ${reference.entities.length} entities · ${reference.omissions.length} omitted · model unchanged`);
     } else {
       const result = parseDXF(current.text, dxfOptions());
       pushUndo();
@@ -1089,6 +1171,20 @@ $('btnExportDXF').onclick = () => {
   toast('DXF plan downloaded — import into Archicad / Revit / AutoCAD (metres)');
 };
 
+$('btnExportNative').onclick=()=>{
+  if(!state.nativeReference)return;
+  try{
+    downloadText(buildNativeDXF(state.nativeReference),fileBase()+'_reference.dxf','application/dxf');
+    toast('Native reference DXF downloaded — supported source geometry only');
+  }catch(err){toast('Reference export failed: '+err.message);}
+};
+$('btnNativeReport').onclick=()=>{
+  if(!state.nativeReference)return;
+  const r=state.nativeReference;
+  const report={scope:'Native 2D CAD reference; not BIM, construction, full-file reconstruction or registered geometry',name:r.name,fingerprint:r.fingerprint,unit:r.unit,unitSource:r.unitSource,detectedInsunits:r.detectedInsunits,sourceOrigin:r.origin,entities:r.entities.map(({type,ordinal,handle,layer})=>({type,ordinal,handle,layer})),omissions:r.omissions};
+  downloadText(JSON.stringify(report,null,2),fileBase()+'_reference_inventory.json','application/json');
+  toast('Source and omission inventory downloaded');
+};
 $('btnExportIFC').onclick = () => {
   try {
     const ifc = buildIFC(state);

@@ -1,7 +1,7 @@
 # Chapter 11: Technical plans, presentation sheets and reliable exports
 
 ## Current project capability
-A1–A4 local multipage PDF, true-scale vector concept plan, raster 3D/IFC NTS snapshots, published schedule coverage/revision/title block, PNG/DXF/GLB and review reports.
+A1–A4 local multipage PDF, true-scale vector concept plan, raster 3D/IFC NTS snapshots, published schedule coverage/revision/title block, PNG/DXF/GLB and review reports, separate native reference DXF and omission inventory (excluded from concept sheets).
 
 **Boundary:** No real cut-derived construction elevations or sections, perfectly faithful native vector round-trip or unlimited capture; captured raster orthographic views remain NTS.
 
@@ -13,6 +13,7 @@ Establish drawing purpose, revision, view source and scale status, exact paper d
 - `js/sheet-pdf.js`
 - `js/sheet-ui.js`
 - `js/exporters.js`
+- `js/native-cad.js`
 - `js/revisions.js`
 - `js/ifc-clash-pdf.js`
 - `js/viewer3d.js`

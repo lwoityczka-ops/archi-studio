@@ -1,7 +1,7 @@
 # Chapter 1: Precision drawing and model authoring
 
 ## Current project capability
-Metre-based straight-wall editing, hosted doors/windows, grid and endpoint snaps, measurement, undo/save, calibrated raster PDF/image underlays, ASCII DXF as straight segments, vertical elevation references.
+Metre-based straight-wall editing, hosted doors/windows, grid and endpoint snaps, measurement, undo/save, calibrated raster PDF/image underlays, native analytic planar DXF reference with confirmed units, separate source-frame export and legacy lossy straight-wall import, vertical elevation references.
 
 **Boundary:** No true native arc editor, parametric curved walls, DWG/PLN/RVT parser, automatically semantic vector PDF import or construction-grade section.
 
@@ -11,6 +11,7 @@ Read precision-vector-drawing first. Use immutable source IDs/units/frame, norma
 ## Implementation entry points
 - `js/app.js`
 - `js/importers.js`
+- `js/native-cad.js`
 - `js/exporters.js`
 - `js/layoutgen.js`
 
@@ -21,10 +22,10 @@ Read existing specialised skills before modifying their responsibilities: `preci
 - Known wall/opening dimensions and rollback after invalid edit; save/reload and old-project migration.
 - Round-trip independently read native geometry and layers where supported; report unsupported entities.
 
-Relevant existing test scripts: `npm run test:bim`, `npm run test:sheets`, `npm run test:precision-skill`. These are baseline regression hooks; they are not a substitute for the new acceptance cases or a claim that every capability already has independent testing.
+Relevant existing test scripts: `npm run test:bim`, `npm run test:sheets`, `npm run test:precision-skill`, `npm run test:native-cad`. These are baseline regression hooks; they are not a substitute for the new acceptance cases or a claim that every capability already has independent testing.
 
 ## Future opportunity
-- Native line/arc/circle/polycurve reference layer; robust intersections; associative dimensions and editable parametric objects.
+- Build on the separate analytic reference: registration, editable native geometry, robust intersections, vector reference sheets, associative dimensions and editable parametric objects. Native geometry passed independent DXF readback; the browser acceptance gate remains pending.
 
 ## Research pointers
 - [Prior precision vector drawing source register](https://github.com/lwoityczka-ops/archi-studio/blob/f0e7995dd4e20367fbc8f55b18e1e3029509b3a7/.agents/skills/precision-vector-drawing/sources.md): Prior project skill, includes Autodesk DXF and Graphisoft GDL, geometry

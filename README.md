@@ -26,13 +26,16 @@ Model ribbon → **📥 Import Plan** now accepts **JPG/PNG, PDF and ASCII DXF**
 - The page becomes a plan underlay. Use **Calibrate** with one known dimension before relying on measurements; PDF import does not claim to convert PDF vectors into semantic walls.
 - Source filename, page number and render scale are saved in the project.
 
-### ASCII DXF linework
+### ASCII DXF native reference (milestone 012)
 
-- Imports **LINE, LWPOLYLINE, POLYLINE, CIRCLE and ARC** entities as editable wall segments centred on the drawing origin.
-- Reads **`$INSUNITS`** automatically for millimetres, centimetres, metres, kilometres, inches and feet; a manual unit override is available. Unitless files are explicitly marked as assumed metres.
-- Optional comma-separated **layer filter**; original layer names stay visible in the Project Browser and are preserved on DXF re-export.
-- Append to the current model or replace its walls/openings. Supported extents and unsupported-entity warnings are shown before import.
-- Circles/arcs are tessellated; polyline bulges are flattened with a warning. Blocks/INSERT, hatches, splines and other unsupported entities are skipped and reported. Explode blocks and save as **ASCII DXF** for more complete linework. Binary DXF, text dimensions and semantic BIM objects are not converted.
+- Default mode **Native CAD reference (2D)** preserves analytic LINE, ARC, CIRCLE and LWPOLYLINE including signed bulges, closing edges and planar ±Z OCS. No walls are automatically created or replaced. The reference uses its own first supported entity anchor and WCS handedness, in local metres; it is not automatically registered to existing project geometry.
+- Confirm units from supported `$INSUNITS` or explicitly select a unit override. Source filename, SHA-256, source origin, units, original handles, layer names, geometry and omission reasons persist with the project. Unitless and unsupported-unit references require a manual choice.
+- Select optional layers. The cyan reference can be hidden, removed/undone, fitted and snapped to. Export **Reference .dxf** in the original confirmed units/source frame, or **Reference report** for the source and omission inventory. Separate from **Plan .dxf**, 3D, BIM and scaled concept sheets.
+- Current scope: zero-elevation model-space 2D reference geometry; nonplanar/elevated/thick/width-bearing entities, legacy POLYLINE, annotations, blocks and unsupported entities are explicitly omitted. No arbitrary-axis transforms, native curve editing, automatic alignment, semantic conversion or whole-file reconstruction. DXF input limit 8 MiB; native parser bounds on groups/entities/edges. Browser acceptance is pending; independent DXF geometry and Node tests passed.
+
+### Legacy DXF wall import
+
+- Explicit legacy append/replace modes preserve the pre-existing straight wall segment workflow for LINE, LWPOLYLINE, POLYLINE, CIRCLE and ARC; circles/arcs are tessellated, bulges flattened with a warning. Layer filter, unit override and assumed-unit warning remain. Review the source and avoid converting reference annotations/curves into semantic walls inadvertently.
 
 Two small local fixtures, `examples/import-test.pdf` and `examples/import-test.dxf`, are included for testing page selection, units, layers and warnings.
 
@@ -285,7 +288,8 @@ This is a working presentation & concept-design tool, not a BIM authoring packag
 index.html          UI shell
 css/styles.css      theme
 js/app.js           2D plan editor, state, undo, calibration, save/load and import UI
-js/importers.js     PDF page rendering + ASCII DXF entities, units and layers
+js/importers.js     PDF page rendering + legacy ASCII DXF wall segments
+js/native-cad.js    Bounded analytic 2D DXF reference, source-coordinate export and snaps
 js/revisions.js     Old/new pixel comparison, change regions, review sheets, DXF/CSV/PDF reports
 js/research.js      Evidence audit, bounded parking evolution, research exports and Kimi handoffs
 js/voicegen.js      Local voice/text brief parser, room defaults and missing-space suggestions
@@ -302,7 +306,7 @@ The project-local [precision vector drawing skill](.agents/skills/precision-vect
 
 ## Comprehensive ArchiStudio engineering skill belt (milestone 011)
 
-Future ArchiStudio development starts with the [project-wide skill belt](.agents/skills/archistudio-skill-belt/SKILL.md) and root `AGENTS.md`. The belt integrates the existing precision geometry, architectural rendering, IFC and Archicad/Revit specialist skills, with 14 discipline chapters and 40 source/discovery references. The [feature map](docs/archistudio-skill-belt/feature-map.md) covers all 44 current application JS modules and 179 statically named buttons/selects in 30 feature groups. This is a developer knowledge and verification layer, not new runtime features.
+Future ArchiStudio development starts with the [project-wide skill belt](.agents/skills/archistudio-skill-belt/SKILL.md) and root `AGENTS.md`. The belt integrates the existing precision geometry, architectural rendering, IFC and Archicad/Revit specialist skills, with 14 discipline chapters and 40 source/discovery references. The [feature map](docs/archistudio-skill-belt/feature-map.md) covers all 45 current application JS modules and 183 statically named buttons/selects in 30 feature groups. This is a developer knowledge and verification layer, not new runtime features.
 
 ```sh
 npm run skill:belt -- --list
@@ -313,3 +317,7 @@ npm run test:skill-belt
 ```
 
 The deterministic local router includes production assurance and required cross-lanes; update the catalog when adding new controls or modules. No network, external skills installation or model mutation occurs. Read the [integrated roadmap](docs/archistudio-skill-belt/roadmap.md) and [validation evidence](docs/archistudio-skill-belt/validation.md) before upgrading capabilities. No new runtime dependency, paid AI service or copyrighted book content is bundled.
+
+## Native vector reference (milestone 012)
+
+Run `npm run test:native-cad` and see [native vector verification and remaining gates](docs/native-vector-reference-validation.md). The separate analytic reference is the first runtime geometry foundation; not a native arc authoring engine or increased rendering fidelity.
