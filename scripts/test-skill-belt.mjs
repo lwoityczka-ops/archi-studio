@@ -104,3 +104,10 @@ test('manifest corruption fails closed for cycles, unsafe paths and inconsistent
   copy.lanes[0]=null;
   assert.deepEqual(validateBelt(copy,root),['invalid belt schema']);
 });
+
+test('room programme routes every new concept, research and BIM evidence lane',()=>{
+ const selection=resolveBelt(manifest,{control:'btnProgrammeOpen'});
+ for(const id of ['concept-planning','research','bim-intelligence','production'])assert.ok(ids(selection).includes(id),id);
+ assert.ok(selection.some(l=>l.skills.includes('architectural-room-programme')));
+ assert.ok(ids(resolveBelt(manifest,{topic:'adjacency diagram'})).includes('concept-planning'));
+});

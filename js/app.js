@@ -2,6 +2,8 @@
 import { init3D, setProject, rebuild3D, tick3D, setMode, setPreset, setSunTime, setSeason, setQuality, setConceptStudio, getConceptRenderStatus, screenshot3D, capture3D, resize3D, getSunDebug, setCameraView, exportGLB, setCleanView } from './viewer3d.js';
 import { studioSettings } from './concept-render-profiles.js';
 import { normalizeBrief } from './precedent-intelligence.js';
+import { blankProgramme, normalizeProgramme } from './room-programme.js';
+import { initRoomProgramme } from './room-programme-ui.js';
 import { initPrecedentStudio } from './precedent-ui.js';
 import { createIFCLineage, validLineage, nextProjectId } from './ifc-identity.js';
 import { initIFCRevisionReview } from './ifc-revision-ui.js';
@@ -52,6 +54,7 @@ const state = {
   services: { electrical: { items: [], visible: true }, drainage: { items: [], lines: [], visible: true } },
   parking: null, // commercial parking layout from autoParking()
   research: { run: null, notes: [] }, // local experiment ledger + shared decisions; saved with the project
+  roomProgramme: blankProgramme(), // explicit planning assumptions, independent of geometry
   clientBrief: normalizeBrief(), // sector-specific local briefing decisions, selected precedent snapshots
 };
 let nextId = 1;
@@ -607,6 +610,7 @@ canvas.addEventListener('dblclick', e => {
 /* ================= KEYBOARD ================= */
 addEventListener('keydown', e => {
   if (document.getElementById('precedentDlg').open) return;
+  if (document.getElementById('programmeDlg').open) return;
   if (document.getElementById('dlg').style.display !== 'none') return;
   if (document.getElementById('sketchDlg').style.display !== 'none') return;
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
@@ -891,6 +895,9 @@ document.getElementById('fileLoad').addEventListener('change', async e => {
   if (!('importMeta' in d)) state.importMeta = null;
   state.nativeReference=d.nativeReference??null;cachedNative=null;
   state.renderStudio=studioSettings(d.renderStudio);syncConceptControls();
+  state.roomProgramme=normalizeProgramme(d.roomProgramme);
+  if (!$('programmeSketchNotice').hidden) $('roomSchedule').value=$('roomSchedule').defaultValue;
+  $('programmeSketchNotice').hidden=true;
   state.clientBrief=normalizeBrief(d.clientBrief); // old or different projects never inherit another client's answers
   if (!('voiceBrief' in d)) state.voiceBrief = '';
   if (!('voiceMeta' in d)) state.voiceMeta = null;
@@ -1411,6 +1418,7 @@ $('btnGenLayout').onclick = () => {
   const { rooms, errors } = parseSchedule($('roomSchedule').value);
   if (errors.length) { toast('Could not read: "' + errors[0] + '" — use e.g. Room 1: 4 x 5'); return; }
   if (!rooms.length) { toast('Add at least one room with dimensions'); return; }
+  if (!$('programmeSketchNotice').hidden && !confirm('Replace the current drawing with a generic corridor concept? The adjacency diagram is not applied. You can undo the change.')) return;
   const gen = generateLayout(rooms, nextId);
   if (!gen.walls.length) { toast('Nothing to generate — check the schedule'); return; }
 
@@ -1424,6 +1432,7 @@ $('btnGenLayout').onclick = () => {
   selection = null;
 
   $('sketchDlg').style.display = 'none';
+  $('programmeSketchNotice').hidden=true;
   if (is3D) switchTab(false);
   zoomFit();
   updateProps();
@@ -2090,6 +2099,13 @@ function syncSiteUI() {
 }
 
 /* ================= BOOT ================= */
+initRoomProgramme({getProgramme:()=>state.roomProgramme,setProgramme:p=>{state.roomProgramme=p;},getBrief:()=>state.clientBrief,downloadText,onSketchSchedule:text=>{
+  if (!confirm('Replace the existing Sketch to Plan draft with this programme? No drawing changes yet.')) return false;
+  $('roomSchedule').value=text;
+  $('programmeSketchNotice').hidden=false;
+  $('sketchDlg').style.display='';
+  return true;
+}});
 initPrecedentStudio({getBrief:()=>state.clientBrief,setBrief:b=>{state.clientBrief=b;},downloadText});
 setTool('select');
 init3D(document.getElementById('view3d'));

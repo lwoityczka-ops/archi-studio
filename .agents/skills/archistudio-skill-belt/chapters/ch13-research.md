@@ -32,3 +32,5 @@ Relevant existing test scripts: `npm run test:precedent`, `npm run test:research
 ## Research pointers
 - [karpathy/autoresearch](https://github.com/karpathy/autoresearch): Already documented method inspiration; controlled score/ledger, no runtime added
 - [GitHub Spec Kit](https://github.com/github/spec-kit): Previously reviewed templates; use project workflow without installing new CLI
+
+The room programme uses reviewed brief source snapshots and explicitly entered counts, areas and relationships. Do not copy precedent dimensions, infer approval or publish client data to the research agent. See architectural-room-programme.

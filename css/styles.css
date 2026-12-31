@@ -514,3 +514,19 @@ button:disabled { opacity: .55; cursor: wait; }
  .precedent-header h2 { font-size:20px; }
  .precedent-navigation button { flex:1 1 120px; }
 }
+
+/* Room programme — reuse the established studio dialog palette. */
+.programme-dialog [hidden] { display:none !important; }
+.programme-sector { max-width:330px; margin:10px 0; }
+.programme-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr)); align-items:end; gap:10px; margin:12px 0; }
+.programme-card { margin:12px 0; padding:14px; border:1px solid var(--line); border-radius:8px; background:var(--bg); }
+.programme-card-head,.programme-relation-row { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+.programme-card-head h3 { margin:0; overflow-wrap:anywhere; }
+.programme-relation-row { border-bottom:1px solid var(--line); padding:10px 0; }
+.programme-relation-row div { overflow-wrap:anywhere; }
+.programme-dialog .programme-error { color:#ffc281; font-weight:600; }
+.programme-source { font-weight:600; overflow-wrap:anywhere; }
+.programme-diagram-wrap { overflow:auto; background:#fff; border-radius:8px; margin:12px 0; }
+.programme-diagram-wrap img { display:block; width:100%; min-width:560px; height:auto; }
+.programme-dialog button[aria-pressed="true"] { border-color:#8aaff0; background:#294469; }
+@media(max-width:600px){.programme-card-head,.programme-relation-row{flex-wrap:wrap}.programme-grid{grid-template-columns:1fr}}

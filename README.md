@@ -310,7 +310,7 @@ The project-local [precision vector drawing skill](.agents/skills/precision-vect
 
 ## Comprehensive ArchiStudio engineering skill belt (milestone 011)
 
-Future ArchiStudio development starts with the [project-wide skill belt](.agents/skills/archistudio-skill-belt/SKILL.md) and root `AGENTS.md`. The belt integrates the existing precision geometry, architectural rendering, IFC and Archicad/Revit specialist skills, with 14 discipline chapters and 46 source/discovery references. The [feature map](docs/archistudio-skill-belt/feature-map.md) covers all 50 current application JS modules and 201 statically named buttons/selects in 31 feature groups. This is a developer knowledge and verification layer, not new runtime features.
+Future ArchiStudio development starts with the [project-wide skill belt](.agents/skills/archistudio-skill-belt/SKILL.md) and root `AGENTS.md`. The belt integrates the existing precision geometry, architectural rendering, IFC and Archicad/Revit specialist skills, with 14 discipline chapters and 46 source/discovery references. The [feature map](docs/archistudio-skill-belt/feature-map.md) covers all 52 current application JS modules and 222 statically named buttons/selects in 32 feature groups. This is a developer knowledge and verification layer, not new runtime features.
 
 ```sh
 npm run skill:belt -- --list
@@ -329,3 +329,6 @@ Run `npm run test:native-cad` and see [native vector verification and remaining 
 
 ### Precedents & Client Brief (014 candidate)
 Open **Research → Precedents & Client Brief** to browse 22 curated award recipients across 14 sectors, view original design observations and add transferable lessons to your project. Each sector starts with cross-sector and typology-specific briefing and measurement prompts; healthcare starts at 77 and reaches 86 with all four seeded healthcare cases. Record decisions, reasons for exclusions, and optional quantities with a unit and source/target basis. Save the project to retain sector workspaces and selected source snapshots. Export a readable client brief, CSV scope register or JSON evidence package. This is not a measured or certified BOQ, a design/clinical approval, a complete statutory checklist or a source of transferable plans. The catalogue update view accepts explicitly reviewed additive public-source JSON. See [validation and update schema](docs/precedent-intelligence-validation.md).
+
+### Room programme and adjacency
+Research → **Room Programme & Adjacency**. Select relevant original sector prompts or manual spaces, link client briefing requirements, and explicitly record counts, dimensions or per-unit areas with bases. Source changes and excluded/missing requirements remain visible. Compare abstract room-type relationship diagrams, download vector SVG and CSV/JSON/TXT handoffs, and preview a reviewed dimensional indoor schedule in Sketch to Plan. No measured BIM, GFA, physical adjacency or compliance is claimed. See [validation](docs/room-programme-validation.md).

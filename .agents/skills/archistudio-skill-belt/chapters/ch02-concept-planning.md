@@ -29,3 +29,6 @@ Relevant existing test scripts: `npm run test:research`, `npm run test:bim`. The
 - [MDN SpeechRecognition](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition): Browser support and online-recognition privacy
 - [South African National Building Regulations Act](https://www.gov.za/documents/national-building-regulations-and-building-standards-act-16-apr-2015-1302): Jurisdiction information; not SANS text or compliance proof
 - [A BIM Professional’s Guide to Learning Archicad](https://subscription.packtpub.com/book/business-and-other/9781803246574/pref/preflvl1sec01/preface): Book catalog/preface only; BIM project workflows
+
+## Room programme and adjacency (015)
+Read architectural-room-programme. Sector prompts are optional; counts and area bases explicitly recorded. Source state is visible and reviewed before Sketch to Plan; compare abstract preference diagrams, not a floor plan. Test with test:programme. Actual published IFC space quantity linkage remains future work.

@@ -61,20 +61,27 @@
         "sketch to plan",
         "room schedule",
         "concept layout",
-        "space planning"
+        "space planning",
+        "room programme",
+        "adjacency diagram",
+        "space schedule"
       ],
       "files": [
         "js/layoutgen.js",
         "js/voicegen.js",
-        "js/app.js"
+        "js/app.js",
+        "js/room-programme.js",
+        "js/room-programme-ui.js"
       ],
       "skills": [
-        "precision-vector-drawing"
+        "precision-vector-drawing",
+        "architectural-room-programme"
       ],
       "tests": [
         "test:research",
         "test:bim",
-        "test:precedent"
+        "test:precedent",
+        "test:programme"
       ],
       "requires": [
         "production"
@@ -85,10 +92,12 @@
       "acceptance": [
         "Explicit dimension, decimal comma, number word and unsupported ambiguity fixtures.",
         "No destructive apply before confirmation; one-step undo and unchanged model on invalid input.",
-        "Microphone denied/offline typed fallback; no saved audio; inspect room connectivity and labelled assumptions."
+        "Microphone denied/offline typed fallback; no saved audio; inspect room connectivity and labelled assumptions.",
+        "Keep room-type assumptions, source evidence and actual geometry distinct; review drift and do not infer counts or physical adjacency."
       ],
       "future": [
-        "Adjacency graphs, constrained layout alternatives, accessible circulation analysis with qualified review."
+        "Adjacency graphs, constrained layout alternatives, accessible circulation analysis with qualified review.",
+        "Read-only mapping from accepted room types to measured model space quantities with explicit coverage and reconciliation."
       ],
       "sources": [
         "S04",
@@ -375,17 +384,21 @@
         "js/ifc-schedule.js",
         "js/ifc-spatial.js",
         "js/ifc-viewer.js",
-        "js/sheet-model.js"
+        "js/sheet-model.js",
+        "js/room-programme.js",
+        "js/room-programme-ui.js"
       ],
       "skills": [
         "openbim-exchange",
-        "archicad-revit-workflow"
+        "archicad-revit-workflow",
+        "architectural-room-programme"
       ],
       "tests": [
         "test:ifc-intelligence",
         "test:ifc-navigation",
         "test:sheets",
-        "test:precedent"
+        "test:precedent",
+        "test:programme"
       ],
       "requires": [
         "bim-exchange",
@@ -397,10 +410,12 @@
       "acceptance": [
         "Known source-set, occurrence/type and SI/conversion cases; ambiguous unit/group/coverage tests.",
         "Visibility/storey filters and duplicate IDs; no clipping-dependent quantity renormalization.",
-        "Check CSV formula-injection protection, PDF source/scope/coverage and independent semantic extraction."
+        "Check CSV formula-injection protection, PDF source/scope/coverage and independent semantic extraction.",
+        "Keep room-type assumptions, source evidence and actual geometry distinct; review drift and do not infer counts or physical adjacency."
       ],
       "future": [
-        "Independent IDS checking, audited derived quantities, schedule comparison and controlled export to professional quantity workflows."
+        "Independent IDS checking, audited derived quantities, schedule comparison and controlled export to professional quantity workflows.",
+        "Read-only mapping from accepted room types to measured model space quantities with explicit coverage and reconciliation."
       ],
       "sources": [
         "S21",
@@ -648,16 +663,20 @@
         "js/exporters.js",
         "js/precedent-catalog.js",
         "js/precedent-intelligence.js",
-        "js/precedent-ui.js"
+        "js/precedent-ui.js",
+        "js/room-programme.js",
+        "js/room-programme-ui.js"
       ],
       "skills": [
         "precision-vector-drawing",
         "openbim-exchange",
-        "architectural-precedent-intelligence"
+        "architectural-precedent-intelligence",
+        "architectural-room-programme"
       ],
       "tests": [
         "test:research",
-        "test:precedent"
+        "test:precedent",
+        "test:programme"
       ],
       "requires": [
         "production"
@@ -670,11 +689,13 @@
         "Missing evidence and unknown score constraints stated; no silent status change or unjustified optimum.",
         "Export provenance, sanitized CSV and no private source/address by default; traceable role handoffs.",
         "Sector coverage, unique row identities, source snapshots, justified exclusions and recorded decisions, no quantity without basis, no automatic model mutation.",
-        "Candidate pack bounds and source domain validation, deduplication, explicit review, CSV safety and old-project isolation."
+        "Candidate pack bounds and source domain validation, deduplication, explicit review, CSV safety and old-project isolation.",
+        "Keep room-type assumptions, source evidence and actual geometry distinct; review drift and do not infer counts or physical adjacency."
       ],
       "future": [
         "Multi-objective constrained experiments with measured boundaries, benchmark historic cohorts, user-reviewed improvements.",
-        "Professionally reviewed deeper typology profiles, measured BIM quantity linkage and reviewed correction/version history."
+        "Professionally reviewed deeper typology profiles, measured BIM quantity linkage and reviewed correction/version history.",
+        "Read-only mapping from accepted room types to measured model space quantities with explicit coverage and reconciliation."
       ],
       "sources": [
         "S31",
@@ -1529,6 +1550,38 @@
         "btnPrecedentText",
         "btnPrecedentCSV",
         "btnPrecedentJSON"
+      ]
+    },
+    {
+      "id": "room-programme-adjacency",
+      "title": "Traceable room programme, conceptual adjacency comparison, and explicit sketch handoff",
+      "lanes": [
+        "concept-planning",
+        "research",
+        "bim-intelligence"
+      ],
+      "controls": [
+        "btnProgrammeOpen",
+        "btnProgrammeClose",
+        "programmeSector",
+        "btnProgrammeRooms",
+        "btnProgrammeAdjacency",
+        "programmeTemplate",
+        "btnProgrammeAddTemplate",
+        "programmeCustomScope",
+        "programmeCustomSource",
+        "btnProgrammeCustom",
+        "btnProgrammeAllowance",
+        "programmeRelationA",
+        "programmeRelationB",
+        "programmeRelationKind",
+        "programmeRelationWeight",
+        "btnProgrammeRelation",
+        "btnProgrammeCSV",
+        "btnProgrammeJSON",
+        "btnProgrammeText",
+        "btnProgrammeSVG",
+        "btnProgrammeSketch"
       ]
     }
   ]

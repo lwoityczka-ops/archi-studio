@@ -179,6 +179,7 @@
     <div class="rgroup">
       <button id="btnResearch" title="Audit project evidence, evolve measurable parking options and create reusable Kimi research handoffs">🧭 Research &amp; Evolution Studio</button>
       <button id="btnPrecedentOpen" title="Browse award recipients and build a sourced client briefing and scope register">Precedents &amp; Client Brief</button>
+      <button id="btnProgrammeOpen" title="Prepare a traceable space schedule and conceptual relationship diagrams">Room Programme &amp; Adjacency</button>
     </div>
     <div class="rgroup"><span class="badge">Evidence audit · bounded keep/discard experiments · shared knowledge · graded role handoffs</span></div>
     <span class="badge">Local &amp; private · model unchanged until you apply an option · concept screening only</span>
@@ -534,6 +535,7 @@
     </div>
     <button id="btnSketchImage">📥 Import sketch image (optional)</button>
     <label class="muted">Room schedule (name: width x length, metres)</label>
+    <p id="programmeSketchNotice" class="precedent-callout" hidden>Room programme draft: this generator does not implement the adjacency diagram. It creates a generic corridor layout and replaces the current drawing only when you confirm Generate.</p>
     <textarea id="roomSchedule" rows="8" spellcheck="false">Room 1: 4 x 5
 Room 2: 3.5 x 4
 Boardroom: 6 x 8
@@ -796,6 +798,53 @@ Passage: 1.5 x 10</textarea>
 </div>
 
 <!-- Local architectural precedents and client briefing -->
+<dialog id="programmeDlg" aria-labelledby="programmeTitle" class="precedent-dialog programme-dialog">
+  <header class="precedent-header"><div><h2 id="programmeTitle">Room programme &amp; adjacency</h2><p>Translate client decisions into a traceable spatial brief. Establish counts and areas before drawing.</p></div><button id="btnProgrammeClose" type="button">Close</button></header>
+  <label class="precedent-field programme-sector"><span>Project sector</span><select id="programmeSector"></select></label>
+  <div id="programmeMetrics" class="precedent-metrics" aria-live="polite"></div>
+  <nav class="precedent-navigation"><button id="btnProgrammeRooms" type="button">Space schedule</button><button id="btnProgrammeAdjacency" type="button">Relationships &amp; diagrams</button></nav>
+  <p id="programmeStatus" role="status" aria-live="polite"></p>
+  <section id="programmeRooms" class="precedent-panel">
+    <div class="precedent-callout">Catalogue prompts are not prescribed room standards. Confirm the client’s brief, add only relevant space types, and enter explicit count and area bases. Blank means unknown. Avoid overlapping areas or counting nested spaces twice.</div>
+    <div class="programme-grid">
+      <label class="precedent-field"><span>Suggested room / space type</span><select id="programmeTemplate"></select></label>
+      <button id="btnProgrammeAddTemplate" type="button">Add selected type</button>
+    </div>
+    <details><summary>Add custom space</summary><form id="programmeCustomForm" class="programme-grid">
+      <label class="precedent-field"><span>Name</span><input id="programmeCustomName" required maxlength="100"></label>
+      <label class="precedent-field"><span>Zone</span><input id="programmeCustomZone" required maxlength="80"></label>
+      <label class="precedent-field"><span>Scope</span><select id="programmeCustomScope"><option value="indoor">Indoor</option><option value="external">External</option></select></label>
+      <label class="precedent-field"><span>Link client requirement (optional)</span><select id="programmeCustomSource"></select></label>
+      <button id="btnProgrammeCustom" type="submit">Add custom space</button>
+    </form></details>
+    <div id="programmeRoomList"></div>
+    <details><summary>Optional extra indoor area scenario</summary><form id="programmeAllowanceForm" class="programme-grid">
+      <label class="precedent-field"><span>Extra percentage (blank clears)</span><input id="programmeAllowancePercent" type="number" min="0" max="200" step="any"></label>
+      <label class="precedent-field"><span>Explicit planning basis</span><input id="programmeAllowanceBasis" maxlength="500"></label>
+      <button id="btnProgrammeAllowance" type="submit">Record scenario</button>
+      <p class="precedent-meta">Only calculated when every space has known count and area, and all are indoor. Not gross building area.</p>
+    </form></details>
+  </section>
+  <section id="programmeAdjacency" class="precedent-panel" hidden>
+    <div class="precedent-callout">Grid slots represent room types, not room instances or dimensions. Near = up to 1 step; separate = at least 3 steps. This is not an egress, access, clinical safety or layout validation.</div>
+    <form id="programmeRelationForm" class="programme-grid">
+      <label class="precedent-field"><span>First space</span><select id="programmeRelationA" required></select></label>
+      <label class="precedent-field"><span>Second space</span><select id="programmeRelationB" required></select></label>
+      <label class="precedent-field"><span>Preference</span><select id="programmeRelationKind"><option value="near">Near</option><option value="separate">Separate</option></select></label>
+      <label class="precedent-field"><span>Priority</span><select id="programmeRelationWeight"><option value="1">1 — Low</option><option value="2">2 — Medium</option><option value="3">3 — High</option></select></label>
+      <label class="precedent-field"><span>Reason / review question</span><input id="programmeRelationReason" required maxlength="500"></label>
+      <button id="btnProgrammeRelation" type="submit">Record relationship</button>
+    </form>
+    <div id="programmeSuggestions"></div>
+    <p id="programmeScore"></p>
+    <div class="programme-diagram-wrap"><img id="programmeDiagram" alt="Not-to-scale comparison of abstract room relationships"></div>
+    <div id="programmeRelationList"></div>
+  </section>
+  <footer class="precedent-footer"><div class="precedent-export"><strong>Planning handoff</strong>
+    <button id="btnProgrammeCSV" type="button">Room schedule .csv</button><button id="btnProgrammeJSON" type="button">Evidence .json</button><button id="btnProgrammeText" type="button">Client review .txt</button><button id="btnProgrammeSVG" type="button">Vector diagram .svg</button><button id="btnProgrammeSketch" type="button">Preview in Sketch to Plan</button>
+  </div><p class="precedent-meta">Record each edit before leaving the form. Project → Save retains the sector programme. Review any personal details before exporting. The sketch preview requires an explicit, reviewed dimensional schedule; no geometry changes during this handoff.</p></footer>
+</dialog>
+
 <dialog id="precedentDlg" aria-labelledby="precedentTitle" class="precedent-dialog">
   <header class="precedent-header">
     <div><h2 id="precedentTitle">Precedents &amp; Client Brief</h2><p>Explore recognised architecture. Translate design lessons into your own project requirements.</p></div>

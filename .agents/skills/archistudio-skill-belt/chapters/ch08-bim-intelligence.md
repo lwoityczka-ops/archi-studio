@@ -32,3 +32,5 @@ Relevant existing test scripts: `npm run test:ifc-intelligence`, `npm run test:i
 - [buildingSMART IFC 4.3 geometric model](https://standards.buildingsmart.org/IFC/RELEASE/IFC4_3/HTML/ifcgeometricmodelresource/content.html): Official geometry and topology; match selected schema
 - [IfcOpenShell geometry processing](https://docs.ifcopenshell.org/ifcopenshell-cpp/geometry_processing.html): Independent tool reference; upstream README declares LGPL ecosystem, component licence review
 - [buildingSMART IDS](https://www.buildingsmart.org/Standards/Bsi-Standards/Information-Delivery-Specification-Ids/): Official model-information requirements standard; no current runtime implementation
+
+Room programme schedule quantities are user planning assumptions; never combine them silently with published IFC quantities. See architectural-room-programme.
