@@ -3,11 +3,13 @@ import * as THREE from 'three';
 import { OrbitControls } from '../lib/OrbitControls.js';
 import { PointerLockControls } from '../lib/PointerLockControls.js';
 import { GLTFExporter } from '../lib/exporters/GLTFExporter.js';
+import {RenderBenchmark} from './render-benchmark.js';
+import { buildConceptShell,conceptPlanBounds } from './concept-shell.js';
 import { buildSiteObject } from './site.js';
 import { SEASONS, solarPosition } from './solar.js';
 import { regionOf } from './regions.js';
-import { screenshotRatio, openingDetail } from './renderprofiles.js';
-import { classicMaterialProfile, materialProfile, metricBoxUV, studioSettings, CONCEPT_MOOD, conceptShadowFrame, livePixelRatio, renderCallStats } from './concept-render-profiles.js';
+import { screenshotRatio } from './renderprofiles.js';
+import { studioSettings, CONCEPT_MOOD, conceptShadowFrame, livePixelRatio, renderCallStats } from './concept-render-profiles.js';
 import { ConceptSurfaceSet, applyDetailFinish, classicExportMaterial } from './concept-surface-renderer.js';
 import { ENV_WIDTH, ENV_HEIGHT, environmentPixels } from './ifc-render-studio.js';
 
@@ -19,6 +21,7 @@ let conceptStudio=studioSettings(),conceptWallMat=null,conceptFrameMat=null,conc
 const conceptSurfaces=new ConceptSurfaceSet();
 const otherReflectionBase=new WeakMap();
 let reflectionTarget=null,reflectionFailed=false,shadowStatus={enabled:false,reason:'draft quality'};
+let activeBenchmark=null;
 let frameSamples=[],lastInfo={calls:0,triangles:0},deviceLimits=null;
 let siteGroup = null, siteSig = '';
 let compassGroup = null, sunPathGroup = null, elevGroup = null, servicesGroup = null, parkingGroup = null;
@@ -80,6 +83,7 @@ export function init3D(container) {
 
 export function resize3D() {
   if (!renderer||screenshotBusy) return;
+  activeBenchmark?.cancel();
   const container = renderer.domElement.parentElement;
   const w = container.clientWidth, h = container.clientHeight;
   if (!w || !h) return;
@@ -92,6 +96,7 @@ export function resize3D() {
 export function setProject(p) { project = p; }
 
 export function setMode(m) {
+  activeBenchmark?.cancel();
   mode = m;
   if (ceilingMesh) ceilingMesh.visible = (m === 'walk');
   if (m === 'walk') {
@@ -105,26 +110,36 @@ export function setMode(m) {
   }
 }
 
-export function setQuality(q) { quality = q==='high'?'high':'draft';frameSamples=[];applyEnvironment(false); }
-export function setPreset(name) { preset = Object.hasOwn(PRESETS,name)?name:'day';frameSamples=[];applyEnvironment(false); }
+export function setQuality(q) { activeBenchmark?.cancel();quality = q==='high'?'high':'draft';frameSamples=[];applyEnvironment(false); }
+export function setPreset(name) { activeBenchmark?.cancel();preset = Object.hasOwn(PRESETS,name)?name:'day';frameSamples=[];applyEnvironment(false); }
 export function setConceptStudio(next) {
+  activeBenchmark?.cancel();
   const updated=studioSettings(next),lookChanged=updated.look!==conceptStudio.look;
   conceptStudio=updated;frameSamples=[];
   if(renderer&&!lookChanged){renderer.toneMappingExposure=(PRESETS[preset]||PRESETS.day).exp*2**conceptStudio.exposure;return;}
   applyEnvironment(false);
 }
+export function benchmarkConceptRender(){
+  if(!renderer||!camera)throw Error('Open the concept 3D viewport first.');
+  if(activeBenchmark&&!activeBenchmark.done)throw Error('A render benchmark is already running.');
+  const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');
+  const device={renderer:debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER),vendor:debug?gl.getParameter(debug.UNMASKED_VENDOR_WEBGL):gl.getParameter(gl.VENDOR),version:gl.getParameter(gl.VERSION),framebuffer:[renderer.domElement.width,renderer.domElement.height],limits:{...deviceLimits}};
+  const initial=getConceptRenderStatus(),bench=new RenderBenchmark(gl);activeBenchmark=bench;
+  return bench.result.then(timing=>({...timing,device,before:initial,after:getConceptRenderStatus()}));
+}
 export function getConceptRenderStatus(){
   return {...conceptStudio,quality,preset,...conceptSurfaces.status(),reflections:!!scene?.environment,reflectionFallback:reflectionFailed,
     shadow:{...shadowStatus},cpu:renderCallStats(frameSamples),...lastInfo,
-    pixelRatio:renderer?.getPixelRatio()??1,
+    pixelRatio:renderer?.getPixelRatio()??1, memory:renderer?{geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures}:null,
     camera:camera?{position:camera.position.toArray(),quaternion:camera.quaternion.toArray(),target:orbit.target.toArray()}:null};
 }
 export function setCleanView(on) {
-  cleanView = Boolean(on);
+  activeBenchmark?.cancel();cleanView = Boolean(on);
   for (const g of [roomGroup, compassGroup, sunPathGroup]) if (g) g.visible = !cleanView;
 }
 /* ---------- viewcube: preset camera views ---------- */
 export function setCameraView(key) {
+  activeBenchmark?.cancel();
   const b = planBounds();
   const cx = (b.minX + b.maxX) / 2, cz = -(b.minY + b.maxY) / 2;
   const size = Math.max(b.maxX - b.minX, b.maxY - b.minY, 8);
@@ -142,8 +157,8 @@ export function setCameraView(key) {
   orbit.update();
 }
 
-export function setSunTime(hours) { sunHours = hours; applyEnvironment(); }
-export function setSeason(key) { season = key; applyEnvironment(); }
+export function setSunTime(hours) { activeBenchmark?.cancel();sunHours = hours; applyEnvironment(); }
+export function setSeason(key) { activeBenchmark?.cancel();season = key; applyEnvironment(); }
 
 function siteLatLon() {
   if (project?.site) return { lat: project.site.lat, lon: project.site.lon };
@@ -163,21 +178,12 @@ function boundsCenter() {
   return new THREE.Vector3((b.minX + b.maxX) / 2, 1.6, -(b.minY + b.maxY) / 2);
 }
 
-function planBounds() {
-  let minX = 0, minY = 0, maxX = 10, maxY = 8;
-  if (project && project.walls.length) {
-    minX = Infinity; minY = Infinity; maxX = -Infinity; maxY = -Infinity;
-    for (const w of project.walls) {
-      minX = Math.min(minX, w.x1, w.x2); maxX = Math.max(maxX, w.x1, w.x2);
-      minY = Math.min(minY, w.y1, w.y2); maxY = Math.max(maxY, w.y1, w.y2);
-    }
-  }
-  return { minX, minY, maxX, maxY };
-}
+function planBounds() { return conceptPlanBounds(project); }
 
 /* ---------- build / rebuild geometry ---------- */
 export function rebuild3D() {
   if (!project) return;
+  activeBenchmark?.cancel();
   conceptSurfaces.detach();
   conceptWallMat=conceptFrameMat=conceptGlassMat=null;
   frameSamples=[];
@@ -188,111 +194,10 @@ export function rebuild3D() {
   if (floorMesh) { scene.remove(floorMesh); floorMesh.geometry.dispose(); floorMesh.material.dispose(); }
   if (ceilingMesh) { scene.remove(ceilingMesh); ceilingMesh.geometry.dispose(); ceilingMesh.material.dispose(); }
 
-  const H = project.wallHeight, T = project.wallThickness;
-  const b = planBounds();
-  const W = Math.max(4, b.maxX - b.minX + 4), D = Math.max(4, b.maxY - b.minY + 4);
-  const cx = (b.minX + b.maxX) / 2, cy = (b.minY + b.maxY) / 2;
-
-  // floor + ceiling
-  const fm = classicMaterialProfile('floor',project.matFloor);
-  floorMesh = new THREE.Mesh(
-    metricBoxUV(new THREE.BoxGeometry(W,0.1,D),materialProfile('floor',project.matFloor).period,{x:cx-W/2,y:-.1,depth:-cy-D/2}),
-    new THREE.MeshStandardMaterial({ color: fm.color, roughness: fm.roughness, metalness: fm.metalness })
-  );
-  floorMesh.position.set(cx, -0.05, -cy);
-  floorMesh.receiveShadow = true;
-  scene.add(floorMesh);
-
-  ceilingMesh = new THREE.Mesh(
-    new THREE.BoxGeometry(W, 0.05, D),
-    new THREE.MeshStandardMaterial({ color: 0xf5f5f5, roughness: 0.95 })
-  );
-  ceilingMesh.position.set(cx, H + 0.025, -cy);
-  ceilingMesh.visible = (mode === 'walk'); // cutaway in orbit, closed ceiling when walking inside
-  scene.add(ceilingMesh);
-
-  // walls with openings
-  wallGroup = new THREE.Group();
-  detailGroup = new THREE.Group();
-  const frameMat = new THREE.MeshStandardMaterial({ color: 0x45494b, roughness: 0.45, metalness: 0.12 });
-  const glassMat = new THREE.MeshStandardMaterial({ color: 0xa8d3dd, roughness: 0.16, metalness: 0, transparent: true, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide });
-  const addDetail = (w, ux, uy, offset, y, width, height, depth, mat) => {
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(width,height,depth),mat);
-    mesh.position.set(w.x1+ux*offset,y,-(w.y1+uy*offset));
-    mesh.rotation.y = Math.atan2(uy,ux); mesh.castShadow = mat===frameMat; mesh.receiveShadow = mat===frameMat;
-    detailGroup.add(mesh);
-  };
-  const wm = classicMaterialProfile('walls',project.matWalls);
-  const wallMat = new THREE.MeshStandardMaterial({ color: wm.color, roughness: wm.roughness, metalness: wm.metalness });
-  const wallPeriod=materialProfile('walls',project.matWalls).period;
-
-  const openings = new Map(); // wallId -> sorted openings
-  const collect = (arr, kind) => {
-    for (const o of arr) {
-      if (!openings.has(o.wallId)) openings.set(o.wallId, []);
-      openings.get(o.wallId).push({ ...o, kind });
-    }
-  };
-  collect(project.doors, 'door');
-  collect(project.windows, 'window');
-  for (const list of openings.values()) {
-    list.sort((a, b2) => a.t - b.t);
-    // drop openings that fall outside the wall after edits
-  }
-
-  for (const w of project.walls) {
-    const len = Math.hypot(w.x2 - w.x1, w.y2 - w.y1);
-    if (len < 0.01) continue;
-    const ux = (w.x2 - w.x1) / len, uy = (w.y2 - w.y1) / len;
-    const ops = (openings.get(w.id) || []).filter(o => o.t * len > 0.01 && (1 - o.t) * len > 0.01);
-
-    // Concept opening visualization, not manufactured frame or glazing specification.
-    for (const o of ops) {
-      const d = openingDetail(o,len,H,T); if (!d) continue;
-      const {center,bottom,width,height,bar,depth,glass} = d;
-      for (const sign of [-1,1]) addDetail(w,ux,uy,center+sign*(width-bar)/2,bottom+height/2,bar,height,depth,frameMat);
-      addDetail(w,ux,uy,center,bottom+height-bar/2,width,bar,depth,frameMat);
-      if (glass) {
-        addDetail(w,ux,uy,center,bottom+bar/2,width,bar,depth,frameMat);
-        addDetail(w,ux,uy,center,bottom+height/2,width-2*bar,height-2*bar,Math.min(depth,0.012),glassMat);
-      }
-    }
-    // solid spans between openings
-    let cursor = 0;
-    const spans = [];
-    for (const o of ops) {
-      const oStart = o.t * len - o.width / 2;
-      const oEnd = o.t * len + o.width / 2;
-      if (oStart > cursor) spans.push({ a: cursor, b: oStart, y0: 0, y1: H });
-      if (o.kind === 'door') {
-        if (H > o.height) spans.push({ a: oStart, b: oEnd, y0: o.height, y1: H });
-      } else {
-        if (o.sill > 0) spans.push({ a: oStart, b: oEnd, y0: 0, y1: o.sill });
-        const top = o.sill + o.height;
-        if (H > top) spans.push({ a: oStart, b: oEnd, y0: top, y1: H });
-      }
-      cursor = Math.max(cursor, oEnd);
-    }
-    if (len - cursor > 0.005) spans.push({ a: cursor, b: len, y0: 0, y1: H });
-
-    for (const s of spans) {
-      const sl = s.b - s.a;
-      const sh = s.y1 - s.y0;
-      if (sl < 0.005 || sh < 0.005) continue;
-      const m = new THREE.Mesh(metricBoxUV(new THREE.BoxGeometry(sl,sh,T),wallPeriod,{x:s.a,y:s.y0,depth:0}),wallMat);
-      const mx = w.x1 + ux * (s.a + sl / 2);
-      const my = w.y1 + uy * (s.a + sl / 2);
-      m.position.set(mx, s.y0 + sh / 2, -my);
-      m.rotation.y = Math.atan2(uy, ux);
-      m.castShadow = true; m.receiveShadow = true;
-      wallGroup.add(m);
-    }
-  }
-  scene.add(wallGroup);
-  scene.add(detailGroup);
-  if (detailGroup.children.some(m=>m.material===glassMat))conceptGlassMat=glassMat;else glassMat.dispose();
-  if (detailGroup.children.some(m=>m.material===frameMat))conceptFrameMat=frameMat;else frameMat.dispose();
-  if(wallGroup.children.length)conceptWallMat=wallMat;else wallMat.dispose();
+  const H=project.wallHeight,b=planBounds();
+  const shell=buildConceptShell(project,{bounds:b,ceilingVisible:mode==='walk'});
+  ({floorMesh,ceilingMesh,wallGroup,detailGroup,wallMat:conceptWallMat,frameMat:conceptFrameMat,glassMat:conceptGlassMat}=shell);
+  scene.add(floorMesh,ceilingMesh,wallGroup,detailGroup);
 
   // room markers (coloured discs) + night interior lights
   roomGroup = new THREE.Group();
@@ -706,13 +611,15 @@ export function tick3D() {
     orbit.update();
   }
 
-  const start=performance.now();
-  renderer.render(scene,camera);
-  frameSamples.push(performance.now()-start);if(frameSamples.length>120)frameSamples.shift();
+  const bench=activeBenchmark&&!activeBenchmark.done?activeBenchmark:null;bench?.begin(performance.now());
+  const start=performance.now();bench?.markRenderStart(start);let elapsed;
+  try{renderer.render(scene,camera);}finally{const end=performance.now();elapsed=end-start;bench?.end(end);}
+  frameSamples.push(elapsed);if(frameSamples.length>120)frameSamples.shift();
   lastInfo={calls:renderer.info.render.calls,triangles:renderer.info.render.triangles};
 }
 
 export async function capture3D(scale = 1, limits = {}) {
+  activeBenchmark?.cancel();
   if (!renderer || screenshotBusy) throw new Error('Renderer unavailable or another capture is in progress.');
   const prevRatio = renderer.getPixelRatio();
   const size = renderer.getSize(new THREE.Vector2());

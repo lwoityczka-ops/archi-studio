@@ -1,5 +1,6 @@
+import {exportTexturedShellGLB} from './textured-glb.js';
 // app.js — 2D plan editor, project state, undo, import/calibration, save/load, UI glue.
-import { init3D, setProject, rebuild3D, tick3D, setMode, setPreset, setSunTime, setSeason, setQuality, setConceptStudio, getConceptRenderStatus, screenshot3D, capture3D, resize3D, getSunDebug, setCameraView, exportGLB, setCleanView } from './viewer3d.js';
+import { init3D, setProject, rebuild3D, tick3D, setMode, setPreset, setSunTime, setSeason, setQuality, setConceptStudio, getConceptRenderStatus, benchmarkConceptRender, screenshot3D, capture3D, resize3D, getSunDebug, setCameraView, exportGLB, setCleanView } from './viewer3d.js';
 import { studioSettings } from './concept-render-profiles.js';
 import { normalizeBrief } from './precedent-intelligence.js';
 import { blankProgramme, normalizeProgramme } from './room-programme.js';
@@ -1237,6 +1238,17 @@ $('btnExportGLB').onclick = async () => {
   } catch (err) { toast('GLB export failed: ' + err.message); }
 };
 
+$('btnExportTexturedGLB').onclick = async () => {
+  const button=$('btnExportTexturedGLB');
+  button.disabled=true;
+  try {
+    const buffer=await exportTexturedShellGLB(state);
+    downloadBlob(new Blob([buffer],{type:'model/gltf-binary'}),fileBase()+'_textured-shell.glb');
+    toast('Textured architectural shell downloaded — original PBR maps; no site, services, IFC or lighting');
+  } catch(error){toast('Textured GLB export failed: '+error.message);}
+  finally{button.disabled=false;}
+};
+
 $('btnExportDXF').onclick = () => {
   if (!state.walls.length) { toast('Draw some walls first'); return; }
   downloadText(buildDXF(state), fileBase() + '.dxf', 'application/dxf');
@@ -2134,6 +2146,7 @@ window.archiStudio = {
   renderOnce: () => tick3D(),
   sun: () => getSunDebug(),
   conceptRender: () => getConceptRenderStatus(),
+  benchmarkConcept: () => is3D ? benchmarkConceptRender() : Promise.reject(Error('Open concept 3D first')),
   updateBrowser: () => updateBrowser(),
   review: () => revisionResult,
   videoPackage: () => currentVideoPackage,

@@ -136,7 +136,11 @@
         "clipping",
         "render studio",
         "screenshots",
-        "orthographic"
+        "orthographic",
+        "textured GLB",
+        "Blender Cycles",
+        "GPU performance validation",
+        "professional interior and exterior visualization"
       ],
       "files": [
         "js/viewer3d.js",
@@ -148,7 +152,10 @@
         "js/ifc-review-viewport.js",
         "js/ifc-review-visual-model.js",
         "js/concept-render-profiles.js",
-        "js/concept-surface-renderer.js"
+        "js/concept-surface-renderer.js",
+        "js/concept-shell.js",
+        "js/textured-glb.js",
+        "js/render-benchmark.js"
       ],
       "skills": [
         "architectural-rendering",
@@ -159,21 +166,22 @@
         "test:ifc-presentation",
         "test:ifc-render-studio",
         "test:ifc-navigation",
-        "test:concept-render"
+        "test:concept-render",
+        "test:textured-glb"
       ],
       "requires": [
         "production"
       ],
-      "current": "Vendored Three.js r160 WebGL concept scene, orbit/walk/ViewCube, day/sunset/overcast/studio/night, reversible opt-in Studio surfaces (nine original metric PBR finish recipes, local reflection field, exposure), bounded live/shadow and PNG budgets, classic GLB; IFC clipping, storey separation, view presets, finishes, lighting, exposure and bounded opaque shadows.",
-      "boundary": "Raster preview, not path traced, calibrated daylight, measured/manufacturer finishes, native IFC material change, textured Studio GLB or automatic furnishings; live Studio browser gate pending.",
-      "decision": "Record engine revision, device and before/after camera; keep metric model, storey and component identity and source material/opacity unchanged. Distinguish true solar geometry from stylized light, source materials from reversible preview finishes. Use color-space-aware PBR, controlled exposure, world/material appearance, budgets and original/licensed assets. Compare identical camera/resolution, measure p50/p95 frame time and resource use, validate clean view, clipping retained side, selection, undo/reset and disposal. Quality ladder: baseline interactive draft (stable picking, low-end fallback); high preview (bounded shadows, tested environment and same camera); client still (purpose-built camera and controlled capture size, approved textures and assets, no geometry invention); offline photorealism (validated GLB + separately approved local Blender/Cycles, sampling/denoising, linear/color-managed output). These are proposed release grades, not current rendering capabilities or performance claims. Local GLB plus approved Blender/Cycles is an optional higher-fidelity workflow, not installed or promised. Preserve the current distinct IFC shadow limits (1500 parts, 350000 triangles, model diagonal 200 m and map size <=1024) unless new measured budgets justify a change; shadows pause when clipping or storeys are separated. Source renderer supports a generated 128×64 reflection field, not an HDRI asset.",
+      "current": "Vendored Three.js r160 WebGL concept scene, orbit/walk/ViewCube, day/sunset/overcast/studio/night, reversible opt-in Studio surfaces (nine original metric PBR finish recipes, local reflection field, exposure), bounded live/shadow and PNG budgets, classic GLB plus separate textured concept shell GLB (embedded original PBR), independent Blender/Cycles synthetic proof, opt-in frame/GPU query diagnostics; IFC clipping, storey separation, view presets, finishes, lighting, exposure and bounded opaque shadows.",
+      "boundary": "Raster preview, not path traced, calibrated daylight, measured/manufacturer finishes, native IFC material change, native editable IFC or automatic furnishings; live browser and hardware GPU gate pending; shell export has no lighting/site/services/IFC.",
+      "decision": "Record engine revision, device and before/after camera; keep metric model, storey and component identity and source material/opacity unchanged. Distinguish true solar geometry from stylized light, source materials from reversible preview finishes. Use color-space-aware PBR, controlled exposure, world/material appearance, budgets and original/licensed assets. Compare identical camera/resolution, measure p50/p95 frame time and resource use, validate clean view, clipping retained side, selection, undo/reset and disposal. Quality ladder: baseline interactive draft (stable picking, low-end fallback); high preview (bounded shadows, tested environment and same camera); client still (purpose-built camera and controlled capture size, approved textures and assets, no geometry invention); offline photorealism (validated GLB + separately approved local Blender/Cycles, sampling/denoising, linear/color-managed output). These are proposed release grades, not current rendering capabilities or performance claims. Separate textured GLB shell independently imported into available Blender/Cycles on a synthetic fixture; desktop browser capture, hardware GPU and production quality remain unverified. Preserve the current distinct IFC shadow limits (1500 parts, 350000 triangles, model diagonal 200 m and map size <=1024) unless new measured budgets justify a change; shadows pause when clipping or storeys are separated. Source renderer supports a generated 128×64 reflection field, not an HDRI asset.",
       "acceptance": [
         "Same-camera baseline vs proposed frame, visually inspect exposure, glass, shadows, orientation and asset provenance.",
         "Record GPU/render budgets, frame p50/p95, draw calls, memory proxy and capture size; draft fallback, repeated resource cleanup.",
         "Framebuffer/picking check for clipping, explode and source identity; verify reset and 3D/sheet export unchanged."
       ],
       "future": [
-        "Measured browser/device comparison, verified textured GLB for local high-fidelity rendering, reviewed materials and camera paths."
+        "Desktop real WebGL performance and pixel acceptance, professional interior/exterior visual design and material assignment, explicit cinematic camera paths."
       ],
       "sources": [
         "S07",
@@ -591,7 +599,8 @@
         "vector pdf",
         "glb export",
         "dxf export",
-        "pdf report"
+        "pdf report",
+        "advanced vector drawing and technical documentation"
       ],
       "files": [
         "js/sheet-model.js",
@@ -604,7 +613,8 @@
         "js/room-data-catalog.js",
         "js/room-data-sheets.js",
         "js/room-data-pdf.js",
-        "js/room-data-ui.js"
+        "js/room-data-ui.js",
+        "js/textured-glb.js"
       ],
       "skills": [
         "precision-vector-drawing",
@@ -656,7 +666,8 @@
         "cinematic video",
         "ai enhancement",
         "marketing video",
-        "srt"
+        "srt",
+        "cinematic walkthrough"
       ],
       "files": [
         "js/videogen.js",
@@ -782,7 +793,8 @@
         "production",
         "release",
         "privacy",
-        "offline"
+        "offline",
+        "integrated BIM rendering presentation QA"
       ],
       "files": [
         "js/app.js",
@@ -793,7 +805,8 @@
         "index.html",
         "css/styles.css",
         "scripts/dev.js",
-        "package.json"
+        "package.json",
+        "js/render-benchmark.js"
       ],
       "skills": [
         "architectural-rendering",
@@ -812,7 +825,8 @@
         "test:ifc-revision",
         "test:ifc-coordination",
         "test:ifc-clash",
-        "test:precision-skill"
+        "test:precision-skill",
+        "test:textured-glb"
       ],
       "requires": [],
       "current": "Local offline-first authoring, saved projects, Node test suites, targeted browser and independent fixtures, bounded IFC workers and rendering, explicit import/export controls; network site lookup and optional speech exceptions.",
@@ -1294,13 +1308,14 @@
     },
     {
       "id": "glb-export",
-      "title": "GLB output",
+      "title": "Classic model and separate textured architectural shell GLB",
       "lanes": [
         "rendering",
         "documentation"
       ],
       "controls": [
-        "btnExportGLB"
+        "btnExportGLB",
+        "btnExportTexturedGLB"
       ]
     },
     {

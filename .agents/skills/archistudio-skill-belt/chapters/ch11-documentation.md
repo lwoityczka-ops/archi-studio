@@ -40,3 +40,6 @@ Relevant existing test scripts: `npm run test:sheets`, `npm run test:ifc-clash`,
 
 ## Milestone 017 — intelligent room data sheets
 Read intelligent-room-data-sheets. Explicit project-specific multidisciplinary questions, review ownership, quantities with basis and source revision; stale/removed evidence is clearly labelled, specialist review is not certification. Optional matching user-supplied BIM summary is not verified against IFC and not a quantity source. Export local A4 text/vector PDF, CSV and full JSON. Run test:room-data.
+
+## Milestone 018 — visual interchange
+The new textured shell GLB is separate from Classic GLB and vector/BIM documents. It is visual-only, with no source IFC entities, quantity/approval claim or scenes/lights. Follow rendering-priority-roadmap.md before advancing to verified technical elevations, sections, associative dimensions and coordinated issue sheets.

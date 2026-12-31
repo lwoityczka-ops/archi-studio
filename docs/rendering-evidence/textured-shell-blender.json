@@ -1,0 +1,150 @@
+{
+  "source": "ArchiStudio-Example-Textured-Shell.glb",
+  "sourceSHA256": "c98316d5c4e71c631a3a796585e2544d70a1aa30516dcd098b573f11fd9f732b",
+  "blender": "4.3.2",
+  "engine": "CYCLES",
+  "device": "CPU",
+  "samples": 160,
+  "denoise": false,
+  "resolution": [
+    960,
+    640
+  ],
+  "meshObjects": 27,
+  "boundsMetresZUp": [
+    [
+      -2.0,
+      -2.0,
+      -0.10000000149011612
+    ],
+    [
+      10.0,
+      8.0,
+      2.75
+    ]
+  ],
+  "openingProbe": {
+    "emptyDoor": null,
+    "solidWall": "Wall 1"
+  },
+  "materials": [
+    {
+      "name": "Concept ceiling",
+      "textures": [],
+      "nodeTypes": [
+        "BSDF_PRINCIPLED",
+        "OUTPUT_MATERIAL"
+      ],
+      "alpha": 1.0
+    },
+    {
+      "name": "Concept frame",
+      "textures": [],
+      "nodeTypes": [
+        "BSDF_PRINCIPLED",
+        "OUTPUT_MATERIAL"
+      ],
+      "alpha": 1.0
+    },
+    {
+      "name": "Concept glazing (alpha, not physical transmission)",
+      "textures": [],
+      "nodeTypes": [
+        "BSDF_PRINCIPLED",
+        "OUTPUT_MATERIAL"
+      ],
+      "alpha": 0.2800000011920929
+    },
+    {
+      "name": "Studio floor \u2014 original procedural finish",
+      "textures": [
+        {
+          "name": "Image_0",
+          "size": [
+            256,
+            256
+          ],
+          "colorSpace": "sRGB"
+        },
+        {
+          "name": "Image_1",
+          "size": [
+            256,
+            256
+          ],
+          "colorSpace": "Non-Color"
+        }
+      ],
+      "nodeTypes": [
+        "BSDF_PRINCIPLED",
+        "OUTPUT_MATERIAL",
+        "TEX_IMAGE",
+        "NORMAL_MAP",
+        "TEX_IMAGE"
+      ],
+      "alpha": 1.0
+    },
+    {
+      "name": "Studio walls \u2014 original procedural finish",
+      "textures": [
+        {
+          "name": "Image_2",
+          "size": [
+            256,
+            256
+          ],
+          "colorSpace": "sRGB"
+        },
+        {
+          "name": "Image_3",
+          "size": [
+            256,
+            256
+          ],
+          "colorSpace": "Non-Color"
+        }
+      ],
+      "nodeTypes": [
+        "BSDF_PRINCIPLED",
+        "OUTPUT_MATERIAL",
+        "TEX_IMAGE",
+        "NORMAL_MAP",
+        "TEX_IMAGE"
+      ],
+      "alpha": 1.0
+    }
+  ],
+  "renders": [
+    {
+      "file": "ArchiStudio-Example-Cycles-Exterior.png",
+      "seconds": 8.44,
+      "camera": [
+        13,
+        -10,
+        4.6
+      ],
+      "target": [
+        4,
+        3,
+        1.0
+      ],
+      "lensMm": 33
+    },
+    {
+      "file": "ArchiStudio-Example-Cycles-Interior.png",
+      "seconds": 64.78,
+      "camera": [
+        1.1,
+        4.8,
+        1.55
+      ],
+      "target": [
+        5.6,
+        0.6,
+        1.25
+      ],
+      "lensMm": 23
+    }
+  ],
+  "scope": "Independent import and CPU Cycles example on one synthetic shell; illustrative cameras/lights, not exact browser render, calibrated daylight or certified model."
+}

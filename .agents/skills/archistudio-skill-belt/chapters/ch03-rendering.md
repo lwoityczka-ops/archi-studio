@@ -40,3 +40,6 @@ Relevant existing test scripts: `npm run test:bim`, `npm run test:ifc-presentati
 - [Real-Time Rendering, 4th ed.](https://www.realtimerendering.com/): Book resource; catalog only; interactive graphics and render algorithms
 - [Khronos glTF format](https://github.com/KhronosGroup/glTF): Official interchange specification; verify extension support
 - [Blender MCP skill candidate](https://github.com/ildargiv/blender-mcp-skill): MIT skill license inspected; executes Blender Python and exposes optional services; NOT selected/installed
+
+## Milestone 018 — rendering-first handoff
+See docs/rendering-priority-roadmap.md and docs/rendering-handoff-validation.md. Preserve shared shell geometry: Classic GLB remains separate; explicit textured shell includes original PBR maps and complete concept ceiling; excludes site, guides, services, parking, IFC and lights. Blender import of synthetic data verifies bounds, opening and maps but is not runtime browser proof. Use the desktop benchmark before adding heavier effects; CPU, frame-start cadence and optional GPU query elapsed times remain distinct; no GPU result when absent/disjoint.

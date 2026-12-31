@@ -1,6 +1,6 @@
 # Existing feature coverage map
 
-The following matrix covers every statically named button and select in the verified `index.html` (187 buttons + 66 selects). The 60 JavaScript-module coverage independently covers dynamic controls, state and non-UI paths at the module level. This is a routing inventory, not evidence that each control has a passing browser test. Input fields, canvas gestures and generated buttons are covered by their owning feature lane, not counted as static buttons/selects.
+The following matrix covers every statically named button and select in the verified `index.html` (188 buttons + 66 selects). The 63 JavaScript-module coverage independently covers dynamic controls, state and non-UI paths at the module level. This is a routing inventory, not evidence that each control has a passing browser test. Input fields, canvas gestures and generated buttons are covered by their owning feature lane, not counted as static buttons/selects.
 
 | Feature group | Responsible lanes | Named buttons/selects |
 |---|---|---:|
@@ -16,7 +16,7 @@ The following matrix covers every statically named button and select in the veri
 | Parking modules, angles, flow and sides | parking | 5 |
 | Regional settings and jurisdictional guidance | production, building-services, site-solar | 1 |
 | DXF plan/reference export and reference inventory | cad-authoring, documentation | 3 |
-| GLB output | rendering, documentation | 1 |
+| Classic model and separate textured architectural shell GLB | rendering, documentation | 2 |
 | IFC export and lineage reset | bim-exchange | 2 |
 | IFC inventory and JSON report | bim-exchange, bim-intelligence | 3 |
 | True IFC mesh preview, cancellation, fit, class/storey/element and visibility | bim-exchange, rendering, bim-intelligence | 10 |
@@ -42,6 +42,9 @@ The following matrix covers every statically named button and select in the veri
 
 | Source-bound room data sheets, specialist review and exports | concept-planning, building-services, bim-intelligence, documentation, research | 18 |
 
-Total: **34 feature groups, 253 named controls, 14 engineering lanes**.
+Total: **34 feature groups, 254 named controls, 14 engineering lanes**.
 
 Use `npm run skill:belt -- --control ifcLighting` to find the render lane plus shared production assurance.
+
+### Rendering-first priority (018)
+See [restored rendering roadmap](../rendering-priority-roadmap.md). Separate textured architectural-shell GLB, original metric PBR maps, local independent Blender/Cycles synthetic proof; classic export retained. Desktop hardware/browser acceptance remains outstanding; no client-quality or BIM exchange claim.

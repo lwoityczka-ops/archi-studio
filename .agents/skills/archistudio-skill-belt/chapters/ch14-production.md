@@ -39,3 +39,6 @@ Relevant existing test scripts: `npm run test:research`, `npm run test:bim`, `np
 - [South African Protection of Personal Information Act](https://www.gov.za/documents/protection-personal-information-act): Privacy design reference; no legal certification
 - [GitHub Spec Kit](https://github.com/github/spec-kit): Previously reviewed templates; use project workflow without installing new CLI
 - [Book-to-Skill pinned source](https://github.com/virgiliojr94/book-to-skill/tree/263b0dfa0409ebd077659d126eb2e7769aa338c5): Local no-install technical extraction, original notes only
+
+## Milestone 018 — desktop-first rendering gate
+Use scripts/test-render-performance-browser.py for small and medium synthetic shell cases in classic draft, studio draft and studio high; record actual renderer, hardware/software hint, framebuffer, draw/triangle and memory counts, p50/p95 CPU and cadence, optional non-disjoint GPU query samples. Review same-camera screenshots and all prior browser/independent gates. Do not merge merely because CPU tests or Blender proof pass.

@@ -1,0 +1,7 @@
+- [x] Audit rendering-first priority and existing evidence; pinned baseline
+- [x] RED + shared shell and local textured GLB
+- [x] Real-browser performance protocol and attempted test; explicit missing Chromium blocker
+- [x] Independent Blender/Cycles import and exterior/interior example
+- [x] Full regression, evidence and release candidate
+- [ ] Verify separate GitHub branch (follow-up)
+- [ ] Actual hardware browser, live download and visual acceptance on reviewed desktop

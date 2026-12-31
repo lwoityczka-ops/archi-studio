@@ -1,0 +1,24 @@
+# 018 — rendering-first handoff / acceptance evidence
+Baseline 017 remote `9f4a4e41eff0e9eb5548c9c53d5a77cc10d96a4e`. See restored [priority roadmap](rendering-priority-roadmap.md). No client upload, paid service, package or new installation. No application promotion.
+## Priority 1: actual browser and GPU
+- Desktop operator script runs same viewport and stationary camera on one and sixteen fictional 8 × 6 m shells, classic draft / studio draft / studio high, 120 warmed frames per case. Hardware mode has no software-forcing flags; software mode explicitly uses SwiftShader. Reports actual browser, GPU renderer/vendor (may be masked), framebuffer, CPU render call timings, inter-frame-start cadence (not actual display latency), draws/triangles/geometry/texture count and available GPU elapsed queries. Optional WebGL2 EXT_disjoint_timer_query_webgl2 nonblocking, max eight pending, 120-requested/240-hard max, bounded 20s timeout; disjoint, incomplete, unavailable, timeout, context-lost and partial results explicit. Changes cancel benchmark where hooked; camera stability independently asserted. No universal FPS or hardware claim.
+- New CPU mock tests verify measurement separation, supported/unsupported/disjoint, wait limits, cleanup, cancellation and timeout. Browser script compiled; actual launch attempted on /usr/bin/chromium failed 127: /usr/lib/chromium/chromium missing. No WebGL page, live browser GLB download, GPU query timing, context loss or representative hardware test observed. Existing older software Chromium IFC/sheet tests are not new-stage hardware tests. Desktop runbook in roadmap.
+## Priority 2: actual textured GLB
+- Separate **Export → Textured shell .glb** from existing Classic **Model .glb**. Exact original wall/opening/floor/ceiling mesh creation moved into shared metric shell builder, viewport and detached export use it. Bounds and scope include existing schematic floor/ceiling overhang. Explicit shell includes ceiling regardless of orbit; no guides, site, parking, services, room markers, IFC, lights/camera/environment or asset upload. Embedded 256² original albedo (sRGB) and normal (non-color) maps, repeat UVs, roughness/metalness, glass alpha not physical refraction. Cap conservative 2000 mesh parts, dimensions <=200m, coordinates <=10km, 32 MiB output; reject duplicate/invalid walls, missing hosts, out-of-range/overlapping openings. Single concurrent export; detached maps and geometry disposed; no model edit.
+- RED first failed missing target modules. Actual vendored exporter CPU test uses minimal test-only canvas/PNG and FileReader adapters (not proof of browser encoding). Verifies four embedded PNGs, metric boxes and hosted parts, UVs/repeat, glass alpha, unchanged project, invalid input, concurrent/repeated export. Classic export and older test coverage retained.
+- Independent local Blender 4.3.2 (preinstalled) imports actual generated 158 KiB example GLB, 27 mesh objects, source bounds in Z-up metres [-2,-2,-0.1]–[10,8,2.75], two texture-bearing PBR materials, four 256² embedded imported maps, sRGB/non-color nodes and normal nodes, glazing alpha 0.28; ray through door open, adjacent solid wall hit. Actual Cycles CPU 960×640 interior and exterior images at 160 samples, illustrative local camera/lighting, AgX, no added geometry. Both visually inspected. Denoising initially failed (installed Blender lacks OpenImageDenoise); final runs explicitly disabled it. Exterior has schematic projecting slabs, interior is unfurnished with visible residual noise; these are evidence of material and geometry handoff, not premium deliverables. No GPU-Cycles or calibrated daylight claims. See [machine-readable evidence](rendering-evidence/textured-shell-blender.json).
+## Regression
+All 20 npm test scripts passed (seven new focused cases; prior 19 suites). Skill belt routes 63 JS modules, 254 named static buttons/selects, 34 feature groups and 14 disciplines. Python script syntax compiled and all new JS parsed.
+
+## Reproduce
+```sh
+npm run test:textured-glb
+node scripts/make-textured-glb-example.mjs /path/to/evidence
+blender -b --factory-startup --disable-autoexec --python scripts/render-textured-glb-blender.py -- /path/to/evidence/ArchiStudio-Example-Textured-Shell.glb /path/to/evidence
+npm test
+# On reviewed desktop with Chrome/Chromium + Playwright:
+npm run dev -- --port 7100
+# separate terminal:
+python scripts/test-render-performance-browser.py --mode hardware --headed --executable PATH_TO_CHROMIUM --output /path/to/evidence/hardware
+```
+Do not run example Blender script on arbitrary customer shell: fixed original synthetic model assertions and cameras. Next: validate actual browser-generated sample GLB and inspect hardware timing before adding heavy visuals; professional scene visualization, cinematic media, vector documentation and integrated QA remain ordered gates. Existing planning and research remain intact.

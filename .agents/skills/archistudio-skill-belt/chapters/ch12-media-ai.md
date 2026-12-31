@@ -31,3 +31,6 @@ Relevant existing test scripts: `npm run test:research`, `npm run test:bim`. The
 - [Blender Cycles sampling](https://docs.blender.org/manual/en/latest/render/cycles/render_settings/sampling.html): Official offline-render guidance; check installed version
 - [FFmpeg documentation](https://www.ffmpeg.org/ffmpeg-all.html): Optional local encoding evaluation; build/codec/license review, no install
 - [Blender motion paths](https://docs.blender.org/manual/en/latest/animation/motion_paths.html): Reference for camera path, frame consistency; no installed integration
+
+## Rendering-first milestone sequence
+Cinematic walkthrough remains a future actual media deliverable, after measured interactive and offline rendering and professional visualization. No video file is implied by the GLB or still outputs. See docs/rendering-priority-roadmap.md; use locked camera keyframes, collision/obstruction checks, fixed FPS and local render/encode with explicit evidence.
