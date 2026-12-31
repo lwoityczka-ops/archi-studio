@@ -1,0 +1,38 @@
+{
+  "format": "archistudio-cinematic-video-evidence",
+  "version": 1,
+  "glbSHA256": "5024e4bcdbe06f6e43052163c67e8acd994577d2f4f6dd5a3657d565ad60cae0",
+  "sourceSHA256": "e654ec7cde19dec6be36a5f9d44c615dc53af0c637c7b03f54dc59f607fa8128",
+  "sceneSHA256": "fdbb63a02044fb5d25fcf1f426892ca921770536354d9cdf2cf27f587882d131",
+  "blender": "4.3.2",
+  "engine": "CYCLES",
+  "device": "CPU",
+  "samples": 16,
+  "denoise": false,
+  "resolution": [
+    480,
+    270
+  ],
+  "frames": 96,
+  "fps": 24,
+  "durationSeconds": 4.0,
+  "codec": "h264",
+  "pixelFormat": "yuv420p",
+  "audioStreams": 0,
+  "uniquePngHashes": 96,
+  "independentPoseComparison": true,
+  "decodedWithoutError": true,
+  "renderSeconds": 231.8,
+  "sourceMeshCount": 35,
+  "stagingMeshCount": 203,
+  "cutsAtFrames": [
+    1,
+    49
+  ],
+  "firstFrameSHA256": "d149eac67c0bc66968d40b0d764669ff3d8ea2819b709bd7684eb5fe15cad05a",
+  "lastFrameSHA256": "6ae63398caceb95aaf86128521b6f4bc889b7ca62bf28675b93f61b587e0ca93",
+  "mp4SHA256": "c72731aaddf6483dc10062371b445f7ae108c8ddbb578bd9f3bbf9b54d52629e",
+  "mp4Bytes": 755663,
+  "ffmpeg": "ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+  "ffprobe": "ffprobe version 7.1.6-0+deb13u1 Copyright (c) 2007-2026 the FFmpeg developers"
+}

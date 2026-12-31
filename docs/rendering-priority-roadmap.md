@@ -21,3 +21,6 @@ On user's desktop next week (once user has the device and approves tool setup); 
 
 ## Milestone 019 progress
 Offline scene foundation implemented with explicit detached styling, original asset geometry, camera/mood recipes and local Cycles workflow. Individual wall finish assignment is whole-wall only; floor and ceiling global. Review actual rendered evidence and desktop acceptance before claiming client-quality or real-time scene capability. Next priority is **020 cinematic architectural walkthroughs**: use the same authored source-bound camera coordinate frame and local scene GLB; add validated paths and actual encoded output, not another storyboard. Keep actual browser/GPU gate and subsequent technical drawing/QA priorities.
+
+## Milestone 020 progress
+Source-bound 24 fps walkthrough authoring and local encoded video handoff: two authored camera endpoints per clip, easing and deliberate cuts, no geometric edit. Conservative envelope screen is not collision verification. Local synthetic Cycles PNG frames and independent H.264 MP4 probe/decode are separate from stills, preproduction prompts and browser benchmarking. Review actual render quality and 020 desktop acceptance; next **021 advanced vector/technical documentation**, followed by **022 integrated BIM/render/presentation QA**. No claim of live browser or GPU pass.

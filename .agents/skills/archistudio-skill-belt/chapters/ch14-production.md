@@ -45,3 +45,6 @@ Use scripts/test-render-performance-browser.py for small and medium synthetic sh
 
 ## Milestone 019 — scene studio
 Bound source snapshot and scene counts, validate source on edit/export, preserve stale scenes but block their application to another geometry revision. Local scene GLB only, no arbitrary external asset URIs or scripts; import with reviewed Blender and disabled autoexec. New focused regression and browser script; no new install. Record visual limitations and desktop gate.
+
+## Milestone 020 — cinematic gates
+Keep saved sequence bound to the entire normalized visual scene, explicit stale replacement, no source edits or upload. Verify pure path/cut/budget logic, actual GLB source buffers, local renderer and encoded frame count. Browser UX and representative hardware remain desktop gates.

@@ -46,3 +46,6 @@ See docs/rendering-priority-roadmap.md and docs/rendering-handoff-validation.md.
 
 ## Milestone 019 — offline scene studio
 Separate source-bound visualization scenes: whole-wall appearance (not per face or a room material schedule), floor, ceiling, frames, alpha glazing, explicitly positioned original stylized objects (up to 40), up to four authored still camera/mood recipes. Render only from self-contained local scene GLB; source hash and roles, original geometry unchanged, no source IFC or ordinary viewport staging. Blender recipe creates illustrative sky/light/backdrop only, not terrain or calibrated sunlight. Audit source vertex/normal/index buffers and transforms, PBR color spaces and placement independently. Do not claim real-time GPU performance; desktop gate remains.
+
+## Milestone 020 — local source-bound cinematics
+Use saved scene cameras, matching lighting per eased clip, intentional hard cuts, 24 fps and bounded frame budget. Conservative wall and ceiling envelopes block traversal through openings; inspect staging, actual pixels and framing. Local Cycles and independent FFmpeg/ffprobe verification, not browser/GPU evidence. See docs/cinematic-walkthrough-validation.md.

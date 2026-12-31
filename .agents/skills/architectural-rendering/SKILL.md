@@ -38,3 +38,6 @@ Skill search references: https://www.skills.sh/cesartevisual/threejs-skills/thre
 ## Original visualization scene workspace (019)
 - Distinguish whole-wall color/PBR variants and explicitly staged visual objects from actual architectural materials or equipment. Use source-bound saved state; stale scenes cannot apply to a changed shell. Preserve actual position/normal/index buffers, transforms and hosted openings. Original parametric furniture/plants are styling proxies only.
 - Export a distinct self-contained scene GLB with source geometry hash, presentation roles, camera positions and artistic mood metadata; no arbitrary scripts, external asset links, or scene authoring expense. Verify imported source/stage counts, map color spaces and actual local still frames. Keep existing live preview/ordinary exports intact; browser/GPU acceptance remains outstanding.
+
+## Milestone 020 local cinematics
+Author two verified saved cameras per clip; use a deliberate cut rather than crossing the conservative wall/ceiling envelope. Screen source and scene binding; preserve exact geometry and separately review staging/occlusion. Local Cycles PNG frames and FFmpeg MP4 must be independently probed for 24 fps, actual frame count, duration and decode. No generated soundtrack, cloud upload, clearance certification or browser/GPU claim.

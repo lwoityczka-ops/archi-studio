@@ -3,7 +3,7 @@
 ## Current project capability
 Geometry-aware render prompt from actual facts, local video pre-production master brief, timed shot list CSV and synchronized textual captions SRT, selected settings/audience/aspect/CTA.
 
-**Boundary:** The app creates prompts and timed text, not generated video, recorded walkthrough, cloud AI integration or automatically photorealistic output. AI output is illustrative.
+**Boundary:** The preproduction tools create prompts and timed text, not generated video, recorded walkthrough, cloud AI integration or automatically photorealistic output. AI output is illustrative.
 
 ## Decision rules
 Set purpose, audience, aspect, duration, locked source revision and camera facts. Keep geometry/openings/levels fixed and reject fabricated scenes; protect confidential addresses/models. Local PNG and GLB are independent. If future recording approved, choose fixed FPS/frames, stable camera path and source snapshots, verify no geometry drift, encode locally using reviewed encoder, check duration/format/caption sync. Never bundle unlicensed music, voices/assets or upload to paid provider by default. Label AI output as visualization only.
@@ -34,3 +34,6 @@ Relevant existing test scripts: `npm run test:research`, `npm run test:bim`. The
 
 ## Rendering-first milestone sequence
 Cinematic walkthrough remains a future actual media deliverable, after measured interactive and offline rendering and professional visualization. No video file is implied by the GLB or still outputs. See docs/rendering-priority-roadmap.md; use locked camera keyframes, collision/obstruction checks, fixed FPS and local render/encode with explicit evidence.
+
+## Milestone 020 — actual cinematic video handoff
+The separate Walkthrough studio exports a source-bound camera recipe in the reviewed scene GLB. Local Blender renders every frame; the bounded encoder hashes and decodes the PNGs/MP4 and verifies rate, count, codec and silent playback. No automatic AI video, soundtrack or cloud upload. The original brief/timeline remains preproduction only.

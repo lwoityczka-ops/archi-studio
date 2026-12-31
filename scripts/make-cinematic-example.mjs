@@ -1,0 +1,13 @@
+import {readFile,mkdir,writeFile} from 'node:fs/promises';
+import {resolve} from 'node:path';
+import {validateVisualScene} from '../js/visual-scene.js';
+import {createSequence,validateSequence,framePlan} from '../js/cinematic-walkthrough.js';
+import {withExporterCanvas} from './textured-glb-fixture.mjs';
+const p=JSON.parse(await readFile(process.argv[2],'utf8')),dir=resolve(process.argv[3]);await mkdir(dir,{recursive:true});
+const [a,b]=p.visualScene.shots;
+const s=validateVisualScene(p,{...p.visualScene,shots:[a,{...a,name:'Exterior glide end',eye:[15.4,-11.5,4.8],lens:39},b,{...b,name:'Lounge glide end',eye:[1.35,5.95,1.64],target:[6.4,2.2,1.35],lens:24}]});
+const frames=Number(process.argv[4]??48);
+const q=validateSequence(p,s,{...createSequence(p,s),clips:[{start:0,end:1,frames},{start:2,end:3,frames}]});
+await withExporterCanvas(async()=>{const {exportVisualSceneGLB}=await import('../js/visual-scene-export.js');await writeFile(resolve(dir,'ArchiStudio-Pavilion-Walkthrough.glb'),Buffer.from(await exportVisualSceneGLB(p,s,{cinematic:q})));});
+await writeFile(resolve(dir,'ArchiStudio-Pavilion-Walkthrough.astudio.json'),JSON.stringify({...p,visualScene:s,cinematicSequence:q},null,2));
+await writeFile(resolve(dir,'expected-frames.json'),JSON.stringify(framePlan(p,s,q),null,2));

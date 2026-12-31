@@ -558,3 +558,9 @@ button:disabled { opacity: .55; cursor: wait; }
 .visual-plan-panel{border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:11px 0}
 .visual-plan-panel canvas{display:block;width:100%;height:auto;cursor:crosshair;touch-action:manipulation}
 .visual-plan-panel p{margin:8px 10px}
+
+/* Cinematic clip list: actions wrap without compressing long camera labels. */
+.cinematic-list-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.cinematic-list-row strong,.cinematic-list-row p{overflow-wrap:anywhere}
+.cinematic-clip-actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+@media(max-width:760px){.cinematic-list-row{grid-template-columns:minmax(0,1fr)}.cinematic-clip-actions{justify-content:flex-start}}

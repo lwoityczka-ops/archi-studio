@@ -162,7 +162,9 @@
         "js/visual-assets.js",
         "js/visual-scene-export.js",
         "js/visual-scene-ui.js",
-        "js/visual-scene-plan.js"
+        "js/visual-scene-plan.js",
+        "js/cinematic-ui.js",
+        "js/cinematic-walkthrough.js"
       ],
       "skills": [
         "architectural-rendering",
@@ -175,12 +177,13 @@
         "test:ifc-navigation",
         "test:concept-render",
         "test:textured-glb",
-        "test:visual-scene"
+        "test:visual-scene",
+        "test:cinematic"
       ],
       "requires": [
         "production"
       ],
-      "current": "Vendored Three.js r160 WebGL concept scene, orbit/walk/ViewCube, day/sunset/overcast/studio/night, reversible opt-in Studio surfaces (nine original metric PBR finish recipes, local reflection field, exposure), bounded live/shadow and PNG budgets, classic GLB plus separate textured concept shell GLB (embedded original PBR), independent Blender/Cycles synthetic proof, opt-in frame/GPU query diagnostics; IFC clipping, storey separation, view presets, finishes, lighting, exposure and bounded opaque shadows; source-bound offline scene authoring with per-wall visual finishes, detached original staging assets and still camera/mood recipes, portable scene GLB",
+      "current": "Vendored Three.js r160 WebGL concept scene, orbit/walk/ViewCube, day/sunset/overcast/studio/night, reversible opt-in Studio surfaces (nine original metric PBR finish recipes, local reflection field, exposure), bounded live/shadow and PNG budgets, classic GLB plus separate textured concept shell GLB (embedded original PBR), independent Blender/Cycles synthetic proof, opt-in frame/GPU query diagnostics; IFC clipping, storey separation, view presets, finishes, lighting, exposure and bounded opaque shadows; source-bound offline scene authoring with per-wall visual finishes, detached original staging assets and still camera/mood recipes, portable scene GLB; source-bound 24 fps cinematic GLB recipe with eased clips and local CPU rendering",
       "boundary": "Raster preview, not path traced, calibrated daylight, measured/manufacturer finishes, native IFC material change, native editable IFC or automatic furnishings; live browser and hardware GPU gate pending; shell export has no lighting/site/services/IFC; scene studio is not live viewport staging or measured interior design",
       "decision": "Record engine revision, device and before/after camera; keep metric model, storey and component identity and source material/opacity unchanged. Distinguish true solar geometry from stylized light, source materials from reversible preview finishes. Use color-space-aware PBR, controlled exposure, world/material appearance, budgets and original/licensed assets. Compare identical camera/resolution, measure p50/p95 frame time and resource use, validate clean view, clipping retained side, selection, undo/reset and disposal. Quality ladder: baseline interactive draft (stable picking, low-end fallback); high preview (bounded shadows, tested environment and same camera); client still (purpose-built camera and controlled capture size, approved textures and assets, no geometry invention); offline photorealism (validated GLB + separately approved local Blender/Cycles, sampling/denoising, linear/color-managed output). These are proposed release grades, not current rendering capabilities or performance claims. Separate textured GLB shell independently imported into available Blender/Cycles on a synthetic fixture; desktop browser capture, hardware GPU and production quality remain unverified. Preserve the current distinct IFC shadow limits (1500 parts, 350000 triangles, model diagonal 200 m and map size <=1024) unless new measured budgets justify a change; shadows pause when clipping or storeys are separated. Source renderer supports a generated 128×64 reflection field, not an HDRI asset.",
       "acceptance": [
@@ -636,7 +639,8 @@
         "test:ifc-clash",
         "test:bim",
         "test:precision-skill",
-        "test:room-data"
+        "test:room-data",
+        "test:cinematic"
       ],
       "requires": [
         "cad-authoring",
@@ -682,7 +686,9 @@
         "js/videogen.js",
         "js/exporters.js",
         "js/viewer3d.js",
-        "js/app.js"
+        "js/app.js",
+        "js/cinematic-ui.js",
+        "js/cinematic-walkthrough.js"
       ],
       "skills": [
         "architectural-rendering",
@@ -690,14 +696,15 @@
       ],
       "tests": [
         "test:research",
-        "test:bim"
+        "test:bim",
+        "test:cinematic"
       ],
       "requires": [
         "rendering",
         "production"
       ],
-      "current": "Geometry-aware render prompt from actual facts, local video pre-production master brief, timed shot list CSV and synchronized textual captions SRT, selected settings/audience/aspect/CTA.",
-      "boundary": "The app creates prompts and timed text, not generated video, recorded walkthrough, cloud AI integration or automatically photorealistic output. AI output is illustrative.",
+      "current": "Geometry-aware render prompt from actual facts, local video pre-production master brief, timed shot list CSV and synchronized textual captions SRT, selected settings/audience/aspect/CTA.; authored source-bound camera sequence, local Cycles PNG and FFmpeg MP4 handoff",
+      "boundary": "No automatic AI-generated video, in-browser video renderer, sound, or cloud AI integration; local sequence is illustrative and separate from preproduction.",
       "decision": "Set purpose, audience, aspect, duration, locked source revision and camera facts. Keep geometry/openings/levels fixed and reject fabricated scenes; protect confidential addresses/models. Local PNG and GLB are independent. If future recording approved, choose fixed FPS/frames, stable camera path and source snapshots, verify no geometry drift, encode locally using reviewed encoder, check duration/format/caption sync. Never bundle unlicensed music, voices/assets or upload to paid provider by default. Label AI output as visualization only.",
       "acceptance": [
         "Timed shot sums and non-overlapping SRT, correct aspect/objective, stale package disabled when settings change; source facts and omissions.",
@@ -837,7 +844,8 @@
         "test:ifc-clash",
         "test:precision-skill",
         "test:textured-glb",
-        "test:visual-scene"
+        "test:visual-scene",
+        "test:cinematic"
       ],
       "requires": [],
       "current": "Local offline-first authoring, saved projects, Node test suites, targeted browser and independent fixtures, bounded IFC workers and rendering, explicit import/export controls; network site lookup and optional speech exceptions.",
@@ -1740,6 +1748,22 @@
         "btnVisualSceneCreate",
         "btnVisualSceneClear",
         "btnVisualSceneExport"
+      ]
+    },
+    {
+      "id": "cinematic-walkthrough",
+      "title": "Source-bound local cinematic walkthrough",
+      "lanes": [
+        "rendering",
+        "media-ai",
+        "documentation"
+      ],
+      "controls": [
+        "btnCinematicOpen",
+        "btnCinematicClose",
+        "btnCinematicCreate",
+        "btnCinematicClear",
+        "btnCinematicExport"
       ]
     }
   ]

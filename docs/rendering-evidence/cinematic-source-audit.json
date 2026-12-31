@@ -1,0 +1,22 @@
+{
+  "baselineSHA256": "3187d3f195f7a97ad4e44c3f7c74c6b3d4be30cb418108166ba65c3a5c80566f",
+  "sceneSHA256": "5024e4bcdbe06f6e43052163c67e8acd994577d2f4f6dd5a3657d565ad60cae0",
+  "sourceSHA256": "e654ec7cde19dec6be36a5f9d44c615dc53af0c637c7b03f54dc59f607fa8128",
+  "sourceMeshes": 35,
+  "unchangedPositionNormalIndexBuffersAndTransforms": true,
+  "identitySourceAncestors": true,
+  "authoredObjects": 19,
+  "verifiedStagingTranslationScale": true,
+  "images": 8,
+  "textureSHA256": [
+    "d3aacb07cf6b3d344fdb18c1418c6e5cf176d64733acdc0f9c885f638bb1709a",
+    "db4a43633f5be02a24b9f15d86711094dccf52ee4c9585554126bdc91da19b36",
+    "669e71798b6fe61fbf8d2a091d1bcb3e8af8fccbacf8bdbb4f41ac6759d7159d",
+    "4ed464d773235dfa18cd66b00710c73a57f879dd24b06aadc4c80cddc3135fdc",
+    "496723c0f505cd54e1cd72efcb6670397e865c485f332c395d8fd13b22cef325",
+    "79a7ed9d1c4358df9b998467c9d01e72a3ab8a80daa53c1524277631682dc253",
+    "be7b4d26b9c2652bf0f25ca961ef75701d7193b685c626ff05bf4c5d2d9cf2b8",
+    "13cce68adf7505bec4aa9a151f8170bf85ad5aa7e14eaa42ccd00314d4a23800"
+  ],
+  "shots": 4
+}

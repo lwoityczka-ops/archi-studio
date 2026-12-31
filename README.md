@@ -311,7 +311,7 @@ The project-local [precision vector drawing skill](.agents/skills/precision-vect
 
 ## Comprehensive ArchiStudio engineering skill belt (milestone 011)
 
-Future ArchiStudio development starts with the [project-wide skill belt](.agents/skills/archistudio-skill-belt/SKILL.md) and root `AGENTS.md`. The belt integrates the existing precision geometry, architectural rendering, IFC and Archicad/Revit specialist skills, with 14 discipline chapters and 46 source/discovery references. The [feature map](docs/archistudio-skill-belt/feature-map.md) covers all 68 current application JS modules and 259 statically named buttons/selects in 35 feature groups. This is a developer knowledge and verification layer, not new runtime features.
+Future ArchiStudio development starts with the [project-wide skill belt](.agents/skills/archistudio-skill-belt/SKILL.md) and root `AGENTS.md`. The belt integrates the existing precision geometry, architectural rendering, IFC and Archicad/Revit specialist skills, with 14 discipline chapters and 46 source/discovery references. The [feature map](docs/archistudio-skill-belt/feature-map.md) covers all 70 current application JS modules and 264 statically named buttons/selects in 36 feature groups. This is a developer knowledge and verification layer, not new runtime features.
 
 ```sh
 npm run skill:belt -- --list
@@ -345,3 +345,7 @@ See [restored rendering roadmap](docs/rendering-priority-roadmap.md). Separate t
 
 ### Architectural scene studio (019)
 Visualize → **Scene studio** creates a source-bound detached offline GLB with whole-wall visual finishes, floor/ceiling/frame/glazing styling, original staging objects and camera/mood recipes. Save the project to retain the scene. Stale geometry prevents export. Run the local Blender recipe runner for actual stills; scene styling is not applied to the editable model, IFC, quantities, or real-time viewport. See [scene authoring validation](docs/visual-scene-validation.md).
+
+
+### Cinematic walkthrough studio (020)
+Visualize → **Walkthrough studio** builds up to four clips from the saved Scene studio cameras, at fixed 24 fps (20 seconds maximum). Edit camera positions, aim and focal length in Scene studio; choose start/end views of matching mood and fill, record/reorder clips, then export a dedicated cinematic GLB. Any change to the source or scene requires explicit sequence replacement. Conservative wall/ceiling screening is not staging collision or walkthrough clearance verification. Render numbered PNGs on local Blender/Cycles and encode a silent, verified H.264 MP4 with the included FFmpeg runner. Existing still export and preproduction tools remain separate. [Workflow, evidence and limits](docs/cinematic-walkthrough-validation.md).

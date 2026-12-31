@@ -132,6 +132,7 @@
       <span id="conceptExposureValue" class="badge">0.0 EV</span>
       <button id="btnConceptReset" title="Reset preview surfaces and exposure (does not change geometry)">Reset look</button>
       <button id="btnVisualSceneOpen" title="Author a detached offline architectural visualization">Scene studio</button>
+      <button id="btnCinematicOpen" title="Author a local cinematic camera sequence">Walkthrough studio</button>
       <button id="btnConceptReport" title="Download local camera, lighting, materials and resource report">Render setup</button>
     </div>
     <span id="conceptRenderStatus" class="badge" title="Preview resource status; CPU render-call time is not GPU timing">Classic preview</span>
@@ -808,6 +809,14 @@ Passage: 1.5 x 10</textarea>
   <div class="visual-toolbar"><button id="btnVisualSceneCreate">Create scene</button><button id="btnVisualSceneClear">Clear scene</button><button id="btnVisualSceneExport" class="precedent-primary">Export scene GLB</button></div>
   <p id="visualSceneStatus" role="status" aria-live="polite"></p>
   <div id="visualSceneContent"></div>
+</dialog>
+
+<dialog id="cinematicDlg" class="precedent-dialog programme-dialog" aria-labelledby="cinematicTitle">
+  <div class="programme-card-head"><h2 id="cinematicTitle">Cinematic walkthrough studio</h2><button id="btnCinematicClose">Close</button></div>
+  <p>Build a silent 24 fps sequence from saved Scene studio cameras. Each clip eases between two views with matching mood and fill; clips join with hard cuts. Screening blocks wall/ceiling envelopes, including openings; review staging and actual camera clearance yourself. Export to local Blender, not browser video.</p>
+  <div class="visual-toolbar"><button id="btnCinematicCreate">Create sequence</button><button id="btnCinematicClear">Clear sequence</button><button id="btnCinematicExport" class="precedent-primary">Export cinematic GLB</button></div>
+  <p id="cinematicStatus" role="status" aria-live="polite"></p>
+  <div id="cinematicContent"></div>
 </dialog>
 
 <dialog id="roomDataDlg" aria-labelledby="roomDataTitle" class="precedent-dialog programme-dialog">

@@ -8,6 +8,7 @@ import bpy
 from mathutils import Vector
 p=argparse.ArgumentParser(description=__doc__);p.add_argument('scene',type=Path);p.add_argument('output',type=Path)
 p.add_argument('--samples',type=int,default=160);p.add_argument('--width',type=int,default=1200);p.add_argument('--height',type=int,default=800);p.add_argument('--shot',type=int,help='Optional 1-based shot index')
+p.add_argument('--cinematic',action='store_true',help='Render an embedded bounded 24 fps camera sequence to numbered PNG frames')
 args=p.parse_args(sys.argv[sys.argv.index('--')+1:])
 def require(condition,message):
  if not condition:raise ValueError(message)
@@ -39,14 +40,38 @@ def parse_scene(src):
  source=[n for n in nodes if 'mesh' in n and n.get('extras',{}).get('sourceRole') in ('wall','floor','ceiling','opening-frame','glazing')]
  staging=[n for n in nodes if 'mesh' in n and n.get('extras',{}).get('visualOnly') is True]
  require(1<=len(source)<=2000 and len(source)+len(staging)<=3500 and len(source)+len(staging)==sum('mesh' in n for n in nodes),'Explicit source / staging roles')
- return raw,r,len(source),len(staging)
-require(8<=args.samples<=512 and 320<=args.width<=2400 and 240<=args.height<=1600 and args.width*args.height<=3_840_000,'Render sample/resolution budget')
-src=args.scene.resolve();raw,recipe,nsource,nstaging=parse_scene(src)
+ cinematic=[n['extras']['archistudioCinematic'] for n in nodes if isinstance(n.get('extras'),dict) and 'archistudioCinematic' in n['extras']]
+ require(len(cinematic)<=1,'At most one cinematic recipe')
+ return raw,r,len(source),len(staging),cinematic[0] if cinematic else None
+def camera_frames(c,r):
+ require(isinstance(c,dict) and c.get('format')=='archistudio-cinematic' and c.get('version')==1 and c.get('fps')==24 and c.get('interpolation')=='smoothstep' and c.get('cuts')=='hard','Cinematic format')
+ h=c.get('sceneSHA256');require(isinstance(h,str) and len(h)==64 and all(x in '0123456789abcdef' for x in h),'Scene hash')
+ clips=c.get('clips');require(isinstance(clips,list) and 1<=len(clips)<=4,'Clip budget')
+ frames=[]
+ for j,clip in enumerate(clips):
+  require(isinstance(clip,dict) and clip.get('start') in r['shots'] and clip.get('end') in r['shots'],'Clip endpoints must match authored cameras')
+  a,b,n=clip['start'],clip['end'],clip.get('frames')
+  require(type(n) is int and 12<=n<=240 and a['mood']==b['mood'] and a['fill']==b['fill'],'Clip length/mood')
+  for i in range(n):
+   t=i/(n-1);e=t*t*(3-2*t)
+   v=lambda key:[x+(y-x)*e for x,y in zip(a[key],b[key])]
+   eye,target=v('eye'),v('target')
+   require(xyz(eye) and xyz(target) and math.hypot(eye[0]-target[0],eye[1]-target[1])>=.1 and eye[2]>=.15,'Frame camera orientation')
+   frames.append({'name':a['name']+' → '+b['name'],'eye':eye,'target':target,'lens':a['lens']+(b['lens']-a['lens'])*e,'mood':a['mood'],'fill':a['fill'],'clip':j+1,'cut':i==0})
+ require(type(c.get('frameCount')) is int and c['frameCount']==len(frames) and len(frames)<=480,'Frame budget/count')
+ return frames
+if args.cinematic:
+ require(args.shot is None and 1<=args.samples<=64 and 320<=args.width<=1280 and 180<=args.height<=720 and args.width%2==args.height%2==0,'Cinematic sample/resolution budget')
+else:require(8<=args.samples<=512 and 320<=args.width<=2400 and 240<=args.height<=1600 and args.width*args.height<=3_840_000,'Render sample/resolution budget')
+src=args.scene.resolve();raw,recipe,nsource,nstaging,cinematic=parse_scene(src)
+shots=camera_frames(cinematic,recipe) if args.cinematic else recipe["shots"]
+name_for=lambda i:f"frame-{i+1:06}.png" if args.cinematic else f"view-{i+1:02}.png"
+evidence_name="cinematic-frame-evidence.json" if args.cinematic else "scene-render-evidence.json"
 out=args.output.resolve();out.mkdir(parents=True,exist_ok=True)
-indices=list(range(len(recipe['shots']))) if args.shot is None else [args.shot-1]
-require(all(0<=i<len(recipe['shots']) for i in indices),'Shot index')
-for i in indices:require(not (out/f'view-{i+1:02}.png').exists(),'Refusing to overwrite existing render; choose a new output directory')
-require(not (out/'scene-render-evidence.json').exists(),'Refusing to overwrite existing evidence')
+indices=list(range(len(shots))) if args.shot is None else [args.shot-1]
+require(all(0<=i<len(shots) for i in indices),'Shot index')
+for i in indices:require(not (out/name_for(i)).exists(),'Refusing to overwrite existing render; choose a new output directory')
+require(not (out/evidence_name).exists(),'Refusing to overwrite existing evidence')
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=str(src))
 scene=bpy.context.scene
@@ -74,7 +99,7 @@ coords=nodes.new('ShaderNodeTexCoord');links.new(coords.outputs['Object'],noise.
 ramp=nodes.new('ShaderNodeValToRGB');ramp.color_ramp.elements[0].position=.18;ramp.color_ramp.elements[0].color=(.085,.11,.055,1);ramp.color_ramp.elements[1].position=.8;ramp.color_ramp.elements[1].color=(.24,.25,.13,1)
 links.new(noise.outputs['Fac'],ramp.inputs[0]);links.new(ramp.outputs['Color'],bs.inputs['Base Color'])
 bump=nodes.new('ShaderNodeBump');bump.inputs['Strength'].default_value=.18;bump.inputs['Distance'].default_value=.035;links.new(noise.outputs['Fac'],bump.inputs['Height']);links.new(bump.outputs['Normal'],bs.inputs['Normal']);ground.data.materials.append(mat)
-scene.render.engine='CYCLES';scene.cycles.device='CPU';scene.cycles.samples=args.samples;scene.cycles.use_denoising=False
+scene.render.engine='CYCLES';scene.render.use_persistent_data=args.cinematic;scene.render.fps=24;scene.cycles.device='CPU';scene.cycles.samples=args.samples;scene.cycles.use_denoising=False
 scene.cycles.use_adaptive_sampling=True;scene.cycles.adaptive_threshold=.016
 scene.render.resolution_x=args.width;scene.render.resolution_y=args.height;scene.render.resolution_percentage=100
 scene.render.image_settings.file_format='PNG';scene.render.film_transparent=False;scene.view_settings.view_transform='AgX'
@@ -86,17 +111,20 @@ camera_data=bpy.data.cameras.new('Scene recipe camera');camera=bpy.data.objects.
 def look(o,target):o.rotation_euler=(Vector(target)-o.location).to_track_quat('-Z','Y').to_euler()
 renders=[]
 for i in indices:
- q=recipe['shots'][i];camera.location=q['eye'];camera_data.lens=q['lens'];look(camera,q['target'])
+ q=shots[i];camera.location=q['eye'];camera_data.lens=q['lens'];look(camera,q['target'])
  if q['mood']=='day':elev,az,strength,energy,col=42,228,.28,2.1,(1,.91,.78)
  elif q['mood']=='golden':elev,az,strength,energy,col=24,220,.22,2.0,(1,.73,.48)
  else:elev,az,strength,energy,col=5,260,.025,.06,(.55,.66,1)
- sky.sun_elevation=math.radians(elev);sky.sun_rotation=math.radians(az);bg.inputs['Strength'].default_value=strength
+ if not args.cinematic or q['cut']:
+  sky.sun_elevation=math.radians(elev);sky.sun_rotation=math.radians(az);bg.inputs['Strength'].default_value=strength
  direction=Vector((math.cos(math.radians(elev))*math.cos(math.radians(az)),math.cos(math.radians(elev))*math.sin(math.radians(az)),math.sin(math.radians(elev))))
  sun.rotation_euler=(-direction).to_track_quat('-Z','Y').to_euler();sun_data.energy=energy;sun_data.color=col
  fill.hide_render=q['fill']=='none';fill.location=Vector(q['eye'])+Vector((0,0,.20));look(fill,q['target']);fill_data.energy=220 if q['mood']=='golden' else (100 if q['mood']=='day' else 300);fill_data.color=(1,.88,.75)
- path=out/f'view-{i+1:02}.png';scene.render.filepath=str(path);start=time.monotonic();bpy.ops.render.render(write_still=True)
+ path=out/name_for(i);scene.render.filepath=str(path);start=time.monotonic();bpy.ops.render.render(write_still=True)
  require(path.is_file() and path.stat().st_size>1000,'Render file missing')
  renders.append({'shot':i+1,'file':path.name,'name':q['name'],'eye':q['eye'],'target':q['target'],'lensMm':q['lens'],'mood':q['mood'],'seconds':round(time.monotonic()-start,2),'sha256':hashlib.sha256(path.read_bytes()).hexdigest()})
+ if args.cinematic:renders[-1].update({'frame':i+1,'time':i/24,'clip':q['clip'],'cut':q['cut']})
 evidence={'format':'archistudio-visual-scene-render-evidence','version':1,'glbSHA256':hashlib.sha256(raw).hexdigest(),'sourceSHA256':recipe['sourceSHA256'],'blender':bpy.app.version_string,'engine':'CYCLES','device':'CPU','resolution':[args.width,args.height],'samples':args.samples,'denoise':False,'sourceMeshCount':len(source_mesh),'stagingMeshCount':len(staged),'authoredObjectCount':len(recipe['objects']),'sourceBoundsMetresZUp':src_bounds,'materials':materials,'renders':renders,'limitations':'Illustrative environment, staging and lights only; no source geometry edits, geolocated terrain, calibrated daylight, engineering fit or client quality certification.'}
-(out/'scene-render-evidence.json').write_text(json.dumps(evidence,indent=2))
+if args.cinematic:evidence.update({'format':'archistudio-cinematic-frame-evidence','fps':24,'frameCount':len(shots),'sceneSHA256':cinematic['sceneSHA256'],'sequence':cinematic})
+(out/evidence_name).write_text(json.dumps(evidence,indent=2))
 print('ARCHISTUDIO_SCENE_EVIDENCE',json.dumps(evidence))

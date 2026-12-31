@@ -1,3 +1,5 @@
+import {initCinematic} from './cinematic-ui.js';
+import {normalizeSequence} from './cinematic-walkthrough.js';
 import {initVisualScene} from './visual-scene-ui.js';
 import {normalizeVisualScene} from './visual-scene.js';
 import {exportTexturedShellGLB} from './textured-glb.js';
@@ -42,6 +44,7 @@ const state = {
   wallThickness: 0.15,
   matWalls: 'white',
   matFloor: 'oak',
+  cinematicSequence: null, // detached camera sequence, bound to exact scene
   visualScene: null, // detached offline scene styling, never BIM
   renderStudio: studioSettings(), // presentation state, not BIM/material assignment
   walls: [],    // {id,x1,y1,x2,y2} metres
@@ -621,7 +624,7 @@ addEventListener('keydown', e => {
   if (document.getElementById('programmeDlg').open) return;
   if (document.getElementById('spaceReconDlg').open) return;
   if (document.getElementById('roomDataDlg').open) return;
-  if (document.getElementById('visualSceneDlg').open) return;
+  if (document.getElementById('visualSceneDlg').open||document.getElementById('cinematicDlg').open) return;
   if (document.getElementById('dlg').style.display !== 'none') return;
   if (document.getElementById('sketchDlg').style.display !== 'none') return;
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
@@ -906,6 +909,9 @@ document.getElementById('fileLoad').addEventListener('change', async e => {
   if (!('importMeta' in d)) state.importMeta = null;
   state.nativeReference=d.nativeReference??null;cachedNative=null;
   state.renderStudio=studioSettings(d.renderStudio);syncConceptControls();
+  cinematicUI.reset();
+  state.cinematicSequence=normalizeSequence(d.cinematicSequence);
+  if(d.cinematicSequence!=null&&!state.cinematicSequence)toast('Invalid saved cinematic sequence omitted; original file unchanged.');
   visualSceneUI.reset();
   state.visualScene=normalizeVisualScene(state,d.visualScene);
   if(d.visualScene!=null&&!state.visualScene)toast('Invalid saved visual scene omitted; original file unchanged.');
@@ -2129,6 +2135,7 @@ function syncSiteUI() {
 }
 
 /* ================= BOOT ================= */
+const cinematicUI=initCinematic({getProject:()=>state,getScene:()=>state.visualScene,getSequence:()=>state.cinematicSequence,setSequence:v=>{state.cinematicSequence=v;},downloadBlob});
 const visualSceneUI=initVisualScene({getProject:()=>state,getScene:()=>state.visualScene,setScene:v=>{state.visualScene=v;},downloadBlob});
 const roomDataUI=initRoomDataSheets({getData:()=>state.roomDataSheets,setData:d=>{state.roomDataSheets=d;},getProgramme:()=>state.roomProgramme,getBrief:()=>state.clientBrief,getProjectName:()=>state.projectName,downloadText,downloadBlob});
 const spaceReconciliation=initSpaceReconciliation({getProgramme:()=>state.roomProgramme,getBrief:()=>state.clientBrief,downloadText});

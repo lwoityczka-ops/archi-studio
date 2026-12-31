@@ -6,10 +6,11 @@ import {buildConceptShell,disposeConceptShell,validateShellProject} from './conc
 import {ConceptSurfaceSet,applyDetailFinish} from './concept-surface-renderer.js';
 import {materialProfile,metricBoxUV,TEXTURE_SIZE} from './concept-render-profiles.js';
 import {validateVisualScene,sceneRecipe} from './visual-scene.js';
+import {cinematicRecipe} from './cinematic-walkthrough.js';
 import {buildStaging,disposeStaging} from './visual-assets.js';
 let busy=false;
 const hash=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),b=>b.toString(16).padStart(2,'0')).join('');
-export async function exportVisualSceneGLB(project,scene){
+export async function exportVisualSceneGLB(project,scene,{cinematic=null}={}){
  if(busy)throw Error('Scene export already running.');
  const v=validateVisualScene(project,scene);if(!v.shots.length)throw Error('Record at least one camera shot.');
  const source=JSON.parse(v.source),{bounds}=validateShellProject(source);
@@ -20,6 +21,7 @@ export async function exportVisualSceneGLB(project,scene){
   mat.name='Studio '+slot+' '+finish;
  };
  try{
+  const recipe=cinematic===null?null:cinematicRecipe(project,v,cinematic,await hash(JSON.stringify(v)));
   // Apply only detached display materials. Geometry uses the exact same shell.
   shell=buildConceptShell({...source,matFloor:v.floor},{bounds,ceilingVisible:true});
   if(!shell.wallMat)throw Error('Valid wall geometry required.');
@@ -40,6 +42,7 @@ export async function exportVisualSceneGLB(project,scene){
   shell.detailGroup.traverse(o=>{if(o.isMesh)o.userData={sourceRole:o.material===shell.glassMat?'glazing':'opening-frame'};});
   staging=buildStaging(v.objects);
   const root=new THREE.Group();root.name='ArchiStudio visualization scene';root.userData={archistudioVisualScene:sceneRecipe(v,await hash(v.source))};
+  if(recipe)root.userData.archistudioCinematic=recipe;
   root.add(shell.floorMesh,shell.ceilingMesh,shell.wallGroup,shell.detailGroup,staging);
   let faces=0,meshes=0;root.traverse(o=>{if(o.isMesh){meshes++;faces+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;}});
   if(meshes>3500||faces>500000)throw Error('Scene geometry budget exceeded; reduce staged objects.');
