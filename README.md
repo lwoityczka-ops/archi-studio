@@ -127,6 +127,8 @@ Export ribbon → **BIM .ifc** writes a local IFC4 STEP concept model in metres,
 
 **IFC Render studio:** reversible daylight, overcast, evening and interior lighting moods, bounded exposure, explicit selected-element PBR finish overrides, generated local reflection lighting and optional budgeted opaque self-shadows. The source geometry, transparency, material associations and published quantities remain unchanged. Masks are visual only; no texture maps, calibrated daylight, refraction or path tracing. No new dependency or cloud asset. See [render studio validation](docs/ifc-render-studio-validation.md).
 
+**Presentation sheet designer:** Export → **Presentation sheets**. Capture the editable concept plan as local vector geometry; add a framed editable 3D view with **Add 3D view to sheets**, or use **Add view to sheets** and **Add schedule to sheets** from the open IFC viewer. Captures are fixed session snapshots; replace or remove them when the source changes. Choose ISO A1/A2/A3/A4, orientation, client presentation/portfolio/review layout, drawing reference, revision, author, issue date, status and revision register. Reorder views and edit captions, then export a multipage PDF locally. Only the vector concept plan may be printed at fixed 1:50, 1:100 or 1:200 (actual model metres; select 100% print). Unconfirmed source scale or an oversized plan blocks fixed-scale output; Fit is explicitly NTS. All raster views are NTS, including orthographic IFC views. The schedule retains the source, selection scope and published quantity coverage. These are concept review/presentation sheets, not construction documentation or a certified bill of quantities. See [sheet validation](docs/sheet-validation.md).
+
 Setup: `npm ci --ignore-scripts` then `npm run dev` and open the local address. No CDN or file upload is used. The worker is cancellable and has input/mesh/record budgets and a 60-second timeout; large models should be split into building or storey exports.
 
 Visualize → **Studio daylight** is a neutral lighting mood; **Clean view** hides room markers, compass and sun path without changing the model. Conceptual door frames and window frames/glazing are represented within valid openings. Existing draft/high quality settings remain; high-resolution screenshots are bounded by GPU dimensions and a 16-megapixel budget, report the actual resolution and restore renderer settings. These are raster presentation enhancements, not path-traced rendering or verified daylight simulation.
@@ -220,6 +222,7 @@ One-click parking layouts with **ideal traffic flow** for retail, office and com
 | Export | Use it for |
 |---|---|
 | **PNG render (1× / 2× / 4×)** | High-resolution image of the current 3D view — client proposals, visual checks |
+| **Sheets PDF** | Editable title block, vector concept plan, captured 3D / IFC views, published IFC schedule and revision register in ISO A1–A4 |
 | **Model .glb** | The real 3D model (walls, openings, floor, ceiling, rooms, site terrain) — open in Blender, Twinmotion, D5 Render, SketchUp viewers, Windows 3D Viewer |
 | **Plan .dxf** | 2D CAD plan in **metres** — walls on `WALLS`, openings on `OPENINGS`, room names on `ROOMS` — import into Archicad, Revit, AutoCAD |
 | **AI brief .md / Copy prompt** | A ready-to-paste **photorealistic enhancement prompt generated from your actual model** (geometry, materials, rooms, site, solstice sun) for Gemini **"Nano Banana"**, ChatGPT and other image LLMs |
@@ -282,6 +285,7 @@ js/research.js      Evidence audit, bounded parking evolution, research exports 
 js/voicegen.js      Local voice/text brief parser, room defaults and missing-space suggestions
 js/videogen.js      Current-project video prompt, timed shot list, narration and captions
 js/viewer3d.js      Three.js scene, wall extrusion with openings, presets, walk mode, screenshots
+js/sheet-*.js       Session sheet composer, metric vector plan, multipage local PDF
 lib/                Three.js + controls + PDF.js + jsPDF (vendored for offline use)
 scripts/dev.js      zero-dependency static server
 ```

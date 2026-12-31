@@ -1,7 +1,8 @@
 // app.js — 2D plan editor, project state, undo, import/calibration, save/load, UI glue.
-import { init3D, setProject, rebuild3D, tick3D, setMode, setPreset, setSunTime, setSeason, setQuality, screenshot3D, resize3D, getSunDebug, setCameraView, exportGLB, setCleanView } from './viewer3d.js';
+import { init3D, setProject, rebuild3D, tick3D, setMode, setPreset, setSunTime, setSeason, setQuality, screenshot3D, capture3D, resize3D, getSunDebug, setCameraView, exportGLB, setCleanView } from './viewer3d.js';
 import { buildIFC, inspectIFC, IFC_MAX_BYTES } from './bim.js';
 import { initIFCReader } from './ifc-viewer.js';
+import { initSheetDesigner } from './sheet-ui.js';
 import { downloadText, downloadBlob, buildDXF, buildAIBrief } from './exporters.js';
 import { autoElectrical, autoDrainage, servicesSchedule } from './services.js';
 import { autoParking } from './parking.js';
@@ -721,7 +722,7 @@ let rebuildTimer = null;
 function scheduleRebuild() {
   if (!is3D) return;
   clearTimeout(rebuildTimer);
-  rebuildTimer = setTimeout(() => rebuild3D(), 250);
+  rebuildTimer = setTimeout(() => { rebuildTimer=null;rebuild3D(); }, 250);
 }
 function rebuildAndRedraw() { updateStats(); scheduleRebuild(); }
 
@@ -1105,7 +1106,20 @@ $('fileIFC').onchange = async e => {
 };
 $('btnIFCClose').onclick = () => $('ifcDialog').close();
 $('btnIFCReport').onclick = () => { if (ifcReport) downloadText(JSON.stringify(ifcReport,null,2), 'ifc-inspection.json','application/json'); };
-initIFCReader();
+const sheetDesigner=initSheetDesigner({getProject:()=>state});
+initIFCReader(sheetDesigner);
+$('btnSheetCapture3D').onclick=async ()=>{
+  if(!is3D){switchTab(true);toast('Frame the 3D view, then use Export → Add 3D view to sheets');return;}
+  if(!sheetDesigner.canCapture()){toast('Sheet view budget reached or PDF export active.');return;}
+  if(rebuildTimer!==null){toast('Model updating; wait and frame the view again before capture.');return;}
+  const btn=$('btnSheetCapture3D');btn.disabled=true;
+  const source=state.projectName,detail=`Editable concept 3D viewport | ${$('presetSel').selectedOptions[0]?.textContent||'Current lighting'} | ${$('cleanRender').checked?'Clean guides':'Guides shown'}`;
+  try{
+    const output=await capture3D(2,{maxSide:2560,maxPixels:3686400});
+    const n=sheetDesigner.addView({...output,title:'Concept perspective',source,detail});
+    toast(`View added to presentation sheets (${n}/8)`);
+  }catch(err){toast('Sheet capture failed: '+err.message);}finally{btn.disabled=false;}
+};
 
 const aiBrief = () => buildAIBrief(state, {
   season: $('seasonSel').value,

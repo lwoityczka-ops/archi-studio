@@ -3,6 +3,7 @@ import { OrbitControls } from '../lib/OrbitControls.js';
 import { IFC_LIMITS } from './ifc-geometry.js';
 import { elementVisible } from './ifc-spatial.js';
 import { createIntelligenceUI } from './ifc-intelligence-ui.js';
+import { snapshotSchedule, tidy } from './sheet-model.js';
 import { IFCStudioRenderer } from './ifc-studio-renderer.js';
 import { PRESENTATION_DEFAULTS, VIEW_PRESETS, boundsUnion, translatedBounds, buildExplosionLayout, explosionOffset, sectionDefinition, pointKept, clippedBounds, frameBounds, captureDimensions } from './ifc-presentation.js';
 
@@ -153,10 +154,11 @@ export class IFCPreview {
   }
 }
 
-export function initIFCReader(){
+export function initIFCReader(sheetDesigner){
   const $=id=>document.getElementById(id),dialog=$('ifcGeometryDialog'),host=$('ifcGeometryHost'),status=$('ifcGeometryStatus'),select=$('ifcElementSelect'),details=$('ifcElementDetails'),storey=$('ifcStoreySelect'),type=$('ifcClassSelect'),count=$('ifcVisibleCount'),hide=$('btnIFCHide'),isolate=$('btnIFCIsolate'),reset=$('btnIFCResetVisibility');
   const intelligenceUI=createIntelligenceUI({inspector:$('ifcInspectorData'),scheduleHost:$('ifcScheduleData'),status:$('ifcScheduleStatus'),download:$('btnIFCScheduleCSV'),panel:$('ifcSchedulePanel')});
-  let worker=null,timer=null,preview=null,generation=0,storeys=new Map(),hidden=new Set(),isolated=null;
+  let worker=null,timer=null,preview=null,generation=0,storeys=new Map(),hidden=new Set(),isolated=null,sourceName="";
+  const sheetView=$('btnIFCAddSheetView'),sheetSchedule=$('btnIFCAddSheetSchedule');
   const presentationPanel=$('ifcPresentationPanel'),fields=$('ifcPresentationFields'),axis=$('ifcSectionAxis'),position=$('ifcSectionPosition'),side=$('ifcSectionSide'),explode=$('ifcExplode'),view=$('ifcViewPreset'),style=$('ifcRenderStyle'),pstatus=$('ifcPresentationStatus'),capture=$('btnIFCViewPNG');
   const studioPanel=$('ifcStudioPanel'),studioFields=$('ifcStudioFields'),lighting=$('ifcLighting'),exposure=$('ifcExposure'),shadows=$('ifcShadows'),finish=$('ifcFinish'),clearFinishes=$('btnIFCClearFinishes'),studioStatus=$('ifcStudioStatus');
   const resetStudioFields=()=>{lighting.value='original';exposure.value='0';shadows.checked=false;finish.value='source';finish.disabled=clearFinishes.disabled=true;$('ifcExposureValue').textContent='0 EV';studioStatus.textContent='';};
@@ -195,14 +197,36 @@ export function initIFCReader(){
   explode.oninput=()=>updatePresentation(true);
   view.onchange=style.onchange=()=>updatePresentation();
   $('btnIFCResetPresentation').onclick=()=>{resetPresentationFields();updatePresentation(true);};
+  const scope=()=>tidy(`Storey: ${storey.selectedOptions[0]?.textContent||'All'}; Class: ${type.selectedOptions[0]?.textContent||'All'}; ${count.textContent}; hidden: ${hidden.size}; isolated: ${isolated??'none'}`,180);
   capture.onclick=async()=>{
-    if(!preview)return;const token=generation;capture.disabled=true;pstatus.textContent='Rendering PNG locally…';
+    if(!preview)return;const token=generation;capture.disabled=sheetView.disabled=true;pstatus.textContent='Rendering PNG locally…';
     try{
       const {blob,width,height}=await preview.capturePNG();if(token!==generation)return;
       revokeCapture();captureURL=URL.createObjectURL(blob);const a=document.createElement('a');a.href=captureURL;a.download='archistudio-ifc-presentation.png';a.click();
       pstatus.textContent=`PNG captured · ${width} × ${height} px`;
     }catch(err){if(token===generation)pstatus.textContent=`PNG unavailable: ${String(err.message).slice(0,160)}`;}
-    finally{if(token===generation)capture.disabled=false;}
+    finally{if(token===generation){capture.disabled=false;sheetView.disabled=!sheetDesigner;}}
+  };
+  sheetView.onclick=async()=>{
+    if(!preview||!sheetDesigner)return;
+    if(!sheetDesigner.canCapture()){pstatus.textContent='Sheet view budget reached or PDF export active.';return;}
+    const token=generation;
+    const p=preview.presentation,s=preview.studio.status(),camera=view.selectedOptions[0]?.textContent||p.view;
+    const title=`IFC ${camera}${p.axis!=='off'?' section':''}${p.explode>0?' exploded':''}`;
+    const detail=tidy(`${camera} | ${p.axis==='off'?'Uncut':`${p.axis.toUpperCase()} ${p.position}% ${p.side} open cut`} | ${p.explode?$('ifcExplodeValue').textContent:'No separation'} | ${lighting.selectedOptions[0]?.textContent||s.lighting} / ${p.style} / ${s.exposure} EV${s.shadow.enabled?' / shadows':''} | ${count.textContent} | ${storey.value==='all'?'All storeys':storey.selectedOptions[0]?.textContent} / ${type.value==='all'?'All classes':type.value}`,220);
+    const finishes=p.style==='clay'?[]:[...preview.studio.finishes].filter(([id])=>preview.elements.get(id)?.meshes.some(m=>m.visible)).map(([,k])=>k);
+    const source=sourceName;capture.disabled=sheetView.disabled=true;pstatus.textContent='Capturing sheet view locally…';
+    try{
+      const output=await preview.capturePNG();if(token!==generation)return;
+      const n=sheetDesigner.addView({...output,title,source,detail,finishes});
+      pstatus.textContent=`View added to presentation sheets (${n}/8). Open Export → Presentation sheets after closing IFC.`;
+    }catch(err){if(token===generation)pstatus.textContent=`Sheet view unavailable: ${String(err.message).slice(0,160)}`;}
+    finally{if(token===generation){capture.disabled=false;sheetView.disabled=false;}}
+  };
+  sheetSchedule.onclick=()=>{
+    if(!sheetDesigner)return;
+    try{const snap=snapshotSchedule(intelligenceUI.getSchedule(),sourceName,scope());sheetDesigner.addSchedule(snap);pstatus.textContent='Published schedule added to sheets. Open Export → Presentation sheets after closing IFC.';}
+    catch(err){pstatus.textContent=String(err.message).slice(0,160);}
   };
   const selectionActions=()=>{hide.disabled=isolate.disabled=preview?.selected==null;};
   const updateVisibility=()=>{
@@ -212,14 +236,14 @@ export function initIFCReader(){
     for(const e of shown.sort((a,b)=>a.type.localeCompare(b.type)||a.id-b.id))select.add(new Option(`${e.type} #${e.id} — ${e.name||'Unnamed'}`,String(e.id)));
     select.disabled=!shown.length;select.value=preview.selected==null?'':String(preview.selected);
     $('btnIFCFit').disabled=!shown.length;count.textContent=`${shown.length} of ${preview.elements.size} elements visible`;
-    selectionActions();intelligenceUI.update(shown,storeys);
+    selectionActions();intelligenceUI.update(shown,storeys);sheetSchedule.disabled=!sheetDesigner||!intelligenceUI.getSchedule()?.elements;
   };
   const resetVisibility=()=>{hidden.clear();isolated=null;storey.value=type.value='all';updateVisibility();};
   const clearWork=()=>{worker?.terminate();worker=null;clearTimeout(timer);timer=null;};
-  const cleanup=()=>{generation++;clearWork();intelligenceUI.reset();revokeCapture();resetPresentationFields();resetStudioFields();studioFields.disabled=true;studioPanel.open=false;fields.disabled=true;capture.disabled=true;explode.disabled=true;presentationPanel.open=false;preview?.dispose();preview=null;host.replaceChildren();select.replaceChildren(new Option('Select element',''));select.disabled=true;$('btnIFCFit').disabled=true;storey.replaceChildren(new Option('All storeys','all'));type.replaceChildren(new Option('All classes','all'));storey.disabled=type.disabled=hide.disabled=isolate.disabled=reset.disabled=true;count.textContent='';details.textContent='';hidden.clear();isolated=null;storeys.clear();};
+  const cleanup=()=>{generation++;clearWork();intelligenceUI.reset();revokeCapture();resetPresentationFields();resetStudioFields();studioFields.disabled=true;studioPanel.open=false;fields.disabled=true;capture.disabled=sheetView.disabled=sheetSchedule.disabled=true;sourceName="";explode.disabled=true;presentationPanel.open=false;preview?.dispose();preview=null;host.replaceChildren();select.replaceChildren(new Option('Select element',''));select.disabled=true;$('btnIFCFit').disabled=true;storey.replaceChildren(new Option('All storeys','all'));type.replaceChildren(new Option('All classes','all'));storey.disabled=type.disabled=hide.disabled=isolate.disabled=reset.disabled=true;count.textContent='';details.textContent='';hidden.clear();isolated=null;storeys.clear();};
   const error=message=>{clearWork();$('btnIFCCancel').disabled=true;status.textContent=message;};
   const begin=async file=>{
-    cleanup();const token=generation;status.textContent='Opening local IFC geometry…';$('btnIFCCancel').disabled=false;
+    cleanup();const token=generation;sourceName=tidy(file.name,120);status.textContent='Opening local IFC geometry…';$('btnIFCCancel').disabled=false;
     if(!dialog.open)dialog.showModal();
     try{
       if(!file.size||file.size>IFC_LIMITS.bytes)throw new Error('Select a non-empty IFC file up to 16 MiB.');
@@ -233,7 +257,7 @@ export function initIFCReader(){
         try{
           storeys=new Map(data.report.storeys.map(s=>[s.id,s]));intelligenceUI.load(data.intelligence);
           preview=new IFCPreview(host,element=>{select.value=element?String(element.id):'';details.textContent=element?`${element.type} #${element.id}\n${element.name||'Unnamed'}\nGlobalId: ${element.guid||'not supplied'}\nStorey: ${storeys.get(element.storeyId)?.name||'Unassigned'}`:'Select an element in the model or list.';intelligenceUI.inspect(element);selectionActions();updateStudioStatus();});
-          preview.load(data.parts);fields.disabled=false;studioFields.disabled=false;capture.disabled=false;updatePresentation();
+          preview.load(data.parts);fields.disabled=false;studioFields.disabled=false;capture.disabled=false;sheetView.disabled=!sheetDesigner;updatePresentation();
           for(const s of [...storeys.values()].sort((a,b)=>a.name.localeCompare(b.name)||a.id-b.id))storey.add(new Option(`${s.name} (#${s.id}) · ${s.renderedElements}`,String(s.id)));
           storey.add(new Option(`Unassigned · ${data.report.unassignedElements}`,'unassigned'));
           for(const name of [...new Set([...preview.elements.values()].map(e=>e.type))].sort())type.add(new Option(name,name));

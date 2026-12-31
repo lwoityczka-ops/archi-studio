@@ -179,6 +179,8 @@
         <option value="4">PNG 4×</option>
       </select>
       <button id="btnShotHQ" title="High-resolution render of the current 3D view">📸 Render</button>
+      <button id="btnSheetOpen">Presentation sheets</button>
+      <button id="btnSheetCapture3D">Add 3D view to sheets</button>
     </div>
     <div class="rgroup">
       <button id="btnExportGLB" title="3D model for Blender, Twinmotion, D5 Render, SketchUp viewers">🧊 Model .glb</button>
@@ -308,7 +310,7 @@
   <div class="ifc-geometry-header"><h2 id="ifcGeometryTitle">IFC 3D model</h2><button id="btnIFCCloseGeometry">Close</button></div>
   <p id="ifcGeometryStatus" role="status" aria-live="polite">Choose an IFC STEP file.</p>
   <div class="ifc-geometry-actions"><button id="btnIFCCancel" disabled>Cancel import</button><button id="btnIFCFit" disabled>Fit visible</button><label for="ifcStoreySelect">Storey</label><select id="ifcStoreySelect" disabled><option value="all">All storeys</option></select><label for="ifcClassSelect">Class</label><select id="ifcClassSelect" disabled><option value="all">All classes</option></select><label for="ifcElementSelect">Element</label><select id="ifcElementSelect" disabled><option value="">Select element</option></select></div>
-  <div class="ifc-geometry-actions"><button id="btnIFCHide" disabled>Hide selected</button><button id="btnIFCIsolate" disabled>Isolate selected</button><button id="btnIFCResetVisibility" disabled>Show all</button><button id="btnIFCViewPNG" disabled>Download PNG</button><span id="ifcVisibleCount" role="status" aria-live="polite"></span></div>
+  <div class="ifc-geometry-actions"><button id="btnIFCHide" disabled>Hide selected</button><button id="btnIFCIsolate" disabled>Isolate selected</button><button id="btnIFCResetVisibility" disabled>Show all</button><button id="btnIFCViewPNG" disabled>Download PNG</button><button id="btnIFCAddSheetView" disabled>Add view to sheets</button><span id="ifcVisibleCount" role="status" aria-live="polite"></span></div>
   <p id="ifcPresentationStatus" role="status" aria-live="polite"></p>
   <details id="ifcPresentationPanel" class="ifc-presentation">
     <summary>Presentation tools</summary>
@@ -354,10 +356,43 @@
   </div>
   <details id="ifcSchedulePanel" class="ifc-schedule">
     <summary>Quantity schedule <span id="ifcScheduleStatus" role="status" aria-live="polite"></span></summary>
-    <div class="ifc-geometry-actions"><button id="btnIFCScheduleCSV" disabled>Download occurrence quantities CSV</button></div>
+    <div class="ifc-geometry-actions"><button id="btnIFCScheduleCSV" disabled>Download occurrence quantities CSV</button><button id="btnIFCAddSheetSchedule" disabled>Add schedule to sheets</button></div>
     <p>Storey/class/hide/isolate-filtered whole elements only. Section and exploded views do not change quantities. Published occurrence values; type quantities and mesh extents excluded. Coverage is not a certified bill of quantities.</p>
     <div id="ifcScheduleData"></div>
   </details>
+</dialog>
+<dialog id="sheetDialog" class="sheet-dialog" aria-labelledby="sheetTitle">
+  <header class="sheet-header"><div><h2 id="sheetTitle">Presentation sheet designer</h2><p>Compose local PDF sheets from captured views and source-model snapshots.</p></div><button id="btnSheetClose">Close</button></header>
+  <div class="sheet-workspace">
+    <section class="sheet-settings">
+      <h3>Sheet settings</h3>
+      <div class="sheet-fields">
+        <label>Paper<select id="sheetFormat"><option>A1</option><option>A2</option><option selected>A3</option><option>A4</option></select></label>
+        <label>Orientation<select id="sheetOrientation"><option value="landscape">Landscape</option><option value="portrait">Portrait</option></select></label>
+        <label>Layout<select id="sheetTemplate"><option value="client">Client presentation</option><option value="portfolio">Portfolio gallery</option><option value="review">Design review</option></select></label>
+        <label>Plan scale<select id="sheetPlanScale"><option value="fit">Fit (NTS)</option><option value="50">1:50</option><option value="100">1:100</option><option value="200">1:200</option></select></label>
+      </div>
+      <h3>Title block</h3>
+      <div class="sheet-fields">
+        <label class="sheet-wide">Project title<input id="sheetProject" maxlength="100"></label>
+        <label class="sheet-wide">Subtitle<input id="sheetSubtitle" maxlength="100" placeholder="Design concept / portfolio"></label>
+        <label>Drawing reference<input id="sheetDrawing" maxlength="24" value="AS"></label>
+        <label>Revision<input id="sheetRevision" maxlength="16" value="P01"></label>
+        <label>Prepared by<input id="sheetAuthor" maxlength="60"></label>
+        <label>Issue date<input id="sheetDate" type="date"></label>
+        <label class="sheet-wide">Issue status<input id="sheetStatus" maxlength="60" value="Concept / for review"></label>
+        <label class="sheet-wide">Revision register (one entry per line)<textarea id="sheetRevisionLog" rows="3" maxlength="2300" placeholder="P01 | 2026-12-31 | Initial concept"></textarea></label>
+      </div>
+    </section>
+    <section class="sheet-content">
+      <h3>Sheet content</h3>
+      <div class="sheet-capture-actions"><button id="btnSheetAddPlan">Capture editable plan</button><button id="btnSheetClear">Clear all content</button></div>
+      <p class="sheet-note">Add IFC views and schedules from the IFC viewer, or capture a framed 3D view from Export. All images are NTS. Captures stay fixed until replaced or removed.</p>
+      <div id="sheetPlanCard"></div><div id="sheetViews"></div><div id="sheetScheduleCard"></div>
+      <h3>PDF pages</h3><div id="sheetPageCount" role="status" aria-live="polite"></div><ol id="sheetManifest"></ol>
+    </section>
+  </div>
+  <footer class="sheet-footer"><p id="sheetMessage" role="status" aria-live="polite"></p><button id="btnSheetPDF" disabled>Download PDF</button></footer>
 </dialog>
 <!-- prompt dialog for exact length / calibration -->
 <div id="dlg" class="dlg-overlay" style="display:none">

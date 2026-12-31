@@ -412,7 +412,7 @@ export function buildRevisionDXF(result) {
 }
 
 let jsPDFPromise = null;
-function loadJsPDF() {
+export function loadJsPDF() {
   if (!jsPDFPromise) jsPDFPromise = new Promise((resolve, reject) => {
     const finish = () => window.jspdf?.jsPDF ? resolve(window.jspdf.jsPDF) : reject(new Error('The bundled PDF report library did not initialize'));
     if (window.jspdf?.jsPDF) { finish(); return; }

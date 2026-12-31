@@ -631,21 +631,27 @@ export function tick3D() {
   renderer.render(scene, camera);
 }
 
-export async function screenshot3D(name = 'render', scale = 1) {
+export async function capture3D(scale = 1, limits = {}) {
   if (!renderer || screenshotBusy) throw new Error('Renderer unavailable or another capture is in progress.');
   const prevRatio = renderer.getPixelRatio();
   const size = renderer.getSize(new THREE.Vector2());
-  const ratio = screenshotRatio(size.x,size.y,scale===1?prevRatio:scale,renderer.capabilities.maxTextureSize);
+  const ratio = Math.min(screenshotRatio(size.x,size.y,scale===1?prevRatio:scale,renderer.capabilities.maxTextureSize),
+    limits.maxSide?limits.maxSide/size.x:Infinity,limits.maxSide?limits.maxSide/size.y:Infinity,
+    limits.maxPixels?Math.sqrt(limits.maxPixels/(size.x*size.y)):Infinity);
   screenshotBusy = true;
   try {
     renderer.setPixelRatio(ratio);
     renderer.render(scene,camera);
     const width=renderer.domElement.width,height=renderer.domElement.height;
     const blob = await new Promise((resolve,reject)=>renderer.domElement.toBlob(b=>b?resolve(b):reject(new Error('Image encoding failed.')),'image/png'));
-    const a = document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`${name}.png`; a.click();
-    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
-    return {width,height};
+    return {blob,width,height};
   } finally { renderer.setPixelRatio(prevRatio); screenshotBusy=false; renderer.render(scene,camera); }
+}
+export async function screenshot3D(name = 'render', scale = 1) {
+  const {blob,width,height}=await capture3D(scale);
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`${name}.png`;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  return {width,height};
 }
 
 /* ---------- GLB export: the actual model (walls, floor, ceiling, rooms, site) ---------- */
