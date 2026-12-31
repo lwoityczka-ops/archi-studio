@@ -1,0 +1,54 @@
+{
+  "bcf_version": "2.1",
+  "official_schema_commit": "92fdcf4bfaa8f0576e7562730f341fc7781e2065",
+  "schema_blob_sha_verified": {
+    "markup": "037464ee8f6726f1c8ef08fb900a06090fa1d5e6",
+    "visinfo": "17f47358273ad998449b0a1090c1fa1749db2351",
+    "version": "55cbd2be900f0b8b9f9c246e6705a9066681b64c"
+  },
+  "xsd_documents_validated": 5,
+  "zip_crc_and_paths_verified": true,
+  "independent_geometry_engine": "0.9.0.post1",
+  "topics": [
+    {
+      "source": "current",
+      "component": "018qLdYQlDxn8qLdW10001",
+      "step_id": 43,
+      "source_sha256_verified": true,
+      "camera_aim_cosine": 1.0,
+      "model_center_ifc_metres": [
+        3.5,
+        0.0,
+        1.35
+      ],
+      "horizontal_fov_deg": 50,
+      "snapshot_size": [
+        768,
+        768
+      ],
+      "snapshot_bytes": 28580,
+      "distinct_snapshot_colors": 116
+    },
+    {
+      "source": "prior",
+      "component": "018qLdYQlDxn8qLdW10005",
+      "step_id": 101,
+      "source_sha256_verified": true,
+      "camera_aim_cosine": 1.0,
+      "model_center_ifc_metres": [
+        8.0,
+        -1.5,
+        1.35
+      ],
+      "horizontal_fov_deg": 50,
+      "snapshot_size": [
+        768,
+        768
+      ],
+      "snapshot_bytes": 28300,
+      "distinct_snapshot_colors": 100
+    }
+  ],
+  "text_only_excluded": 1,
+  "desktop_application_import_tested": false
+}

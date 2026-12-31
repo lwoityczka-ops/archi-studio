@@ -13,3 +13,11 @@ After Spec Kit and the OpenBIM exchange skill, identify the installed applicatio
 4. Label .PLN/.RVT unsupported in the browser unless a verified adapter is actually present. Do not call an IFC inventory a native model parser. Local-only bridge proposals must use least privilege, loopback binding, allowed commands, explicit file scope, timeouts, no secret logging and no unattended writes.
 
 References: https://archicadapi.graphisoft.com/JSONInterfaceDocumentation/ ; https://www.graphisoft.com/en-us/downloads/add-ons/revit-ifc-model-exchange-for-archicad/ ; https://github.com/Autodesk/revit-ifc ; https://www.skills.sh/pyrevitlabs/pyrevit . No upstream code copied or activated.
+
+Use the repository versioned desktop IFC acceptance checklist in docs for controlled synthetic desktop acceptance. Keep source/target hashes, exact apps/builds/translators and coordinate settings, independently measured geometry/host checks, unique GlobalId overlap and reviewed exceptions. Local IFC revision evidence is screening, not proof of desktop round-trip.
+
+## BCF issue exchange
+- Provide the exact two IFC source files separately from BCF 2.1. Check the intended prior/current source, component selection, viewpoint orientation and topic metadata in each target desktop application. Schema-valid BCF is not proof of desktop interoperability. Do not claim native editing or BCF round-trip until independently accepted.
+
+## Clash coordination handoff
+- Share the unchanged source IFC with the BCF and PDF/CSV evidence. Distinguish metadata-only input and explicit fresh viewpoint capture from lossless BCF round-trip. Review intentional joins/clearance with discipline owners; desktop acceptance must verify both selected components and viewpoint in the target application/version.

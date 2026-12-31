@@ -63,5 +63,5 @@ export function createIntelligenceUI({inspector,scheduleHost,status,download,pan
     const a=document.createElement('a');a.href=url;a.download='archistudio-visible-occurrence-quantities.csv';a.click();
     // Keep only the current export URL, revoked on next download or close.
   };
-  return {reset,load,inspect,update};
+  return {reset,load,inspect,update,getSchedule:()=>schedule};
 }

@@ -1,3 +1,4 @@
+import { stableIFCGuid, validLineage, MAX_LOCAL_IFC_ID } from './ifc-identity.js';
 // Local, deliberately scoped IFC4 STEP exchange. No external calls or IFC geometry parser.
 export const IFC_MAX_BYTES = 16 * 1024 * 1024;
 const IFC_MAX_ELEMENTS = 5000;
@@ -33,8 +34,12 @@ export function validateIFCProject(p) {
   const H = p.wallHeight, T = p.wallThickness;
   if (!finite(H) || H < 0.01 || H > 100 || !finite(T) || T < 0.005 || T > 10) fail('Check wall height and thickness (metres).');
   const walls = new Map();
+  const stable=p.ifcLineage!=null, localIds=new Set();
+  if(stable&&!validLineage(p.ifcLineage))fail('Invalid IFC project lineage. Start a new lineage or open a valid saved project.');
+  const checkId=(id)=>{if(stable&&(!Number.isInteger(id)||id<1||id>MAX_LOCAL_IFC_ID||localIds.has(id)))fail('Persistent IFC export requires unique positive integer wall, door and window IDs within the supported range.');localIds.add(id);};
   for (const w of p.walls) {
     if (!w || w.id == null || walls.has(w.id) || ![w.x1,w.y1,w.x2,w.y2].every(finite)) fail('Invalid or duplicate wall ID/coordinates.');
+    checkId(w.id);
     const length = Math.hypot(w.x2 - w.x1, w.y2 - w.y1);
     if (length < 0.01) fail(`Wall ${w.id} is too short for IFC export.`);
     walls.set(w.id, { w, length, openings: [] });
@@ -43,6 +48,7 @@ export function validateIFCProject(p) {
     const host = o && walls.get(o.wallId);
     const z = kind === 'window' ? o?.sill : 0;
     if (!host || ![o.t,o.width,o.height,z].every(finite) || o.width < 0.01 || o.height < 0.01 || z < 0 || z + o.height > H + 1e-8) fail(`Invalid or unhosted ${kind} ${o?.id ?? ''}: check dimensions and host wall.`);
+    checkId(o.id);
     const center = o.t * host.length, start = center - o.width / 2, end = center + o.width / 2;
     if (start < -1e-8 || end > host.length + 1e-8) fail(`${kind} ${o.id} extends beyond wall ${o.wallId}.`);
     host.openings.push({ ...o, kind, z, center, start, end });
@@ -59,7 +65,7 @@ export function buildIFC(p, { date = new Date() } = {}) {
   const { walls,H,T } = validateIFCProject(p);
   const rows = [], ids = new Set();
   const entity = (type, args) => { rows.push(`#${rows.length + 1}=${type}(${args});`); return `#${rows.length}`; };
-  const root = (label, desc = '$') => { let id; do { id = guid(); } while (ids.has(id)); ids.add(id); return `${str(id)},$,${str(label)},${desc}`; };
+  const root = (label, desc = '$', role=0, local=0) => { let id; if(p.ifcLineage!=null){id=stableIFCGuid(p.ifcLineage,role,local);if(ids.has(id))fail('Duplicate persistent IFC GlobalId.');}else do { id = guid(); } while (ids.has(id)); ids.add(id); return `${str(id)},$,${str(label)},${desc}`; };
   const tuple = values => `(${values.map(real).join(',')})`;
   const point = (...v) => entity('IFCCARTESIANPOINT', tuple(v));
   const dir = (...v) => entity('IFCDIRECTION', tuple(v));
@@ -74,15 +80,15 @@ export function buildIFC(p, { date = new Date() } = {}) {
   const angleUnit = entity('IFCSIUNIT', '*,.PLANEANGLEUNIT.,$,.RADIAN.');
   const units = entity('IFCUNITASSIGNMENT', `(${lengthUnit},${areaUnit},${volUnit},${angleUnit})`);
   const name = String(p.projectName || 'ArchiStudio concept').slice(0,120);
-  const project = entity('IFCPROJECT', `${root(name, str('Single-storey conceptual architecture; verify before professional use'))},$,$,$,(${ctx}),${units}`);
+  const project = entity('IFCPROJECT', `${root(name, str('Single-storey conceptual architecture; verify before professional use'),0,1)},$,$,$,(${ctx}),${units}`);
   const placement = (parent,x=0,y=0,z=0,dx=1,dy=0) => entity('IFCLOCALPLACEMENT', `${parent},${entity('IFCAXIS2PLACEMENT3D', `${point(x,y,z)},${zDir},${dir(dx,dy,0)}`)}`);
   const sitePlace = placement('$');
-  const site = entity('IFCSITE', `${root('Local site')},$,${sitePlace},$,$,.ELEMENT.,$,$,$,$,$`);
+  const site = entity('IFCSITE', `${root('Local site','$',0,2)},$,${sitePlace},$,$,.ELEMENT.,$,$,$,$,$`);
   const buildingPlace = placement(sitePlace);
-  const building = entity('IFCBUILDING', `${root('Concept building')},$,${buildingPlace},$,$,.ELEMENT.,$,$,$`);
+  const building = entity('IFCBUILDING', `${root('Concept building','$',0,3)},$,${buildingPlace},$,$,.ELEMENT.,$,$,$`);
   const storeyPlace = placement(buildingPlace);
-  const storey = entity('IFCBUILDINGSTOREY', `${root('Ground floor')},$,${storeyPlace},$,$,.ELEMENT.,0.0`);
-  for (const [parent,child] of [[project,site],[site,building],[building,storey]]) entity('IFCRELAGGREGATES', `${root('Spatial hierarchy')},${parent},(${child})`);
+  const storey = entity('IFCBUILDINGSTOREY', `${root('Ground floor','$',0,4)},$,${storeyPlace},$,$,.ELEMENT.,0.0`);
+  for (const [parent,child,key] of [[project,site,5],[site,building,6],[building,storey,7]]) entity('IFCRELAGGREGATES', `${root('Spatial hierarchy','$',0,key)},${parent},(${child})`);
   const profileOrigin = entity('IFCAXIS2PLACEMENT2D', `${point(0,0)},${dir(1,0)}`);
   const boxRep = (width,depth,height) => {
     const prof = entity('IFCRECTANGLEPROFILEDEF', `.AREA.,$,${profileOrigin},${real(width)},${real(depth)}`);
@@ -95,23 +101,23 @@ export function buildIFC(p, { date = new Date() } = {}) {
   for (const {w,length,openings} of walls.values()) {
     const dx = (w.x2-w.x1)/length, dy = -(w.y2-w.y1)/length;
     const wallPlace = placement(storeyPlace,(w.x1+w.x2)/2,-(w.y1+w.y2)/2,0,dx,dy);
-    const wall = entity('IFCWALL', `${root(`Wall ${w.id}`)},$,${wallPlace},${boxRep(length,T,H)},${str(String(w.id))},.NOTDEFINED.`);
+    const wall = entity('IFCWALL', `${root(`Wall ${w.id}`,'$',1,w.id)},$,${wallPlace},${boxRep(length,T,H)},${str(String(w.id))},.NOTDEFINED.`);
     contained.push(wall); wallRefs.push(wall);
     for (const o of openings) {
       const localX = o.center - length/2;
       const voidPlace = placement(wallPlace,localX,0,o.z);
-      const opening = entity('IFCOPENINGELEMENT', `${root(`${o.kind} opening ${o.id}`)},$,${voidPlace},${boxRep(o.width,T+0.02,o.height)},$,.OPENING.`);
-      entity('IFCRELVOIDSELEMENT', `${root('Hosted opening')},${wall},${opening}`);
+      const opening = entity('IFCOPENINGELEMENT', `${root(`${o.kind} opening ${o.id}`,'$',o.kind==='door'?4:5,o.id)},$,${voidPlace},${boxRep(o.width,T+0.02,o.height)},$,.OPENING.`);
+      entity('IFCRELVOIDSELEMENT', `${root('Hosted opening','$',o.kind==='door'?6:7,o.id)},${wall},${opening}`);
       const fillPlace = placement(voidPlace);
       // A conceptual solid represents the opening fill, not a manufactured product.
       const fillRep = boxRep(o.width,Math.min(T, o.kind === 'door' ? 0.045 : 0.025),o.height);
-      const fill = entity(o.kind==='door'?'IFCDOOR':'IFCWINDOW', `${root(`${o.kind} ${o.id}`,str('Conceptual opening fill, not product specification'))},$,${fillPlace},${fillRep},${str(String(o.id))},${real(o.height)},${real(o.width)},.NOTDEFINED.,.NOTDEFINED.,$`);
-      entity('IFCRELFILLSELEMENT', `${root('Concept fill')},${opening},${fill}`);
+      const fill = entity(o.kind==='door'?'IFCDOOR':'IFCWINDOW', `${root(`${o.kind} ${o.id}`,str('Conceptual opening fill, not product specification'),o.kind==='door'?2:3,o.id)},$,${fillPlace},${fillRep},${str(String(o.id))},${real(o.height)},${real(o.width)},.NOTDEFINED.,.NOTDEFINED.,$`);
+      entity('IFCRELFILLSELEMENT', `${root('Concept fill','$',o.kind==='door'?8:9,o.id)},${opening},${fill}`);
       contained.push(fill);
     }
   }
-  entity('IFCRELCONTAINEDINSPATIALSTRUCTURE', `${root('Ground floor elements')},(${contained.join(',')}),${storey}`);
-  entity('IFCRELASSOCIATESMATERIAL', `${root('Wall material')},(${wallRefs.join(',')}),${material}`);
+  entity('IFCRELCONTAINEDINSPATIALSTRUCTURE', `${root('Ground floor elements','$',0,8)},(${contained.join(',')}),${storey}`);
+  entity('IFCRELASSOCIATESMATERIAL', `${root('Wall material','$',0,9)},(${wallRefs.join(',')}),${material}`);
   return ["ISO-10303-21;", "HEADER;", "FILE_DESCRIPTION(('ArchiStudio concept exchange; not a certified MVD'),'2;1');", `FILE_NAME('archistudio.ifc',${str(date.toISOString().slice(0,19))},(''),(''),'ArchiStudio','ArchiStudio','');`, "FILE_SCHEMA(('IFC4'));", "ENDSEC;", "DATA;", ...rows, "ENDSEC;", "END-ISO-10303-21;", ""].join('\n');
 }
 

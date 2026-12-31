@@ -1,0 +1,40 @@
+{
+  "milestone": "005-ifc-presentation",
+  "browser": "Chromium 158.0.8127.0",
+  "gpu": "SwiftShader software WebGL",
+  "node_suites_passed": 6,
+  "javascript_syntax_passed": true,
+  "python_compilation_passed": true,
+  "synthetic_intelligence_fixture": {
+    "rendered_elements": 5,
+    "occurrence_quantity_coverage_before_and_after": "3/5",
+    "png_width": 1432,
+    "png_height": 972,
+    "live_canvas_size_restored": true
+  },
+  "public_revit_ifc2x3_example": {
+    "git_blob": "55a27807218b3d9076fd9be09dd51d4b7279df4a",
+    "rendered_elements": 115,
+    "storey_counts": [46, 69],
+    "occurrence_quantity_coverage_before_and_after": "0/115",
+    "clipped_exploded_clay_axonometric_png_passed": true
+  },
+  "real_framebuffer_and_picking_test": {
+    "section_states": ["off", "lower", "upper"],
+    "selected_ids": [1, 2, 1],
+    "png_center_rgba": [[225, 0, 21, 255], [0, 4, 212, 255], [225, 0, 21, 255]],
+    "exploded_y_offset_m": 0.8,
+    "source_y_translation_m": 0,
+    "restored_y_translation_m": 0,
+    "orthographic": true,
+    "axial_rotation_locked": true
+  },
+  "mobile_390x844_section_and_view_controls_passed": true,
+  "single_storey_explosion_disabled": true,
+  "editable_project_unchanged": true,
+  "prior_concept_studio_png_passed": true,
+  "page_errors": 0,
+  "external_network_requests": 0,
+  "failed_http_responses": 0,
+  "limitations": ["Software WebGL; no hardware benchmarks", "Open section faces, no exact section linework", "No certified quantities, physical shading or desktop round-trip validation"]
+}

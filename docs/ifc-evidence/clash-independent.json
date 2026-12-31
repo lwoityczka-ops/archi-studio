@@ -1,0 +1,50 @@
+{
+  "engine": "0.9.0.post1",
+  "source_sha256": "aaac731e892f7b279d5758d931fd8a4fb9c2994252dec59ee644d9c17575a2e1",
+  "prismatic_wall_count": 6,
+  "independent_crossing_area_m2": 0.040000000000000036,
+  "independent_gap_mm": 49.999999999999986,
+  "rotated_aabb_overlap": true,
+  "independent_rotated_gap_mm": 153.55339059327414,
+  "observed_pair_count": 2,
+  "maximum_gap_error_mm": 1.4210854715202004e-14,
+  "official_schema_commit": "92fdcf4bfaa8f0576e7562730f341fc7781e2065",
+  "schema_blob_sha_verified": {
+    "markup": "037464ee8f6726f1c8ef08fb900a06090fa1d5e6",
+    "visinfo": "17f47358273ad998449b0a1090c1fa1749db2351",
+    "version": "55cbd2be900f0b8b9f9c246e6705a9066681b64c"
+  },
+  "bcf_packages": [
+    {
+      "package": "clashes.bcf",
+      "xsd_documents": 3,
+      "two_source_ids": [
+        "018qLdYQlDxn8qLdW10001",
+        "018qLdYQlDxn8qLdW10002"
+      ],
+      "source_sha256_verified": true,
+      "camera_aim_cosine": 1.0000000000000002,
+      "snapshot_size": [
+        768,
+        768
+      ],
+      "distinct_snapshot_colors": 127
+    },
+    {
+      "package": "relinked.bcf",
+      "xsd_documents": 3,
+      "two_source_ids": [
+        "018qLdYQlDxn8qLdW10001",
+        "018qLdYQlDxn8qLdW10002"
+      ],
+      "source_sha256_verified": true,
+      "camera_aim_cosine": 1.0000000000000002,
+      "snapshot_size": [
+        768,
+        768
+      ],
+      "distinct_snapshot_colors": 127
+    }
+  ],
+  "desktop_application_import_tested": false
+}

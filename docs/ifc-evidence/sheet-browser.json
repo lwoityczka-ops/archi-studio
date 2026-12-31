@@ -1,0 +1,29 @@
+{
+  "measured_door_gap_mm": 9.99999,
+  "measured_window_gap_mm": 20.00001,
+  "measured_wall_segment_mm": 31.0,
+  "presentation-a3": {
+    "paper_mm": [
+      420.0,
+      297.0
+    ],
+    "pages": 5,
+    "embedded_image_placements": 4,
+    "pdf_bytes": 101022
+  },
+  "presentation-a4": {
+    "paper_mm": [
+      210.0,
+      297.0
+    ],
+    "pages": 4,
+    "embedded_image_placements": 4,
+    "pdf_bytes": 100125
+  },
+  "source_project_unchanged": true,
+  "mobile_checked": true,
+  "no_page_errors": true,
+  "no_external_requests": true,
+  "fit_rejection_passed": true,
+  "source_schedule_coverage": "3/5"
+}

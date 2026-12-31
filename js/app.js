@@ -1,7 +1,11 @@
 // app.js — 2D plan editor, project state, undo, import/calibration, save/load, UI glue.
-import { init3D, setProject, rebuild3D, tick3D, setMode, setPreset, setSunTime, setSeason, setQuality, screenshot3D, resize3D, getSunDebug, setCameraView, exportGLB, setCleanView } from './viewer3d.js';
+import { init3D, setProject, rebuild3D, tick3D, setMode, setPreset, setSunTime, setSeason, setQuality, screenshot3D, capture3D, resize3D, getSunDebug, setCameraView, exportGLB, setCleanView } from './viewer3d.js';
+import { createIFCLineage, validLineage, nextProjectId } from './ifc-identity.js';
+import { initIFCRevisionReview } from './ifc-revision-ui.js';
+import { initIFCClashReview } from './ifc-clash-ui.js';
 import { buildIFC, inspectIFC, IFC_MAX_BYTES } from './bim.js';
 import { initIFCReader } from './ifc-viewer.js';
+import { initSheetDesigner } from './sheet-ui.js';
 import { downloadText, downloadBlob, buildDXF, buildAIBrief } from './exporters.js';
 import { autoElectrical, autoDrainage, servicesSchedule } from './services.js';
 import { autoParking } from './parking.js';
@@ -20,6 +24,7 @@ const $ = id => document.getElementById(id);
 /* ================= STATE ================= */
 const state = {
   projectName: 'Client Showhouse',
+  ifcLineage: createIFCLineage(), // stable, private random project namespace for IFC revision exchange
   region: 'ZA', // South Africa is the default market; selectable for worldwide use
   wallHeight: 2.7,
   wallThickness: 0.15,
@@ -721,7 +726,7 @@ let rebuildTimer = null;
 function scheduleRebuild() {
   if (!is3D) return;
   clearTimeout(rebuildTimer);
-  rebuildTimer = setTimeout(() => rebuild3D(), 250);
+  rebuildTimer = setTimeout(() => { rebuildTimer=null;rebuild3D(); }, 250);
 }
 function rebuildAndRedraw() { updateStats(); scheduleRebuild(); }
 
@@ -812,16 +817,20 @@ document.getElementById('btnSave').onclick = () => {
 document.getElementById('btnLoad').onclick = () => document.getElementById('fileLoad').click();
 document.getElementById('fileLoad').addEventListener('change', async e => {
   const f = e.target.files[0]; if (!f) return;
-  pushUndo();
   const d = JSON.parse(await f.text());
+  // A project load is a new undo boundary: do not mix local IDs between lineages.
+  undoStack.length=0;
   for (const k of Object.keys(state)) if (k in d) state[k] = d[k];
+  for(const k of ['walls','doors','windows','rooms','elevations'])if(!Array.isArray(d[k]))state[k]=[];
   if (!('importMeta' in d)) state.importMeta = null;
   if (!('voiceBrief' in d)) state.voiceBrief = '';
   if (!('voiceMeta' in d)) state.voiceMeta = null;
   if (!('northConfirmed' in d)) state.northConfirmed = false;
   if (!state.research || !Array.isArray(state.research.notes)) state.research = { run: null, notes: [] };
   $('voiceBrief').value = state.voiceBrief || DEFAULT_VOICE_BRIEF;
-  nextId = d.nextId || 1000;
+  const migrated=!validLineage(d.ifcLineage);
+  state.ifcLineage=migrated?createIFCLineage():d.ifcLineage;
+  nextId = nextProjectId(state,d.nextId);
   await loadPlanImage();
   syncSiteUI();
   // The saved project is authoritative; refresh numeric/text controls before BIM export.
@@ -830,7 +839,7 @@ document.getElementById('fileLoad').addEventListener('change', async e => {
   updateProps(); scheduleRebuild();
   if (is3D) rebuild3D();
   updateSun();
-  toast('Project loaded');
+  toast(migrated?'Project loaded — save the upgraded project to retain IFC revision IDs.':'Project loaded');
   e.target.value = '';
 });
 
@@ -1087,6 +1096,13 @@ $('btnExportIFC').onclick = () => {
     toast('IFC4 concept exported — verify in the target BIM application');
   } catch (err) { toast('IFC export blocked: ' + err.message); }
 };
+$('btnNewIFCLineage').onclick=()=>{
+  if(!confirm('Start a new IFC identity lineage for this independent project copy? Future exports will not match earlier GlobalIds. Save the project after changing lineage.'))return;
+  state.ifcLineage=createIFCLineage();
+  toast('New IFC lineage started — save this project before exporting.');
+};
+initIFCRevisionReview();
+initIFCClashReview();
 let ifcReport = null;
 $('btnInspectIFC').onclick = () => $('fileIFC').click();
 $('fileIFC').onchange = async e => {
@@ -1105,7 +1121,20 @@ $('fileIFC').onchange = async e => {
 };
 $('btnIFCClose').onclick = () => $('ifcDialog').close();
 $('btnIFCReport').onclick = () => { if (ifcReport) downloadText(JSON.stringify(ifcReport,null,2), 'ifc-inspection.json','application/json'); };
-initIFCReader();
+const sheetDesigner=initSheetDesigner({getProject:()=>state});
+initIFCReader(sheetDesigner);
+$('btnSheetCapture3D').onclick=async ()=>{
+  if(!is3D){switchTab(true);toast('Frame the 3D view, then use Export → Add 3D view to sheets');return;}
+  if(!sheetDesigner.canCapture()){toast('Sheet view budget reached or PDF export active.');return;}
+  if(rebuildTimer!==null){toast('Model updating; wait and frame the view again before capture.');return;}
+  const btn=$('btnSheetCapture3D');btn.disabled=true;
+  const source=state.projectName,detail=`Editable concept 3D viewport | ${$('presetSel').selectedOptions[0]?.textContent||'Current lighting'} | ${$('cleanRender').checked?'Clean guides':'Guides shown'}`;
+  try{
+    const output=await capture3D(2,{maxSide:2560,maxPixels:3686400});
+    const n=sheetDesigner.addView({...output,title:'Concept perspective',source,detail});
+    toast(`View added to presentation sheets (${n}/8)`);
+  }catch(err){toast('Sheet capture failed: '+err.message);}finally{btn.disabled=false;}
+};
 
 const aiBrief = () => buildAIBrief(state, {
   season: $('seasonSel').value,

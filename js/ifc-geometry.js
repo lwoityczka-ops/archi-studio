@@ -1,5 +1,6 @@
 import { readIFCSpatial } from './ifc-spatial.js';
 import { readIFCIntelligence } from './ifc-intelligence.js';
+import { readRevisionSource } from './ifc-revision-source.js';
 // Engine adapter: no UI, network, or editable-project state. The WASM runtime is injected.
 export const IFC_LIMITS = Object.freeze({ bytes:16*1024*1024, records:250000, parts:5000, vertices:1500000, triangles:2000000, timeoutMs:60000 });
 const finite = v => Number.isFinite(v);
@@ -43,9 +44,10 @@ export function readGeometryPart(api, model, placed, budget, limits=IFC_LIMITS) 
     return {positions,normals,indices,matrix:mat,bounds:{min,max},color:color?.every(finite)?color.map(c=>Math.max(0,Math.min(1,c))):null};
   } finally { g.delete?.(); }
 }
-export function extractIFCGeometry(api, constants, bytes, limits=IFC_LIMITS) {
+export function extractIFCGeometry(api, constants, bytes, limits=IFC_LIMITS, options={}) {
   checkIFCBytes(bytes,limits);
-  const model=api.OpenModel(bytes,{COORDINATE_TO_ORIGIN:true,ALLOW_INCOMPATIBLE_SCHEMA_ALIASES:false,MEMORY_LIMIT:256*1024*1024,EXPORT_POLYLINES:false});
+  const revision=options.revision===true;
+  const model=api.OpenModel(bytes,{COORDINATE_TO_ORIGIN:!revision,ALLOW_INCOMPATIBLE_SCHEMA_ALIASES:false,MEMORY_LIMIT:256*1024*1024,EXPORT_POLYLINES:false});
   if (!Number.isInteger(model)||model<0) fail('The IFC geometry engine could not open this file.');
   try {
     const schema=api.GetModelSchema(model);
@@ -54,19 +56,23 @@ export function extractIFCGeometry(api, constants, bytes, limits=IFC_LIMITS) {
     if (count<1||count>limits.records) fail('IFC exceeds the local entity budget or has no entities.');
     const spatial=readIFCSpatial(api,model,constants);
     const metadata=(id,type,row)=>({id,type:short(type),guid:getValue(row?.GlobalId),name:getValue(row?.Name),storeyId:spatial.resolve(id)});
-    const candidates=new Map(), rendered=new Set(), parts=[];
+    const candidates=new Map(), inventory=new Map(), rendered=new Set(), parts=[];
     const elements=api.GetLineIDsWithType(model,constants.IFCELEMENT,true);
     for(let i=0;i<elements.size();i++) {
       const id=elements.get(i), type=api.GetNameFromTypeCode(api.GetLineType(model,id));
-      if (/^IfcOpeningElement|^IfcOpeningStandardCase|^IfcVoidingFeature/i.test(type)) continue;
+      if (/^IfcOpening|^IfcVoidingFeature/i.test(type)) continue;
       const row=api.GetLine(model,id,false);
       if (row?.Representation) candidates.set(id,metadata(id,type,row));
+      if(revision){
+        if(inventory.size>=10000)fail('IFC revision element budget exceeded; export a smaller selection.');
+        inventory.set(id,{...metadata(id,type,row),represented:!!row?.Representation});
+      }
     }
     const budget={parts:0,vertices:0,triangles:0,min:[Infinity,Infinity,Infinity],max:[-Infinity,-Infinity,-Infinity]};
     api.StreamAllMeshes(model,mesh=>{
       const id=mesh.expressID;
       const type=api.GetNameFromTypeCode(api.GetLineType(model,id));
-      if (/^IfcOpening|^IfcVoidingFeature|^IfcSpace$/i.test(type)) return;
+      if (/^IfcOpening|^IfcVoidingFeature|^IfcSpace$/i.test(type)||(revision&&!inventory.has(id))) return;
       let meta=candidates.get(id);
       if(!meta) { const row=api.GetLine(model,id,false); meta=metadata(id,type,row); }
       for(let i=0;i<mesh.geometries.size();i++) {
@@ -74,7 +80,7 @@ export function extractIFCGeometry(api, constants, bytes, limits=IFC_LIMITS) {
         if(part){parts.push({...part,element:meta});rendered.add(id);}
       }
     },true);
-    if(!parts.length) fail('No supported 3D triangles were produced. This may be a 2D-only, empty or unsupported IFC file.');
+    if(!parts.length&&!revision) fail('No supported 3D triangles were produced. This may be a 2D-only, empty or unsupported IFC file.');
     const renderedMeta=new Map(parts.map(p=>[p.element.id,p.element]));
     const extents=new Map();
     for(const p of parts){
@@ -83,12 +89,13 @@ export function extractIFCGeometry(api, constants, bytes, limits=IFC_LIMITS) {
     }
     for(const p of parts){const b=extents.get(p.element.id);p.element.extents=b.max.map((v,i)=>v-b.min[i]);}
     let intelligence;
-    try{intelligence={ok:true,...readIFCIntelligence(api,model,constants,renderedMeta.keys(),limits.semantic)};}
+    try{intelligence={ok:true,...readIFCIntelligence(api,model,constants,revision?inventory.keys():renderedMeta.keys(),limits.semantic)};}
     catch(err){intelligence={ok:false,error:String(err?.message||err).slice(0,160),elements:[]};}
     const storeys=spatial.storeys.map(s=>({...s,renderedElements:0})), storeysById=new Map(storeys.map(s=>[s.id,s]));
     let unassignedElements=0;
     for(const meta of renderedMeta.values()){const storey=storeysById.get(meta.storeyId);if(storey)storey.renderedElements++;else unassignedElements++;}
     const missing=[...candidates.values()].filter(e=>!rendered.has(e.id));
-    return {parts,intelligence,report:{schema,storeys,unassignedElements,records:count,renderedElements:rendered.size,representedElements:candidates.size,missingRepresentedElements:missing.length,missingSample:missing.slice(0,30),parts:budget.parts,vertices:budget.vertices,triangles:budget.triangles,bounds:{min:budget.min,max:budget.max},units:'metres',coordinateSystem:'Y-up; translated to local origin by web-ifc',scope:'Read-only triangulated BIM preview; not full IFC validation or editable conversion.'}};
+    const revisionSource=revision?readRevisionSource(api,model,constants,[...inventory.values()],storeys):null;
+    return {parts,intelligence,revisionSource,report:{schema,storeys,unassignedElements,records:count,renderedElements:rendered.size,representedElements:candidates.size,missingRepresentedElements:missing.length,missingSample:missing.slice(0,30),parts:budget.parts,vertices:budget.vertices,triangles:budget.triangles,bounds:parts.length?{min:budget.min,max:budget.max}:null,units:'metres',coordinateSystem:revision?'Y-up model axes; origin translation disabled (not surveyed map coordinates)':'Y-up; translated to local origin by web-ifc',scope:'Read-only triangulated BIM preview; not full IFC validation or editable conversion.'}};
   } finally { api.CloseModel(model); }
 }

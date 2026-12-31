@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict';
+import { deflateSync } from 'node:zlib';
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import * as W from 'web-ifc';
+import { buildIFC } from '../js/bim.js';
+import { createRevisionSnapshot,compareRevisionSnapshots } from '../js/ifc-revision.js';
+import { VISUAL_LIMITS,previewBudget,reviewFrames,indexReviewRows,ifcCamera,REVIEW_COLORS } from '../js/ifc-review-visual-model.js';
+import { issueCanLink,createIssue,updateIssue,assertIssueBudget,issueJSON,issueCSV,bcfEntries,storeBCFZip,buildBCF } from '../js/ifc-coordination-issues.js';
+const zero={parts:0,vertices:0,triangles:0};
+assert.deepEqual(previewBudget(zero,VISUAL_LIMITS),VISUAL_LIMITS);assert.equal(previewBudget(VISUAL_LIMITS,{...zero,parts:1}),null);
+assert.equal(previewBudget(zero,{...zero,vertices:-1}),null);
+const a={min:[100,0,1],max:[110,3,5]},b={min:[110,0,1],max:[120,3,5]};
+const shared=reviewFrames(a,b,true),ind=reviewFrames(a,b,false);
+assert.deepEqual(shared.prior.origin,shared.current.origin);assert.equal(shared.prior.radius,shared.current.radius);assert.notDeepEqual(ind.prior.origin,ind.current.origin);
+assert.equal(reviewFrames(null,b,true).prior.empty,true);assert.deepEqual(reviewFrames(null,b,true).prior.origin,reviewFrames(null,b,true).current.origin);
+assert.equal(new Set(Object.values(REVIEW_COLORS)).size,6);
+const camera=ifcCamera([1,2,3],[0,0,-1],[0,1,0],[100,4,-30]);
+assert.deepEqual(camera.location,[101,27,6]);assert.deepEqual(camera.direction,[0,1,0]);assert.deepEqual(camera.up,[0,-0,1]);assert.throws(()=>ifcCamera([0,0,0],[0,1,0],[0,1,0],[0,0,0]));
+const project={ifcLineage:'0123456789abcdef12345678',projectName:'Coordination fixtures',wallHeight:2.7,wallThickness:.2,walls:[{id:1,x1:100,y1:30,x2:106,y2:30},{id:2,x1:106,y1:30,x2:106,y2:34}],doors:[],windows:[]};
+const current=structuredClone(project);current.walls[0].x2=107;current.walls[1].x1+=1;current.walls[1].x2+=1;
+const api=new W.IfcAPI();await api.Init(undefined,true);
+const visuals=[];
+const snap=(p,name)=>{const bytes=new TextEncoder().encode(buildIFC(p,{date:new Date('2026-12-31T12:00:00Z')}));return createRevisionSnapshot(api,W,bytes,name,createHash('sha256').update(bytes).digest('hex'),(parts,r)=>visuals.push({parts,report:r}));};
+try{
+  const report=compareRevisionSnapshots(snap(project,'prior.ifc'),snap(current,'current.ifc'),{sharedFrame:true});
+  assert.equal(visuals.length,2);assert.ok(visuals[0].parts.length&&visuals[0].report.vertices>0);assert.equal(visuals[0].report.bounds.min[0],100);
+  assert.equal(report.counts['changed indicators'],2);
+  const row=report.rows[0],map=indexReviewRows(report);
+  assert.equal(map.prior.get(row.prior.stepId),row);assert.equal(map.current.get(row.current.stepId),row);
+  assert.throws(()=>indexReviewRows({...report,rows:[row,row]}));
+  assert.ok(issueCanLink(row,'current'));assert.ok(!issueCanLink({...row,status:'identity unresolved'},'current'));
+  // A real synthetic square PNG without third-party packages (browser test uses actual framebuffer).
+  const table=Uint32Array.from({length:256},(_,n)=>{let c=n;for(let i=0;i<8;i++)c=c&1?0xedb88320^(c>>>1):c>>>1;return c>>>0;});
+  function chunk(type,data){const t=Buffer.from(type),len=Buffer.alloc(4);len.writeUInt32BE(data.length);let c=0xffffffff;for(const v of Buffer.concat([t,data]))c=table[(c^v)&255]^(c>>>8);const crc=Buffer.alloc(4);crc.writeUInt32BE((c^0xffffffff)>>>0);return Buffer.concat([len,t,data,crc]);}
+  const ihdr=Buffer.alloc(13);ihdr.writeUInt32BE(768);ihdr.writeUInt32BE(768,4);ihdr[8]=8;ihdr[9]=2;
+  const png=Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',ihdr),chunk('IDAT',deflateSync(Buffer.alloc(768*(1+768*3),0))),chunk('IEND',Buffer.alloc(0))]);
+  const capture={camera,png:new Uint8Array(png),width:768,height:768},fields={title:'Review <wall> & \u0001',author:'Reviewer',assignee:'=not formula',notes:'Check dimension',status:'Open',priority:'High'};
+  const linked=createIssue(report,row,'current',fields,capture,new Date('2026-12-31T12:00:00Z'));
+  const note=createIssue(report,report.rows[1],'prior',{...fields,title:'Text-only evidence'},null,new Date('2026-12-31T12:00:00Z'));
+  const updated=updateIssue(linked,{...fields,status:'Resolved'},new Date('2026-12-31T12:30:00Z'));assert.equal(updated.view,linked.view);assert.equal(updated.creationAuthor,linked.author);
+  assert.throws(()=>createIssue(report,row,'current',{...fields,author:''},capture));
+  const badRow={...row,status:'identity unresolved'},badReport={...report,rows:[badRow]};assert.throws(()=>createIssue(badReport,badRow,'current',fields,capture));
+  assert.equal(assertIssueBudget([updated,note]),png.length);assert.throws(()=>assertIssueBudget([updated,updated]));
+  assert.ok(issueCSV([updated,note]).includes("\"'=not formula\""));const reg=JSON.parse(issueJSON([updated,note]));assert.equal(reg.issues[0].view.png,undefined);assert.equal(reg.issues[0].view.pngBytes,png.length);
+  const bcf=bcfEntries([updated,note]);assert.equal(bcf.included,1);assert.equal(bcf.omitted,1);assert.equal(bcf.entries.length,4);
+  assert.match(bcf.entries.find(e=>e.name.includes('markup')).data,/Review &lt;wall&gt; &amp;/);assert.match(bcf.entries.find(e=>e.name.includes('markup')).data,/current\.ifc/);
+  assert.match(bcf.entries.find(e=>e.name.endsWith('.bcfv')).data,new RegExp(row.guid.replace(/[$]/g,'\\$')));
+  const bzip=buildBCF([updated,note]);assert.equal(new DataView(bzip.bytes.buffer).getUint32(0,true),0x04034b50);
+  assert.throws(()=>buildBCF([note]));assert.throws(()=>storeBCFZip([{name:'../evil.xml',data:'bad'}]));assert.throws(()=>storeBCFZip([{name:'bcf.version',data:'a'},{name:'bcf.version',data:'b'}]));
+  const ui=readFileSync(new URL('../index.html',import.meta.url),'utf8');for(const id of ['ifcRevPriorView','ifcRevCurrentView','btnIFCRevNewIssue','btnIFCIssueBCF','ifcIssueList'])assert.ok(ui.includes('id="'+id+'"'));
+  console.log('PASS: actual WASM preview parts, frame/identity mapping, bounded view and issue data, immutable viewpoints, BCF XML/ZIP, formula-safe CSV, path rejection.');
+}finally{api.Dispose();}

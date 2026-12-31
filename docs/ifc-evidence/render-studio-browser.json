@@ -1,0 +1,115 @@
+{
+  "milestone": "006-ifc-render-studio",
+  "browser": "Chromium 158.0.8127.0",
+  "gpu": "SwiftShader software WebGL",
+  "node_suites_passed": 7,
+  "javascript_syntax_passed": true,
+  "python_compilation_passed": true,
+  "external_revit_ifc2x3": {
+    "git_blob": "55a27807218b3d9076fd9be09dd51d4b7279df4a",
+    "rendered_elements": 115,
+    "triangles": 14660,
+    "storeys": 2,
+    "quantity_coverage_before_and_after": "0/115",
+    "daylight_shadows_finish_png_passed": true
+  },
+  "synthetic_ifc4": {
+    "quantity_coverage_before_and_after": "3/5",
+    "presentation_png": [
+      1432,
+      972
+    ],
+    "finish_material_association_unchanged": true
+  },
+  "fixed_camera_three_box_framebuffer": {
+    "baselineTiming": {
+      "calls": 4,
+      "maxMs": 0.3000000002793968,
+      "p50ms": 0.10000000009313226,
+      "triangles": 48
+    },
+    "clay": true,
+    "environment": true,
+    "environmentDisabled": true,
+    "explodePause": true,
+    "explodeResume": true,
+    "exposureDiff": {
+      "changed": 260100,
+      "darker": 260100,
+      "meanRGBDelta": 14.401833333333334
+    },
+    "exposureReset": true,
+    "finishDiff": {
+      "changed": 10404,
+      "darker": 10404,
+      "meanRGBDelta": 2.5624666666666664
+    },
+    "masks": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "metal": 0.82,
+    "opacity": 0.4,
+    "resetPixel": {
+      "changed": 0,
+      "darker": 0,
+      "meanRGBDelta": 0
+    },
+    "restoredFinish": true,
+    "sectionPause": true,
+    "sectionResume": true,
+    "shadowActive": true,
+    "shadowDiff": {
+      "changed": 17797,
+      "darker": 17684,
+      "meanRGBDelta": 2.2918629629629628
+    },
+    "shadowMap": 1024,
+    "shadowTiming": {
+      "calls": 4,
+      "maxMs": 0.5,
+      "p50ms": 0.20000000018626451,
+      "triangles": 48
+    },
+    "sourceLightingUntouched": true,
+    "sourceRestored": true,
+    "transparent": true,
+    "views": {
+      "day": {
+        "changed": 99900,
+        "darker": 0,
+        "meanRGBDelta": 52.80408148148148
+      },
+      "evening": {
+        "changed": 360000,
+        "darker": 260100,
+        "meanRGBDelta": 46.491203703703704
+      },
+      "interior": {
+        "changed": 360000,
+        "darker": 0,
+        "meanRGBDelta": 52.19753333333333
+      },
+      "overcast": {
+        "changed": 99900,
+        "darker": 0,
+        "meanRGBDelta": 52.85583333333334
+      }
+    }
+  },
+  "mobile_layout_passed": true,
+  "editable_project_unchanged": true,
+  "prior_studio_png_passed": true,
+  "page_errors": 0,
+  "external_network_requests": 0,
+  "failed_http_responses": 0,
+  "timing_scope": "Five warmed render + gl.finish diagnostic samples; not a full GPU frame benchmark. Shadow map cached.",
+  "limitations": [
+    "Artistic local lighting, not geographic sun or measured HDR",
+    "No UV/texture maps or glass optics, opacity unchanged",
+    "Bounded map may alias or produce contact gaps",
+    "No wide hardware/device benchmarking or desktop exchange"
+  ]
+}
