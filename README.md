@@ -137,7 +137,7 @@ Setup: `npm ci --ignore-scripts` then `npm run dev` and open the local address. 
 
 Visualize → **Studio daylight** is a neutral lighting mood; **Clean view** hides room markers, compass and sun path without changing the model. Conceptual door frames and window frames/glazing are represented within valid openings. Existing draft/high quality settings remain; high-resolution screenshots are bounded by GPU dimensions and a 16-megapixel budget, report the actual resolution and restore renderer settings. These are raster presentation enhancements, not path-traced rendering or verified daylight simulation.
 
-Synthetic two-wall exchange fixtures are available at `examples/openbim-concept.ifc` and `examples/openbim-millimetres.ifc` (independent unit-conversion variant). See [BIM tool and skill review](docs/bim-tool-review.md), [feature specification](specs/001-openbim-archviz/spec.md), and three project-scoped skills in `.agents/skills/`. Use `npm test` for research, BIM/render and real WASM geometry checks. See [independent validation and evidence](docs/ifc-geometry-validation.md). Real desktop round-trip, representative-device GPU performance and broader IFC model coverage remain gates.
+Synthetic two-wall exchange fixtures are available at `examples/openbim-concept.ifc` and `examples/openbim-millimetres.ifc` (independent unit-conversion variant). See [BIM tool and skill review](docs/bim-tool-review.md), [feature specification](specs/001-openbim-archviz/spec.md), and project-scoped skills in `.agents/skills/`. Use `npm test` for research, BIM/render and real WASM geometry checks. See [independent validation and evidence](docs/ifc-geometry-validation.md). Real desktop round-trip, representative-device GPU performance and broader IFC model coverage remain gates.
 
 ## BIM-style workspace (Archicad / Revit familiar layout)
 
@@ -293,3 +293,7 @@ js/sheet-*.js       Session sheet composer, metric vector plan, multipage local 
 lib/                Three.js + controls + PDF.js + jsPDF (vendored for offline use)
 scripts/dev.js      zero-dependency static server
 ```
+
+## Precision drawing development skill (milestone 010)
+
+The project-local [precision vector drawing skill](.agents/skills/precision-vector-drawing/SKILL.md) is an original Book-to-Skill-informed engineering reference for native CAD primitives, unit/frame provenance, topology, view derivation and physical vector-sheet scale. It includes indexed technical chapters, source evidence and bounded executable calculations. Run `npm run test:precision-skill`. This milestone is development guidance and tests, not a new native curve editor or CAD-to-BIM converter. See [validation and remaining gates](docs/precision-drawing/validation.md).

@@ -1,0 +1,61 @@
+{
+  "chapters": {
+    "01": {
+      "start": 7,
+      "end": 10,
+      "title": "## 1 Coordinate systems and source provenance"
+    },
+    "02": {
+      "start": 11,
+      "end": 14,
+      "title": "## 2 Native curves and robust topology"
+    },
+    "03": {
+      "start": 15,
+      "end": 17,
+      "title": "## 3 Drawing documentation and exchange"
+    }
+  },
+  "claims": [
+    {
+      "id": "c01",
+      "chapter": "01",
+      "claim": "Local metric coordinates and traceable transforms; provisional source scale remains unconfirmed.",
+      "terms": [
+        "local origin",
+        "inverse transform",
+        "source identity",
+        "OCS",
+        "metre",
+        "unknown units"
+      ]
+    },
+    {
+      "id": "c02",
+      "chapter": "02",
+      "claim": "Analytic arcs, outgoing bulge and bounded chord approximation; robust sign separated from snap threshold.",
+      "terms": [
+        "signed sweep",
+        "4 atan(b)",
+        "closing edge",
+        "sagitta",
+        "near-collinear",
+        "transactionally"
+      ]
+    },
+    {
+      "id": "c03",
+      "chapter": "03",
+      "claim": "Paper millimetre calculation and validation of scaled source, view and IFC distinctions.",
+      "terms": [
+        "5 m reference line",
+        "50 mm",
+        "100%",
+        "NTS",
+        "cut plane",
+        "host",
+        "independent engine"
+      ]
+    }
+  ]
+}
