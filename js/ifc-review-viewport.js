@@ -58,7 +58,10 @@ class Pane {
   canCapture(row){return !!row?.[this.side]?.shape&&this.meshes.some(m=>m.userData.row===row)&&!this.contextLost;}
   capture(row){
     if(!this.canCapture(row))throw Error('Selected element has no available source mesh.');
-    const shape=row[this.side].shape,local=this.localCenter(shape),r=radius(shape),camera=new THREE.PerspectiveCamera(FOV,1,Math.max(.0001,r*.002),Math.max(100,this.frame.radius*12+Math.hypot(...local)));
+    return this.captureBounds(row[this.side].shape,m=>m.userData.row===row);
+  }
+  captureBounds(shape,selected){
+    const local=this.localCenter(shape),r=radius(shape),camera=new THREE.PerspectiveCamera(FOV,1,Math.max(.0001,r*.002),Math.max(100,this.frame.radius*12+Math.hypot(...local)));
     // Dedicated square image: horizontal and vertical FOV agree at 50 degrees,
     // and focus on the selected actual element rather than capturing a cropped UI.
     const dir=this.camera.position.clone().sub(this.controls.target).normalize();
@@ -70,7 +73,7 @@ class Pane {
     const exported=ifcCamera(camera.position.toArray(),direction,up,this.frame.origin);
     const size=this.renderer.getSize(new THREE.Vector2()),visibility=this.meshes.map(m=>m.visible),emissive=this.meshes.map(m=>m.material.emissive.clone());
     try{
-      for(const m of this.meshes){m.visible=true;m.material.emissive.setHex(m.userData.row===row?0x725c16:0);}
+      for(const m of this.meshes){m.visible=true;m.material.emissive.setHex(selected(m)?0x725c16:0);}
       this.renderer.setSize(CAPTURE_SIZE,CAPTURE_SIZE,false);this.renderer.render(this.scene,camera);
       if(this.contextLost)throw Error('WebGL context unavailable for viewpoint.');
       const url=this.canvas.toDataURL('image/png');if(!url.startsWith('data:image/png;base64,'))throw Error('PNG snapshot failed.');
@@ -125,4 +128,45 @@ export class RevisionViewport {
   canCapture(row,side){return !!this.panes[side]?.canCapture(row);}
   capture(row,side){return this.panes[side].capture(row);}
   dispose(){for(const p of Object.values(this.panes||{}))p.dispose();this.panes={};this.report=null;this.index=null;this.selected=null;}
+}
+
+// A single-source diagnostic workspace uses the same source-coordinate Pane,
+// without inventing a prior revision. Both selected elements are shown together.
+export class ClashViewport {
+  constructor(host,view,onPick){
+    this.elements=new Map();this.pane=null;
+    for(const p of view.parts){
+      const id=p.element.id,e=this.elements.get(id);
+      if(e)e.shape=unionReviewBounds([e.shape,p.bounds]);
+      else this.elements.set(id,{...p.element,shape:p.bounds});
+    }
+    const rows=new Map([...this.elements].map(([id,e])=>[id,{status:'not flagged',current:e}]));
+    const frame=reviewFrames(null,view.bounds,false).current;
+    try{
+      this.pane=new Pane(host,'current',view,frame,rows,r=>onPick(r.current.id),()=>{});
+      this.pane.canvas.setAttribute('aria-label','IFC clash screening model');this.fit();
+    }catch(error){this.dispose();throw error;}
+  }
+  fit(){this.pane?.place([0,0,0],this.pane.frame.radius);}
+  select(ids=[],isolate=false,focus=false){
+    if(!this.pane)return;
+    const set=new Set(ids);
+    for(const m of this.pane.meshes){
+      const pos=ids.indexOf(m.userData.stepId);
+      m.material.color.setHex(pos===0?0xe96b75:pos===1?0x37c899:0x9baab9);
+      m.material.emissive.setHex(pos===0?0x4d161b:pos===1?0x0c3529:0);
+      m.visible=!isolate||!ids.length||set.has(m.userData.stepId);
+    }
+    if(focus&&ids.length){
+      const b=unionReviewBounds(ids.map(id=>this.elements.get(id)?.shape));
+      if(b){const p=this.pane,dir=p.camera.position.clone().sub(p.controls.target).normalize();p.place(p.localCenter(b),radius(b),dir);}
+    }
+    this.pane.render();
+  }
+  capture(ids){
+    if(!this.pane||this.pane.contextLost||ids.length!==2||ids.some(id=>!this.elements.get(id)?.uniqueGuid))throw Error('Both elements require valid unique IFC IDs and a live source viewport.');
+    const b=unionReviewBounds(ids.map(id=>this.elements.get(id).shape));const set=new Set(ids);
+    return this.pane.captureBounds(b,m=>set.has(m.userData.stepId));
+  }
+  dispose(){this.pane?.dispose();this.pane=null;this.elements.clear();}
 }

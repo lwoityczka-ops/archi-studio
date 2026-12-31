@@ -440,3 +440,12 @@ button:disabled { opacity: .55; cursor: wait; }
 .ifc-issue-card .ifc-rev-actions{margin:0;align-content:flex-start;align-items:flex-start;justify-content:flex-end}
 #ifcIssueMessage{color:#edc58b;font-size:12px}
 @media(max-width:650px){.ifc-coord-views{grid-template-columns:minmax(0,1fr)}.ifc-coord-view{height:220px}.ifc-coord-panel{padding:8px}.ifc-issue-card{grid-template-columns:minmax(0,1fr)}.ifc-issue-card .ifc-rev-actions{justify-content:flex-start}}
+
+/* Single-model coordination screening */
+.ifc-clash-view{height:clamp(280px,40vh,480px);border:1px solid #414955;border-radius:6px;background:#182332}
+#ifcClashDialog #ifcClashSource{overflow-wrap:anywhere}
+#ifcClashDialog .ifc-rev-actions label:has(input[type=file]){max-width:min(100%,265px)}
+#ifcClashDialog input[type=file]{max-width:100%;min-width:0}
+#ifcClashDialog .ifc-issue-card p{overflow-wrap:anywhere}
+#ifcClashCoverageNote{overflow-wrap:anywhere}
+@media(max-width:650px){.ifc-clash-view{height:260px}}

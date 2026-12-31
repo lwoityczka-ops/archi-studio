@@ -18,3 +18,6 @@ Use the repository versioned desktop IFC acceptance checklist in docs for contro
 
 ## BCF issue exchange
 - Provide the exact two IFC source files separately from BCF 2.1. Check the intended prior/current source, component selection, viewpoint orientation and topic metadata in each target desktop application. Schema-valid BCF is not proof of desktop interoperability. Do not claim native editing or BCF round-trip until independently accepted.
+
+## Clash coordination handoff
+- Share the unchanged source IFC with the BCF and PDF/CSV evidence. Distinguish metadata-only input and explicit fresh viewpoint capture from lossless BCF round-trip. Review intentional joins/clearance with discipline owners; desktop acceptance must verify both selected components and viewpoint in the target application/version.

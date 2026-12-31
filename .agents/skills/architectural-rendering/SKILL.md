@@ -21,3 +21,6 @@ Skill search references: https://www.skills.sh/cesartevisual/threejs-skills/thre
 
 ## Diagnostic coordination rendering
 - Use actual bounded IFC geometry; diagnostic revision colors are indicators, not physical materials or proven additions/deletions. Linked views require a confirmed common frame. Capture real framebuffer pixels, retain the source-coordinate camera and never alter source mesh transforms. Dispose GPU resources on review reset.
+
+## Clash coordination evidence
+- Highlight actual selected source meshes distinctly and preserve source matrices. Capture both components in source-coordinate viewpoints, label archived screenshots NTS, and verify PDF source fingerprint, measurements, issue status, page size and actual image placement. Do not invent penetration or clearance values from presentation geometry.

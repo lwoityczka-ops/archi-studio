@@ -15,7 +15,7 @@ export function issueFields(fields){
 }
 const magnitude=a=>Math.hypot(...a);
 const finiteVector=a=>Array.isArray(a)&&a.length===3&&a.every(Number.isFinite);
-function checkView(view){
+export function checkView(view){
   const p=view?.png,c=view?.camera;
   if(!(p instanceof Uint8Array)||p.length<100||p.length>ISSUE_LIMITS.imageBytes||![137,80,78,71,13,10,26,10].every((v,i)=>p[i]===v))throw Error('Valid bounded PNG snapshot required.');
   const dv=new DataView(p.buffer,p.byteOffset,p.byteLength);
@@ -62,12 +62,12 @@ export function issueCSV(issues){
 }
 // XML 1.0: replace unpaired surrogate / forbidden code point; escape all XML
 // metacharacters. Topic folder/file names are fixed or generated UUIDs only.
-function xml(v){
+export function xml(v){
   return Array.from(String(v??''),ch=>{const n=ch.codePointAt(0);return n===9||n===10||n===13||(n>=0x20&&n<=0xd7ff)||(n>=0xe000&&n<=0xfffd)||(n>=0x10000&&n<=0x10ffff)?ch:'\ufffd';}).join('').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
 }
-const tag=(name,value)=>'<'+name+'>'+xml(value)+'</'+name+'>';
+export const tag=(name,value)=>'<'+name+'>'+xml(value)+'</'+name+'>';
 const declaration='<?xml version="1.0" encoding="UTF-8"?>\n';
-const vectorTag=(name,value)=>'<'+name+'>'+['X','Y','Z'].map((s,i)=>tag(s,value[i])).join('')+'</'+name+'>';
+export const vectorTag=(name,value)=>'<'+name+'>'+['X','Y','Z'].map((s,i)=>tag(s,value[i])).join('')+'</'+name+'>';
 function description(i){
   const e=i.evidence;
   return [i.notes,'Source viewpoint: '+i.side+' — '+i.source[i.side].filename,'IFC GlobalId: '+e.guid,'Observation: '+e.status,'Indicators: '+(e.flags.join('; ')||'none flagged'),'Unassessed: '+(e.unassessed.join('; ')||'none listed'),'Prior: '+i.source.prior.filename+' SHA-256 '+i.source.prior.sha256,'Current: '+i.source.current.filename+' SHA-256 '+i.source.current.sha256,'Common coordinate frame confirmed: '+(e.sharedFrame?'yes':'no')+'; bounds tolerance '+e.toleranceMm+' mm.','Screening indicators, not exact equivalence or confirmed additions/deletions. Open the indicated source revision.'].filter(Boolean).join('\n');
@@ -91,7 +91,7 @@ export function bcfEntries(issues){
 // Store-only ZIP32 (no compression/dependency, no extraction). UTF-8 names;
 // generated names constrained to safe paths; CRC32 and central directory.
 const crcTable=Uint32Array.from({length:256},(_,n)=>{let c=n;for(let i=0;i<8;i++)c=(c&1)?0xedb88320^(c>>>1):c>>>1;return c>>>0;});
-function crc32(bytes){let c=0xffffffff;for(const b of bytes)c=crcTable[(c^b)&255]^(c>>>8);return (c^0xffffffff)>>>0;}
+export function crc32(bytes){let c=0xffffffff;for(const b of bytes)c=crcTable[(c^b)&255]^(c>>>8);return (c^0xffffffff)>>>0;}
 const enc=new TextEncoder();
 export function storeBCFZip(entries){
   if(!entries.length||entries.length>1+3*ISSUE_LIMITS.count)throw Error('Invalid BCF archive entry count.');

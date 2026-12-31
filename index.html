@@ -156,6 +156,7 @@
   <div class="ribbon-panel" id="ribbon-review" style="display:none">
     <div class="rgroup">
       <button id="btnIFCRevisionReview">IFC revision review</button>
+      <button id="btnIFCClashReview">BIM clash screening</button>
       <button id="btnReview" title="Compare two PDF/image plan revisions, number changes and issue a coordinated review package">🟦🟥 Revision Compare</button>
     </div>
     <div class="rgroup">
@@ -420,6 +421,49 @@
     </details>
   </div>
   <p class="muted small">Only unique IFC GlobalIds are matched. Prior/current-only rows are not confirmed additions or deletions. Mesh bounds and surface area are indicators, not exact shape equality. No native RVT/PLN read, schema certification or desktop round-trip test is performed here.</p>
+</dialog>
+<dialog id="ifcClashDialog" class="ifc-revision-dialog" aria-labelledby="ifcClashTitle">
+  <header class="ifc-rev-head"><div><h2 id="ifcClashTitle">BIM clash &amp; clearance screening</h2><p>Inspect actual mesh surfaces from one local IFC. Original model remains unchanged.</p></div><button id="btnIFCClashClose">Close</button></header>
+  <section class="ifc-rev-inputs">
+    <label>Source IFC file<input type="file" id="ifcClashFile" accept=".ifc"></label>
+    <label>Surface clearance threshold (mm)<input id="ifcClashThreshold" type="number" min="1" max="500" value="50" step="1"></label>
+    <label>Class A<select id="ifcClashClassA" disabled><option value="all">All classes</option></select></label>
+    <label>Class B<select id="ifcClashClassB" disabled><option value="all">All classes</option></select></label>
+  </section>
+  <div class="ifc-rev-actions"><button id="btnIFCClashLoad">Load IFC</button><button id="btnIFCClashRun" disabled>Screen model</button><button id="btnIFCClashCancel" disabled>Cancel work</button><button id="btnIFCClashJSON" disabled>Findings JSON</button><button id="btnIFCClashCSV" disabled>Findings CSV</button></div>
+  <p id="ifcClashStatus" role="status" aria-live="polite">Choose one IFC STEP file (up to 16 MiB).</p>
+  <div id="ifcClashWorkspace" hidden>
+    <div id="ifcClashSource" class="ifc-rev-source"></div>
+    <div class="ifc-coord-panel">
+      <div class="ifc-rev-actions"><button id="btnIFCClashFit">Fit model</button><button id="btnIFCClashFocus" disabled>Focus pair</button><label class="ifc-coord-check"><input id="ifcClashIsolate" type="checkbox"> Isolate selected elements</label></div>
+      <div class="ifc-coord-legend"><span data-rev-color="prior">Element A</span><span data-rev-color="current">Element B</span><span data-rev-color="neutral">Other geometry</span></div>
+      <div id="ifcClashView" class="ifc-coord-view ifc-clash-view"></div>
+      <p id="ifcClashSelection" role="status" aria-live="polite">Choose a finding from the register or pick a model element.</p>
+      <button id="btnIFCClashNewIssue" disabled>New issue from selected pair</button>
+    </div>
+    <div id="ifcClashCoverage" class="ifc-rev-counts"></div>
+    <p id="ifcClashCoverageNote" role="status" aria-live="polite"></p>
+    <div class="ifc-rev-actions"><label>Finding type<select id="ifcClashFilter"><option value="all">All findings</option><option>surface contact / intersection</option><option>surface clearance candidate</option><option>possible containment (bounds only)</option></select></label><button id="btnIFCClashPrev" disabled>Previous</button><button id="btnIFCClashNext" disabled>Next</button><span id="ifcClashPage"></span></div>
+    <div class="ifc-rev-scroll"><table><thead><tr><th>Finding</th><th>Element A</th><th>Element B</th><th>Surface distance</th></tr></thead><tbody id="ifcClashRows"></tbody></table></div>
+    <details id="ifcClashIssuePanel" class="ifc-coord-panel" open>
+      <summary>Coordination issues <span id="ifcClashIssueCount">0 issues</span></summary>
+      <p class="muted small">Save a backup to reopen issues with the exact same IFC file. BCF 2.1 incoming topics are metadata only; confirm the intended source and link matching selected components before capturing a new viewpoint.</p>
+      <div class="ifc-rev-actions"><button id="btnIFCClashBackup" disabled>Save issue backup</button><label>Open issue backup<input id="ifcClashRestore" type="file" accept=".json"></label><label>Import BCF 2.1 topics<input id="ifcClashImport" type="file" accept=".bcf,.bcfzip,.zip"></label><button id="btnIFCClashBCF" disabled>Export BCF 2.1</button><button id="btnIFCClashIssueCSV" disabled>Issues CSV</button><button id="btnIFCClashPDF" disabled>Coordination PDF</button></div>
+      <div id="ifcClashEditor" hidden>
+        <h3 id="ifcClashEditorTitle">New issue</h3><p id="ifcClashEditorEvidence"></p>
+        <div class="ifc-rev-inputs">
+          <label>Title<input id="ifcClashIssueTitle" maxlength="120"></label><label>Reviewer / author<input id="ifcClashIssueAuthor" maxlength="100"></label>
+          <label>Assigned to<input id="ifcClashIssueAssigned" maxlength="100"></label><label>Priority<select id="ifcClashIssuePriority"><option>Low</option><option>Normal</option><option>High</option><option>Critical</option></select></label>
+          <label>Status<select id="ifcClashIssueStatus"><option>Open</option><option>InProgress</option><option>Resolved</option><option>Closed</option></select></label>
+          <label class="ifc-issue-wide">Review note<textarea id="ifcClashIssueNotes" rows="3" maxlength="1800"></textarea></label>
+          <label class="ifc-coord-check ifc-issue-wide"><input id="ifcClashCapture" type="checkbox"> Capture actual pair, source camera and PNG for BCF</label>
+        </div>
+        <div class="ifc-rev-actions"><button id="btnIFCClashIssueSave">Save issue</button><button id="btnIFCClashIssueCancel">Discard draft</button></div>
+      </div>
+      <p id="ifcClashIssueMessage" role="status" aria-live="polite"></p><div id="ifcClashIssueList" class="ifc-issue-list"></div>
+    </details>
+  </div>
+  <p class="muted small">Surface contact/intersection is not proof of volume penetration. Bounds containment is unconfirmed. Intentional connections may be flagged. Clearance is the chosen surface-distance threshold, not a building-code assessment. Coverage and limits must be reviewed; no clash-free certification.</p>
 </dialog>
 <dialog id="sheetDialog" class="sheet-dialog" aria-labelledby="sheetTitle">
   <header class="sheet-header"><div><h2 id="sheetTitle">Presentation sheet designer</h2><p>Compose local PDF sheets from captured views and source-model snapshots.</p></div><button id="btnSheetClose">Close</button></header>

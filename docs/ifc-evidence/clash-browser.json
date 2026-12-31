@@ -1,0 +1,30 @@
+{
+  "chromium": "158.0.8127.0",
+  "actual_wasm_webgl": true,
+  "surface_distances_mm": [
+    0,
+    50
+  ],
+  "selected_pair_pixels": {
+    "red": 20419,
+    "green": 8033
+  },
+  "bcf_export": true,
+  "pdf_pages": 2,
+  "pdf_image_and_bounds_verified": true,
+  "deflated_bcf_import": true,
+  "duplicate_rejected": true,
+  "unsafe_path_rejected": true,
+  "dtd_rejected": true,
+  "explicit_relink": true,
+  "backup_immutable": true,
+  "wrong_source_rejected": true,
+  "reopen_and_locate": true,
+  "mobile_checked": true,
+  "stale_settings_and_cancel_guard": true,
+  "gpu_cleanup": true,
+  "project_unchanged": true,
+  "no_external_requests": true,
+  "no_page_errors": true,
+  "no_failed_http_responses": true
+}

@@ -22,3 +22,7 @@ Primary references: https://ifcopenshell.org/ ; https://docs.ifcopenshell.org/ ;
 ## Revision coordination and BCF
 - Preserve source revision/GlobalId/STEP identity and SHA-256. Never fabricate a selected component or place a viewpoint in an unconfirmed shared coordinate frame. Keep text-only issues separate from captured evidence.
 - Validate BCF ZIP/XML against the pinned official schema and camera/source coordinates using an independent IFC engine. Native desktop BCF import and round-trip require separately recorded application acceptance.
+
+## Clash and clearance review
+- Distinguish broad-phase bounds from actual narrow-phase triangulated surface intersection/distance, contact from confirmed volume overlap, and bounds containment from tested solid containment. Publish actual scope, thresholds, omissions, caps and incomplete runs; never certify clash-free or regulatory clearance from screening.
+- Treat BCF ZIP/XML and local backups as untrusted. Bound compressed/uncompressed sizes and entries, reject traversal/duplicate/malformed paths, CRC errors, DTDs and unsupported versions; never fetch incoming references. Keep imported topics detached until the reviewer confirms the intended source and unique selected IDs. Require exact source hash to reopen saved source-bound issue evidence.

@@ -2,6 +2,7 @@
 import { init3D, setProject, rebuild3D, tick3D, setMode, setPreset, setSunTime, setSeason, setQuality, screenshot3D, capture3D, resize3D, getSunDebug, setCameraView, exportGLB, setCleanView } from './viewer3d.js';
 import { createIFCLineage, validLineage, nextProjectId } from './ifc-identity.js';
 import { initIFCRevisionReview } from './ifc-revision-ui.js';
+import { initIFCClashReview } from './ifc-clash-ui.js';
 import { buildIFC, inspectIFC, IFC_MAX_BYTES } from './bim.js';
 import { initIFCReader } from './ifc-viewer.js';
 import { initSheetDesigner } from './sheet-ui.js';
@@ -1101,6 +1102,7 @@ $('btnNewIFCLineage').onclick=()=>{
   toast('New IFC lineage started — save this project before exporting.');
 };
 initIFCRevisionReview();
+initIFCClashReview();
 let ifcReport = null;
 $('btnInspectIFC').onclick = () => $('fileIFC').click();
 $('fileIFC').onchange = async e => {
