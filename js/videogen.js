@@ -52,6 +52,7 @@ function projectFacts(project, context) {
     rooms, wallLength, lat, seasonName,
     hours: context.hours ?? 12.5,
     preset: context.quality || 'draft',
+    appearance: `${context.renderStudio?.look==='studio'?'Studio procedural preview':'classic preview'}, ${Number.isFinite(context.renderStudio?.exposure)?context.renderStudio.exposure.toFixed(1):'0.0'} EV`,
     region: regionOf(project).name,
     scale: project.importMeta?.kind === 'dxf' ? `DXF source units converted from ${project.importMeta.unitLabel || 'detected units'} to metres`
       : project.imgMetersPerPixel ? 'Plan scale calibrated from a known dimension'
@@ -210,6 +211,7 @@ ${normalized.notes ? `Project-specific direction from the architect/user: ${norm
 - Materials: ${facts.materials}.
 - Site: ${facts.site}.
 - Sun / lighting reference: ${facts.sun}.
+- Source viewport appearance: ${facts.appearance}; local raster preview, not a rendered film or calibrated lighting study.
 - Region / production default: ${facts.region}; 25 fps unless the delivery destination specifies otherwise.
 ${project.parking ? `- Commercial parking: ${project.parking.field?.total ?? project.parking.bays?.length ?? 0} bays with ${project.parking.flow || 'selected'} circulation; schematic only.\n` : ''}
 ## Timed editor shot list

@@ -1,5 +1,6 @@
 // app.js — 2D plan editor, project state, undo, import/calibration, save/load, UI glue.
-import { init3D, setProject, rebuild3D, tick3D, setMode, setPreset, setSunTime, setSeason, setQuality, screenshot3D, capture3D, resize3D, getSunDebug, setCameraView, exportGLB, setCleanView } from './viewer3d.js';
+import { init3D, setProject, rebuild3D, tick3D, setMode, setPreset, setSunTime, setSeason, setQuality, setConceptStudio, getConceptRenderStatus, screenshot3D, capture3D, resize3D, getSunDebug, setCameraView, exportGLB, setCleanView } from './viewer3d.js';
+import { studioSettings } from './concept-render-profiles.js';
 import { createIFCLineage, validLineage, nextProjectId } from './ifc-identity.js';
 import { initIFCRevisionReview } from './ifc-revision-ui.js';
 import { initIFCClashReview } from './ifc-clash-ui.js';
@@ -31,6 +32,7 @@ const state = {
   wallThickness: 0.15,
   matWalls: 'white',
   matFloor: 'oak',
+  renderStudio: studioSettings(), // presentation state, not BIM/material assignment
   walls: [],    // {id,x1,y1,x2,y2} metres
   doors: [],    // {id,wallId,t,width,height}
   windows: [],  // {id,wallId,t,width,sill,height}
@@ -790,7 +792,7 @@ function switchTab(to3D) {
     ? 'Orbit: drag to rotate, wheel to zoom. ViewCube: Top / N / E / S / W. Walk: WASD + mouse.'
     : hints[tool];
   setRibbon(to3D ? 'visualize' : 'model');
-  if (to3D) { setProject(state); resize3D(); rebuild3D(); resize(); }
+  if (to3D) { setProject(state); resize3D(); rebuild3D(); resize();updateConceptStatus(); }
 }
 
 /* ---------- ribbon ---------- */
@@ -821,7 +823,12 @@ function zoomFit() {
 document.getElementById('btnFit').onclick = zoomFit;
 
 /* ================= MAIN LOOP ================= */
-function loop() { if (!is3D) draw(); else tick3D(); requestAnimationFrame(loop); }
+let lastConceptStatus=0;
+function loop(now) {
+  if(!is3D)draw();
+  else {tick3D();if(now-lastConceptStatus>1000){lastConceptStatus=now;updateConceptStatus();}}
+  requestAnimationFrame(loop);
+}
 requestAnimationFrame(loop);
 
 /* ================= DIALOG / TOAST ================= */
@@ -879,6 +886,7 @@ document.getElementById('fileLoad').addEventListener('change', async e => {
   for(const k of ['walls','doors','windows','rooms','elevations'])if(!Array.isArray(d[k]))state[k]=[];
   if (!('importMeta' in d)) state.importMeta = null;
   state.nativeReference=d.nativeReference??null;cachedNative=null;
+  state.renderStudio=studioSettings(d.renderStudio);syncConceptControls();
   if (!('voiceBrief' in d)) state.voiceBrief = '';
   if (!('voiceMeta' in d)) state.voiceMeta = null;
   if (!('northConfirmed' in d)) state.northConfirmed = false;
@@ -1139,7 +1147,48 @@ let highQ = false;
 document.getElementById('btnQuality').onclick = e => {
   highQ = !highQ;
   setQuality(highQ ? 'high' : 'draft');
-  e.target.textContent = highQ ? '✨ Quality: High' : '✨ Quality: Draft';
+  e.target.textContent = highQ ? '✨ Quality: High' : '✨ Quality: Draft';updateConceptStatus();
+};
+function updateConceptStatus(){
+  const r=getConceptRenderStatus(),items=[r.look==='studio'?'Studio preview':'Classic preview'];
+  if(r.look==='studio'){
+    items.push(r.mapCount+' local maps',r.reflections?'local reflections':'no reflections');
+    if(r.fallback)items.push(r.fallback);
+    if(r.reflectionFallback)items.push('reflection fallback');
+  }
+  items.push(r.shadow.enabled?`shadow ${r.shadow.mapSize}px`:`shadows off (${r.shadow.reason})`);
+  if(r.cpu.count>=5)items.push(`CPU p95 ${r.cpu.p95.toFixed(1)} ms · ${r.calls} draws · ${r.triangles.toLocaleString()} triangles`);
+  $('conceptRenderStatus').textContent=items.join(' · ');
+}
+function syncConceptControls(){
+  state.renderStudio=studioSettings(state.renderStudio);
+  $('conceptLook').value=state.renderStudio.look;
+  $('conceptExposure').value=state.renderStudio.exposure;
+  $('conceptExposureValue').textContent=`${state.renderStudio.exposure>0?'+':''}${state.renderStudio.exposure.toFixed(1)} EV`;
+  setConceptStudio(state.renderStudio);updateConceptStatus();
+}
+$('conceptLook').addEventListener('change',e=>{
+  state.renderStudio={...state.renderStudio,look:e.target.value};syncConceptControls();
+  if(currentVideoPackage)markVideoStale();
+});
+$('conceptExposure').addEventListener('input',e=>{
+  state.renderStudio={...state.renderStudio,exposure:Number(e.target.value)};syncConceptControls();
+  if(currentVideoPackage)markVideoStale();
+});
+$('btnConceptReset').onclick=()=>{
+  state.renderStudio=studioSettings();syncConceptControls();
+  if(currentVideoPackage)markVideoStale();
+};
+$('btnConceptReport').onclick=()=>{
+  if(!is3D){toast('Open and frame your 3D view before saving a render setup');return;}
+  const view=getConceptRenderStatus(),sun=getSunDebug();
+  const report={version:1,scope:'Local concept raster preview, not a calibrated light study or offline-render job',
+    engine:'Three.js r160 WebGL',coordinateFrame:'metres; Y up; concept plan Y mapped to negative Z',
+    project:state.projectName,materials:{walls:state.matWalls,floor:state.matFloor},
+    sourceViewport:{...view,cleanGuides:$('cleanRender').checked,solar:{season:sun.season,hours:sun.hours,azimuth:sun.azimuth,elevation:sun.elevation,northDeg:state.northDeg,northConfirmed:state.northConfirmed}},
+    note:'CPU render-call timing is not GPU frame timing. Studio maps/reflections are preview only; standard GLB retains classic material palette.'};
+  downloadText(JSON.stringify(report,null,2),fileBase()+'_render_setup.json','application/json');
+  toast('Local render setup downloaded');
 };
 $('cleanRender').onchange = e => setCleanView(e.target.checked);
 $('btnShot').onclick = async () => {
@@ -1161,7 +1210,7 @@ $('btnExportGLB').onclick = async () => {
     if (!is3D) switchTab(true);
     const buf = await exportGLB();
     downloadBlob(new Blob([buf], { type: 'model/gltf-binary' }), fileBase() + '.glb');
-    toast('GLB model downloaded — open in Blender, Twinmotion or D5');
+    toast('GLB model downloaded with classic source palette — Studio maps not included');
   } catch (err) { toast('GLB export failed: ' + err.message); }
 };
 
@@ -1224,7 +1273,7 @@ $('btnSheetCapture3D').onclick=async ()=>{
   if(!sheetDesigner.canCapture()){toast('Sheet view budget reached or PDF export active.');return;}
   if(rebuildTimer!==null){toast('Model updating; wait and frame the view again before capture.');return;}
   const btn=$('btnSheetCapture3D');btn.disabled=true;
-  const source=state.projectName,detail=`Editable concept 3D viewport | ${$('presetSel').selectedOptions[0]?.textContent||'Current lighting'} | ${$('cleanRender').checked?'Clean guides':'Guides shown'}`;
+  const source=state.projectName,detail=`Editable concept 3D viewport | ${$('presetSel').selectedOptions[0]?.textContent||'Current lighting'} | ${state.renderStudio.look==='studio'?'Studio surface preview':'Classic'} | ${state.renderStudio.exposure.toFixed(1)} EV | ${$('cleanRender').checked?'Clean guides':'Guides shown'}`;
   try{
     const output=await capture3D(2,{maxSide:2560,maxPixels:3686400});
     const n=sheetDesigner.addView({...output,title:'Concept perspective',source,detail});
@@ -1237,6 +1286,7 @@ const aiBrief = () => buildAIBrief(state, {
   hours: 4 + $('sunSlider').value / 100 * 16,
   preset: $('presetSel').value,
   quality: highQ ? 'high' : 'draft',
+  renderStudio: state.renderStudio,
 });
 
 $('btnExportAI').onclick = () => {
@@ -1276,6 +1326,7 @@ function videoContext() {
     hours: 4 + $('sunSlider').value / 100 * 16,
     preset: $('presetSel').value,
     quality: highQ ? 'high' : 'draft',
+    renderStudio: state.renderStudio,
   };
 }
 function setVideoExports(enabled) {
@@ -2037,6 +2088,7 @@ function syncSiteUI() {
 setTool('select');
 init3D(document.getElementById('view3d'));
 setProject(state);
+syncConceptControls();
 updateProps();
 clearRevisionPreview();
 
@@ -2046,6 +2098,7 @@ window.archiStudio = {
   rebuild3D: () => rebuild3D(),
   renderOnce: () => tick3D(),
   sun: () => getSunDebug(),
+  conceptRender: () => getConceptRenderStatus(),
   updateBrowser: () => updateBrowser(),
   review: () => revisionResult,
   videoPackage: () => currentVideoPackage,

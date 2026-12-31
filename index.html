@@ -126,6 +126,14 @@
       <label class="mini"><input id="cleanRender" type="checkbox"> Clean view</label>
       <button id="btnShot" title="Save the current 3D view as a PNG image">📸 Screenshot</button>
     </div>
+    <div class="rgroup">
+      <label class="mini">Look <select id="conceptLook" title="Classic model shading or optional Studio procedural surfaces"><option value="classic">Classic</option><option value="studio">Studio surfaces</option></select></label>
+      <label class="mini">Exposure <input id="conceptExposure" type="range" min="-1.5" max="1.5" step="0.1" value="0" style="width:90px" aria-label="Exposure compensation in EV"></label>
+      <span id="conceptExposureValue" class="badge">0.0 EV</span>
+      <button id="btnConceptReset" title="Reset preview surfaces and exposure (does not change geometry)">Reset look</button>
+      <button id="btnConceptReport" title="Download local camera, lighting, materials and resource report">Render setup</button>
+    </div>
+    <span id="conceptRenderStatus" class="badge" title="Preview resource status; CPU render-call time is not GPU timing">Classic preview</span>
   </div>
 
   <div class="ribbon-panel" id="ribbon-services" style="display:none">
@@ -187,7 +195,7 @@
       <button id="btnSheetCapture3D">Add 3D view to sheets</button>
     </div>
     <div class="rgroup">
-      <button id="btnExportGLB" title="3D model for Blender, Twinmotion, D5 Render, SketchUp viewers">🧊 Model .glb</button>
+      <button id="btnExportGLB" title="3D model with classic material palette for local Blender, Twinmotion, D5 Render, SketchUp viewers; Studio-only textures not included">🧊 Model .glb</button>
       <button id="btnExportDXF" title="2D plan for Archicad, Revit, AutoCAD — walls, openings, room names, metres">📐 Plan .dxf</button>
       <button id="btnExportNative" disabled title="Export supported reference geometry only, in confirmed source units and coordinates">Reference .dxf</button>
       <button id="btnNativeReport" disabled title="Download source fingerprint, units, original handles and omission reasons">Reference report</button>

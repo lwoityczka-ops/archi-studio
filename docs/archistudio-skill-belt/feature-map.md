@@ -1,6 +1,6 @@
 # Existing feature coverage map
 
-The following matrix covers every statically named button and select in the verified `index.html` (136 buttons + 47 selects). The 45 JavaScript-module coverage independently covers dynamic controls, state and non-UI paths at the module level. This is a routing inventory, not evidence that each control has a passing browser test. Input fields, canvas gestures and generated buttons are covered by their owning feature lane, not counted as static buttons/selects.
+The following matrix covers every statically named button and select in the verified `index.html` (138 buttons + 48 selects). The 47 JavaScript-module coverage independently covers dynamic controls, state and non-UI paths at the module level. This is a routing inventory, not evidence that each control has a passing browser test. Input fields, canvas gestures and generated buttons are covered by their owning feature lane, not counted as static buttons/selects.
 
 | Feature group | Responsible lanes | Named buttons/selects |
 |---|---|---:|
@@ -11,7 +11,7 @@ The following matrix covers every statically named button and select in the veri
 | Speech/typed brief, layout preview and suggested spaces | concept-planning | 5 |
 | Site geocoding, elevation-grid size/interval, flat site and reset | site-solar | 6 |
 | Season and geographical daylight | site-solar, rendering | 1 |
-| Orbit/walk, material and mood presets, quality and screenshot ratio | rendering | 9 |
+| Orbit/walk, material and mood presets, Studio look/exposure/setup, quality and screenshot ratio | rendering | 12 |
 | Electrical and drainage assistants, clear and schedules | building-services | 4 |
 | Parking modules, angles, flow and sides | parking | 5 |
 | Regional settings and jurisdictional guidance | production, building-services, site-solar | 1 |
@@ -35,6 +35,6 @@ The following matrix covers every statically named button and select in the veri
 | Seeded evolution ledger, preview and apply | research, parking | 5 |
 | Project research notes, local handoffs and evidence exports | research | 9 |
 
-Total: **30 feature groups, 183 named controls, 14 engineering lanes**.
+Total: **30 feature groups, 186 named controls, 14 engineering lanes**.
 
 Use `npm run skill:belt -- --control ifcLighting` to find the render lane plus shared production assurance.

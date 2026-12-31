@@ -142,6 +142,8 @@ Setup: `npm ci --ignore-scripts` then `npm run dev` and open the local address. 
 
 Visualize → **Studio daylight** is a neutral lighting mood; **Clean view** hides room markers, compass and sun path without changing the model. Conceptual door frames and window frames/glazing are represented within valid openings. Existing draft/high quality settings remain; high-resolution screenshots are bounded by GPU dimensions and a 16-megapixel budget, report the actual resolution and restore renderer settings. These are raster presentation enhancements, not path-traced rendering or verified daylight simulation.
 
+**Concept Render Studio (milestone 013 release candidate):** Visualize → Look → **Studio surfaces** enables original metric-scaled procedural albedo and normal maps for white paint, plaster, brick, wall concrete, timber, oak, tile, floor concrete and carpet. Local reflection lighting, revised preview frame/glazing, exposure −1.5 to +1.5 EV, and bounded live/shadow budgets. Classic remains default; reset look restores classic without refitting the camera. Studio settings save with the project; **Render setup** downloads local camera/lighting, material and resource diagnostics. PNG and concept sheet captures use the active view; normal GLB export retains the classic material palette (Studio-only maps and illumination are not yet exported). Studio night is artistic and limited to 16 named-room lights, not a measured light study. No cloud service or new runtime package. CPU-side tests and vendor exporter check pass; real WebGL browser/device comparison remains pending. See [concept render verification](docs/concept-render-studio-validation.md).
+
 Synthetic two-wall exchange fixtures are available at `examples/openbim-concept.ifc` and `examples/openbim-millimetres.ifc` (independent unit-conversion variant). See [BIM tool and skill review](docs/bim-tool-review.md), [feature specification](specs/001-openbim-archviz/spec.md), and project-scoped skills in `.agents/skills/`. Use `npm test` for research, BIM/render and real WASM geometry checks. See [independent validation and evidence](docs/ifc-geometry-validation.md). Real desktop round-trip, representative-device GPU performance and broader IFC model coverage remain gates.
 
 ## BIM-style workspace (Archicad / Revit familiar layout)
@@ -181,7 +183,7 @@ npm run test:research
    - **Orbit** for exterior/overview shots.
    - **Walk** for a first-person walkthrough: WASD + mouse, Shift to run, Q/E to move down/up, Esc to exit. Walls block movement.
    - **Sun slider** + **presets** (Day / Sunset / Overcast / Night) change the lighting mood live.
-   - **Quality: High** enables soft shadows and full-resolution rendering.
+   - **Quality: High** enables budgeted soft shadows where direct sun, scene extent, workload and device permit, with bounded live resolution.
    - **Screenshot** exports the current view as a PNG to show or send to the customer.
 8. **Save** downloads a `.astudio.json` project file (including the imported plan image). **Open** restores it later.
 
@@ -290,6 +292,8 @@ css/styles.css      theme
 js/app.js           2D plan editor, state, undo, calibration, save/load and import UI
 js/importers.js     PDF page rendering + legacy ASCII DXF wall segments
 js/native-cad.js    Bounded analytic 2D DXF reference, source-coordinate export and snaps
+js/concept-render-profiles.js  Original metric procedural PBR profiles and rendering budgets
+js/concept-surface-renderer.js  Reversible Three.js texture/material bridge
 js/revisions.js     Old/new pixel comparison, change regions, review sheets, DXF/CSV/PDF reports
 js/research.js      Evidence audit, bounded parking evolution, research exports and Kimi handoffs
 js/voicegen.js      Local voice/text brief parser, room defaults and missing-space suggestions
@@ -306,7 +310,7 @@ The project-local [precision vector drawing skill](.agents/skills/precision-vect
 
 ## Comprehensive ArchiStudio engineering skill belt (milestone 011)
 
-Future ArchiStudio development starts with the [project-wide skill belt](.agents/skills/archistudio-skill-belt/SKILL.md) and root `AGENTS.md`. The belt integrates the existing precision geometry, architectural rendering, IFC and Archicad/Revit specialist skills, with 14 discipline chapters and 40 source/discovery references. The [feature map](docs/archistudio-skill-belt/feature-map.md) covers all 45 current application JS modules and 183 statically named buttons/selects in 30 feature groups. This is a developer knowledge and verification layer, not new runtime features.
+Future ArchiStudio development starts with the [project-wide skill belt](.agents/skills/archistudio-skill-belt/SKILL.md) and root `AGENTS.md`. The belt integrates the existing precision geometry, architectural rendering, IFC and Archicad/Revit specialist skills, with 14 discipline chapters and 40 source/discovery references. The [feature map](docs/archistudio-skill-belt/feature-map.md) covers all 47 current application JS modules and 186 statically named buttons/selects in 30 feature groups. This is a developer knowledge and verification layer, not new runtime features.
 
 ```sh
 npm run skill:belt -- --list

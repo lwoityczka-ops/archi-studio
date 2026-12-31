@@ -7,11 +7,19 @@ import { buildSiteObject } from './site.js';
 import { SEASONS, solarPosition } from './solar.js';
 import { regionOf } from './regions.js';
 import { screenshotRatio, openingDetail } from './renderprofiles.js';
+import { classicMaterialProfile, materialProfile, metricBoxUV, studioSettings, CONCEPT_MOOD, conceptShadowFrame, livePixelRatio, renderCallStats } from './concept-render-profiles.js';
+import { ConceptSurfaceSet, applyDetailFinish, classicExportMaterial } from './concept-surface-renderer.js';
+import { ENV_WIDTH, ENV_HEIGHT, environmentPixels } from './ifc-render-studio.js';
 
 let renderer, scene, camera, orbit, walk;
 let sunLight, hemiLight, ambientLight, floorMesh, ceilingMesh;
 let wallGroup, roomGroup, lightGroup, detailGroup;
 let cleanView = false, screenshotBusy = false;
+let conceptStudio=studioSettings(),conceptWallMat=null,conceptFrameMat=null,conceptGlassMat=null;
+const conceptSurfaces=new ConceptSurfaceSet();
+const otherReflectionBase=new WeakMap();
+let reflectionTarget=null,reflectionFailed=false,shadowStatus={enabled:false,reason:'draft quality'};
+let frameSamples=[],lastInfo={calls:0,triangles:0},deviceLimits=null;
 let siteGroup = null, siteSig = '';
 let compassGroup = null, sunPathGroup = null, elevGroup = null, servicesGroup = null, parkingGroup = null;
 
@@ -28,22 +36,6 @@ let preset = 'day';
 let mode = 'orbit';
 const keys = {};
 
-const MATERIALS = {
-  walls: {
-    white:    { color: 0xf2f0ec, roughness: .95, metalness: 0 },
-    plaster:  { color: 0xd9c9a8, roughness: .95, metalness: 0 },
-    brick:    { color: 0x9c4f38, roughness: .9,  metalness: 0 },
-    concrete: { color: 0x8d8d8d, roughness: .85, metalness: 0 },
-    wood:     { color: 0x8a5a33, roughness: .7,  metalness: 0 },
-  },
-  floor: {
-    oak:      { color: 0xb98950, roughness: .55, metalness: 0 },
-    tile:     { color: 0xd8d4cc, roughness: .35, metalness: .05 },
-    concrete: { color: 0x777777, roughness: .5,  metalness: .05 },
-    carpet:   { color: 0x5e6b7a, roughness: 1,   metalness: 0 },
-  },
-};
-
 const PRESETS = {
   day:      { bg: 0x8fc1e3, sun: 0xfff1d6, sunI: 3.0, hemiI: 0.65, ambI: 0.25, exp: 1.0,  fog: [30, 140] },
   sunset:   { bg: 0xcf7a4e, sun: 0xff8033, sunI: 2.4, hemiI: 0.35, ambI: 0.15, exp: 0.95, fog: [25, 120] },
@@ -56,6 +48,9 @@ export function init3D(container) {
   renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
   renderer.setSize(container.clientWidth, container.clientHeight);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.outputColorSpace=THREE.SRGBColorSpace;
+  const gl=renderer.getContext();
+  deviceLimits={maxTextureSize:renderer.capabilities.maxTextureSize,shadowSize:Math.min(renderer.capabilities.maxTextureSize,gl.getParameter(gl.MAX_RENDERBUFFER_SIZE)),maxAnisotropy:renderer.capabilities.getMaxAnisotropy()};
   container.appendChild(renderer.domElement);
 
   scene = new THREE.Scene();
@@ -84,10 +79,12 @@ export function init3D(container) {
 }
 
 export function resize3D() {
-  if (!renderer) return;
+  if (!renderer||screenshotBusy) return;
   const container = renderer.domElement.parentElement;
   const w = container.clientWidth, h = container.clientHeight;
   if (!w || !h) return;
+  const ratio=livePixelRatio(w,h,quality==='high'?Math.min(devicePixelRatio,2):1,deviceLimits?.shadowSize??4096);
+  if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio);
   camera.aspect = w / h; camera.updateProjectionMatrix();
   renderer.setSize(w, h);
 }
@@ -108,8 +105,20 @@ export function setMode(m) {
   }
 }
 
-export function setQuality(q) { quality = q; applyEnvironment(); }
-export function setPreset(name) { preset = name; applyEnvironment(); }
+export function setQuality(q) { quality = q==='high'?'high':'draft';frameSamples=[];applyEnvironment(false); }
+export function setPreset(name) { preset = Object.hasOwn(PRESETS,name)?name:'day';frameSamples=[];applyEnvironment(false); }
+export function setConceptStudio(next) {
+  const updated=studioSettings(next),lookChanged=updated.look!==conceptStudio.look;
+  conceptStudio=updated;frameSamples=[];
+  if(renderer&&!lookChanged){renderer.toneMappingExposure=(PRESETS[preset]||PRESETS.day).exp*2**conceptStudio.exposure;return;}
+  applyEnvironment(false);
+}
+export function getConceptRenderStatus(){
+  return {...conceptStudio,quality,preset,...conceptSurfaces.status(),reflections:!!scene?.environment,reflectionFallback:reflectionFailed,
+    shadow:{...shadowStatus},cpu:renderCallStats(frameSamples),...lastInfo,
+    pixelRatio:renderer?.getPixelRatio()??1,
+    camera:camera?{position:camera.position.toArray(),quaternion:camera.quaternion.toArray(),target:orbit.target.toArray()}:null};
+}
 export function setCleanView(on) {
   cleanView = Boolean(on);
   for (const g of [roomGroup, compassGroup, sunPathGroup]) if (g) g.visible = !cleanView;
@@ -169,6 +178,9 @@ function planBounds() {
 /* ---------- build / rebuild geometry ---------- */
 export function rebuild3D() {
   if (!project) return;
+  conceptSurfaces.detach();
+  conceptWallMat=conceptFrameMat=conceptGlassMat=null;
+  frameSamples=[];
   if (wallGroup) { scene.remove(wallGroup); disposeGroup(wallGroup); }
   if (detailGroup) { scene.remove(detailGroup); disposeGroup(detailGroup); }
   if (roomGroup) { scene.remove(roomGroup); disposeGroup(roomGroup); }
@@ -182,9 +194,9 @@ export function rebuild3D() {
   const cx = (b.minX + b.maxX) / 2, cy = (b.minY + b.maxY) / 2;
 
   // floor + ceiling
-  const fm = MATERIALS.floor[project.matFloor] || MATERIALS.floor.oak;
+  const fm = classicMaterialProfile('floor',project.matFloor);
   floorMesh = new THREE.Mesh(
-    new THREE.BoxGeometry(W, 0.1, D),
+    metricBoxUV(new THREE.BoxGeometry(W,0.1,D),materialProfile('floor',project.matFloor).period,{x:cx-W/2,y:-.1,depth:-cy-D/2}),
     new THREE.MeshStandardMaterial({ color: fm.color, roughness: fm.roughness, metalness: fm.metalness })
   );
   floorMesh.position.set(cx, -0.05, -cy);
@@ -210,8 +222,9 @@ export function rebuild3D() {
     mesh.rotation.y = Math.atan2(uy,ux); mesh.castShadow = mat===frameMat; mesh.receiveShadow = mat===frameMat;
     detailGroup.add(mesh);
   };
-  const wm = MATERIALS.walls[project.matWalls] || MATERIALS.walls.white;
+  const wm = classicMaterialProfile('walls',project.matWalls);
   const wallMat = new THREE.MeshStandardMaterial({ color: wm.color, roughness: wm.roughness, metalness: wm.metalness });
+  const wallPeriod=materialProfile('walls',project.matWalls).period;
 
   const openings = new Map(); // wallId -> sorted openings
   const collect = (arr, kind) => {
@@ -266,7 +279,7 @@ export function rebuild3D() {
       const sl = s.b - s.a;
       const sh = s.y1 - s.y0;
       if (sl < 0.005 || sh < 0.005) continue;
-      const m = new THREE.Mesh(new THREE.BoxGeometry(sl, sh, T), wallMat);
+      const m = new THREE.Mesh(metricBoxUV(new THREE.BoxGeometry(sl,sh,T),wallPeriod,{x:s.a,y:s.y0,depth:0}),wallMat);
       const mx = w.x1 + ux * (s.a + sl / 2);
       const my = w.y1 + uy * (s.a + sl / 2);
       m.position.set(mx, s.y0 + sh / 2, -my);
@@ -277,8 +290,9 @@ export function rebuild3D() {
   }
   scene.add(wallGroup);
   scene.add(detailGroup);
-  if (!detailGroup.children.some(m=>m.material===glassMat)) glassMat.dispose();
-  if (!detailGroup.children.some(m=>m.material===frameMat)) frameMat.dispose();
+  if (detailGroup.children.some(m=>m.material===glassMat))conceptGlassMat=glassMat;else glassMat.dispose();
+  if (detailGroup.children.some(m=>m.material===frameMat))conceptFrameMat=frameMat;else frameMat.dispose();
+  if(wallGroup.children.length)conceptWallMat=wallMat;else wallMat.dispose();
 
   // room markers (coloured discs) + night interior lights
   roomGroup = new THREE.Group();
@@ -539,7 +553,78 @@ function disposeGroup(g) {
 }
 
 /* ---------- environment / render look ---------- */
-function applyEnvironment() {
+// Reuse the reviewed synthetic IFC light field, not an external HDRI or sky photo.
+// The concept scene owns a separate PMREM target; never share IFC GPU resources.
+function ensureConceptEnvironment(){
+  if(reflectionTarget||reflectionFailed||!deviceLimits||deviceLimits.maxTextureSize<256)return reflectionTarget;
+  let texture=null,generator=null;
+  try{
+    texture=new THREE.DataTexture(environmentPixels(),ENV_WIDTH,ENV_HEIGHT,THREE.RGBAFormat);
+    texture.mapping=THREE.EquirectangularReflectionMapping;
+    texture.colorSpace=THREE.LinearSRGBColorSpace;
+    texture.minFilter=texture.magFilter=THREE.LinearFilter;
+    texture.flipY=true;texture.needsUpdate=true;
+    generator=new THREE.PMREMGenerator(renderer);reflectionTarget=generator.fromEquirectangular(texture);
+  }catch{
+    reflectionFailed=true;reflectionTarget?.dispose();reflectionTarget=null;
+  }finally{texture?.dispose();generator?.dispose();}
+  return reflectionTarget;
+}
+function applyConceptSurfaces(){
+  if(!scene||!project)return;
+  const enhanced=conceptStudio.look==='studio',mood=CONCEPT_MOOD[preset]||CONCEPT_MOOD.day;
+  const previousEnvironment=scene.environment;
+  scene.environment=enhanced?(ensureConceptEnvironment()?.texture||null):null;
+  if(!enhanced&&reflectionTarget){reflectionTarget.dispose();reflectionTarget=null;}
+  const reflection=scene.environment?mood.reflection:0;
+  conceptSurfaces.fallback=null;
+  const opts={studio:enhanced,reflection,...deviceLimits};
+  conceptSurfaces.apply('walls',conceptWallMat,project.matWalls,opts);
+  conceptSurfaces.apply('floor',floorMesh?.material,project.matFloor,opts);
+  applyDetailFinish(conceptFrameMat,'frame',enhanced,reflection);
+  applyDetailFinish(conceptGlassMat,'glass',enhanced,reflection);
+  const owned=new Set([conceptWallMat,floorMesh?.material,conceptFrameMat,conceptGlassMat]);
+  scene.traverse(o=>{
+    if(!o.material)return;
+    for(const m of Array.isArray(o.material)?o.material:[o.material]){
+      if(!m.isMeshStandardMaterial||owned.has(m))continue;
+      if(enhanced){if(!otherReflectionBase.has(m))otherReflectionBase.set(m,m.envMapIntensity);m.envMapIntensity=otherReflectionBase.get(m)*reflection;}
+      else if(otherReflectionBase.has(m)){m.envMapIntensity=otherReflectionBase.get(m);otherReflectionBase.delete(m);}
+    }
+  });
+  if(previousEnvironment!==scene.environment)scene.traverse(o=>{if(o.material)o.material.needsUpdate=true;});
+}
+function modelShadowFrame(b,directSun){
+  const H=project.wallHeight,W=Math.max(4,b.maxX-b.minX+4),D=Math.max(4,b.maxY-b.minY+4),cx=(b.minX+b.maxX)/2,cz=-(b.minY+b.maxY)/2;
+  let parts=0,triangles=0;
+  // Actual concept scene workload, including display-only context meshes;
+  // deliberately conservative rather than promising a GPU budget by file size.
+  scene.traverse(o=>{
+    if(!o.isMesh||!o.geometry)return;
+    parts++;triangles+=(o.geometry.index?.count??o.geometry.attributes.position?.count??0)/3;
+  });
+  return conceptShadowFrame({bounds:{min:[cx-W/2,-.1,cz-D/2],max:[cx+W/2,H+.05,cz+D/2]},parts,triangles,quality,
+    deviceLimit:deviceLimits?.shadowSize??0,sunVisible:directSun});
+}
+function syncConceptShadows(b,dir,directSun){
+  const was=shadowStatus.enabled,frame=modelShadowFrame(b,directSun);
+  shadowStatus=frame;const shadow=sunLight.shadow;
+  const resize=frame.enabled&&shadow.mapSize.x!==frame.mapSize;
+  if((!frame.enabled||resize)&&shadow.map){shadow.map.dispose();shadow.map=null;}
+  sunLight.castShadow=frame.enabled;renderer.shadowMap.enabled=frame.enabled;
+  renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
+  if(frame.enabled){
+    const camera=shadow.camera;
+    sunLight.target.position.fromArray(frame.center);
+    sunLight.position.copy(sunLight.target.position).addScaledVector(dir.clone().normalize(),frame.distance);
+    shadow.mapSize.set(frame.mapSize,frame.mapSize);
+    camera.left=camera.bottom=-frame.half;camera.right=camera.top=frame.half;camera.near=frame.near;camera.far=frame.far;
+    shadow.bias=-.0005;shadow.normalBias=frame.normalBias;camera.updateProjectionMatrix();
+    renderer.shadowMap.needsUpdate=true;
+  }
+  if(was!==frame.enabled)scene.traverse(o=>{if(o.material)o.material.needsUpdate=true;});
+}
+function applyEnvironment(updateSunPath=true) {
   if (!scene || !project) return;
   const P = PRESETS[preset] || PRESETS.day;
 
@@ -547,7 +632,10 @@ function applyEnvironment() {
   scene.fog = project.site
     ? new THREE.Fog(P.bg, 60, Math.max(600, project.site.size * 2.2))
     : new THREE.Fog(P.bg, P.fog[0], P.fog[1]);
-  renderer.toneMappingExposure = P.exp;
+  const enhanced=conceptStudio.look==='studio',mood=CONCEPT_MOOD[preset]||CONCEPT_MOOD.day;
+  renderer.toneMappingExposure = P.exp*2**conceptStudio.exposure;
+  hemiLight.color.setHex(enhanced?mood.sky:0xffffff);
+  hemiLight.groundColor.setHex(enhanced?mood.ground:0x445566);
 
   // real solar position for the site's latitude and the selected date / solar time
   const { lat } = siteLatLon();
@@ -562,39 +650,29 @@ function applyEnvironment() {
     -Math.cos(az) * Math.cos(el)   // north = -z
   );
   [dir.x, dir.z] = northRotate(dir.x, dir.z); // manual north offset applies to the sun too
-  sunLight.position.set(cx + dir.x * R, Math.max(1, dir.y * R), -cy + dir.z * R);
+  sunLight.position.set(cx + dir.x * R, enhanced?dir.y*R:Math.max(1, dir.y * R), -cy + dir.z * R);
   sunLight.target.position.set(cx, 0, -cy);
   sunLight.color.set(P.sun);
 
   // daylight fades realistically as the sun approaches / drops below the horizon
   const dayFactor = Math.max(0, Math.min(1, Math.sin(el) * 3));
-  sunLight.intensity = P.sunI * dayFactor;
+  sunLight.intensity = enhanced&&preset==='night'?0:P.sunI * dayFactor;
   hemiLight.intensity = P.hemiI * (0.2 + 0.8 * dayFactor);
   ambientLight.intensity = P.ambI * (0.3 + 0.7 * dayFactor);
 
-  buildSunPath(cx, -cy, lat);
+  if(updateSunPath||!sunPathGroup)buildSunPath(cx,-cy,lat);
 
-  // night: warm interior lamps on
+  // Night is a style, not a calibrated illumination/moon simulation. Existing
+  // named room lights only; bound the enhanced mode's shader light count.
   const nightOn = preset === 'night';
-  if (lightGroup) lightGroup.children.forEach(l => { l.intensity = nightOn ? 6 : 0; });
+  if (lightGroup) lightGroup.children.forEach((l,i) => {l.visible=!enhanced||(nightOn&&i<16);l.intensity=nightOn?enhanced?(i<16?16:0):6:0;});
+  const high=quality==='high';
+  const size=renderer.getSize(new THREE.Vector2());
+  const ratio=livePixelRatio(size.x,size.y,high?Math.min(devicePixelRatio,2):1,deviceLimits?.shadowSize??4096);
+  if(renderer.getPixelRatio()!==ratio&&!screenshotBusy)renderer.setPixelRatio(ratio);
+  applyConceptSurfaces();
+  syncConceptShadows(b,dir,sunLight.intensity>0);
 
-  // quality
-  const high = quality === 'high';
-  renderer.setPixelRatio(high ? Math.min(devicePixelRatio, 2) : 1);
-  sunLight.castShadow = high;
-  if (high) {
-    sunLight.shadow.mapSize.set(Math.min(2048, renderer.capabilities.maxTextureSize), Math.min(2048, renderer.capabilities.maxTextureSize));
-    const ext = Math.max(b.maxX - b.minX, b.maxY - b.minY) / 2 + 6;
-    sunLight.shadow.camera.left = -ext; sunLight.shadow.camera.right = ext;
-    sunLight.shadow.camera.top = ext; sunLight.shadow.camera.bottom = -ext;
-    sunLight.shadow.camera.far = 150;
-    sunLight.shadow.bias = -0.0005;
-    sunLight.shadow.camera.updateProjectionMatrix();
-    sunLight.shadow.normalBias = 0.02;
-  }
-  renderer.shadowMap.enabled = high;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });
 }
 
 /* ---------- per-frame loop ---------- */
@@ -628,14 +706,17 @@ export function tick3D() {
     orbit.update();
   }
 
-  renderer.render(scene, camera);
+  const start=performance.now();
+  renderer.render(scene,camera);
+  frameSamples.push(performance.now()-start);if(frameSamples.length>120)frameSamples.shift();
+  lastInfo={calls:renderer.info.render.calls,triangles:renderer.info.render.triangles};
 }
 
 export async function capture3D(scale = 1, limits = {}) {
   if (!renderer || screenshotBusy) throw new Error('Renderer unavailable or another capture is in progress.');
   const prevRatio = renderer.getPixelRatio();
   const size = renderer.getSize(new THREE.Vector2());
-  const ratio = Math.min(screenshotRatio(size.x,size.y,scale===1?prevRatio:scale,renderer.capabilities.maxTextureSize),
+  const ratio = Math.min(screenshotRatio(size.x,size.y,scale===1?prevRatio:scale,deviceLimits?.shadowSize??renderer.capabilities.maxTextureSize),
     limits.maxSide?limits.maxSide/size.x:Infinity,limits.maxSide?limits.maxSide/size.y:Infinity,
     limits.maxPixels?Math.sqrt(limits.maxPixels/(size.x*size.y)):Infinity);
   screenshotBusy = true;
@@ -645,7 +726,7 @@ export async function capture3D(scale = 1, limits = {}) {
     const width=renderer.domElement.width,height=renderer.domElement.height;
     const blob = await new Promise((resolve,reject)=>renderer.domElement.toBlob(b=>b?resolve(b):reject(new Error('Image encoding failed.')),'image/png'));
     return {blob,width,height};
-  } finally { renderer.setPixelRatio(prevRatio); screenshotBusy=false; renderer.render(scene,camera); }
+  } finally { renderer.setPixelRatio(prevRatio);screenshotBusy=false;resize3D();renderer.render(scene,camera); }
 }
 export async function screenshot3D(name = 'render', scale = 1) {
   const {blob,width,height}=await capture3D(scale);
@@ -656,17 +737,24 @@ export async function screenshot3D(name = 'render', scale = 1) {
 
 /* ---------- GLB export: the actual model (walls, floor, ceiling, rooms, site) ---------- */
 export function exportGLB() {
-  return new Promise((resolve, reject) => {
-    const group = new THREE.Group();
-    group.name = 'ArchiStudio';
-    for (const g of [wallGroup, detailGroup, floorMesh, ceilingMesh, roomGroup, siteGroup, servicesGroup, parkingGroup]) {
-      if (g) { const copy=g.clone(true); if (g===roomGroup) copy.visible=true; group.add(copy); }
+  return new Promise((resolve,reject)=>{
+    const group=new THREE.Group();group.name='ArchiStudio';
+    // Export the classic/source model palette even if the view is in Studio.
+    // Clone only affected materials; mesh geometry and transforms are shared read-only.
+    const roles=new Map();
+    for(const [mat,role,finish] of [[conceptWallMat,'walls',project?.matWalls],[floorMesh?.material,'floor',project?.matFloor],[conceptFrameMat,'frame',null],[conceptGlassMat,'glass',null]])if(mat)roles.set(mat,{role,finish});
+    const copies=new Map(),getMaterial=m=>{
+      const entry=roles.get(m);if(!entry)return m;
+      if(!copies.has(m))copies.set(m,classicExportMaterial(m,entry.role,entry.finish));
+      return copies.get(m);
+    };
+    for(const g of [wallGroup,detailGroup,floorMesh,ceilingMesh,roomGroup,siteGroup,servicesGroup,parkingGroup]){
+      if(!g)continue;const copy=g.clone(true);if(g===roomGroup)copy.visible=true;
+      copy.traverse(o=>{if(o.material)o.material=Array.isArray(o.material)?o.material.map(getMaterial):getMaterial(o.material);});
+      group.add(copy);
     }
-    new GLTFExporter().parse(
-      group,
-      result => resolve(result),   // ArrayBuffer (binary glTF)
-      err => reject(err),
-      { binary: true }
-    );
+    const cleanup=()=>{for(const m of copies.values())m.dispose();};
+    try{new GLTFExporter().parse(group,result=>{cleanup();resolve(result);},err=>{cleanup();reject(err);},{binary:true});}
+    catch(err){cleanup();reject(err);}
   });
 }

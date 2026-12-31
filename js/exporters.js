@@ -124,7 +124,7 @@ export function buildDXF(p) {
 
 /* ================= AI enhancement brief (Nano Banana / Gemini / LLMs) ================= */
 export function buildAIBrief(p, opts) {
-  const { season = 'dec', hours = 12.5, preset = 'day', quality = 'draft' } = opts || {};
+  const { season = 'dec', hours = 12.5, preset = 'day', quality = 'draft', renderStudio } = opts || {};
   const total = p.walls.reduce((s, w) => s + Math.hypot(w.x2 - w.x1, w.y2 - w.y1), 0);
   const lat = p.site ? p.site.lat : -26.2041;
   const hemi = lat < 0 ? 'Southern' : 'Northern';
@@ -158,6 +158,7 @@ Light & orientation (this matters for the shadows):
 - ${hemi} Hemisphere, latitude ${lat.toFixed(4)}°.
 - Date: ${seasonName}; solar time ${formatHour(hours)}.
 - Sun is ${hemi === 'Southern' ? 'generally to the NORTH at midday' : 'generally to the SOUTH at midday'}; keep the shadow directions in my render, just make them softer and more realistic.
+- Source viewport appearance: ${renderStudio?.look==='studio'?'Studio procedural preview':'classic preview'}, exposure compensation ${Number.isFinite(renderStudio?.exposure)?renderStudio.exposure.toFixed(1):'0.0'} EV; visual reference, not measured materials or lighting.
 - Mood preset: ${preset}. Render quality target: ultra-realistic, ${quality === 'high' ? 'crisp shadows, global illumination' : 'soft daylight, natural tones'}.
 
 ${p.site ? `Site & landscape:

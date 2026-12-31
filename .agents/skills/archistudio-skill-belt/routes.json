@@ -119,7 +119,9 @@
         "js/ifc-studio-renderer.js",
         "js/ifc-viewer.js",
         "js/ifc-review-viewport.js",
-        "js/ifc-review-visual-model.js"
+        "js/ifc-review-visual-model.js",
+        "js/concept-render-profiles.js",
+        "js/concept-surface-renderer.js"
       ],
       "skills": [
         "architectural-rendering",
@@ -129,13 +131,14 @@
         "test:bim",
         "test:ifc-presentation",
         "test:ifc-render-studio",
-        "test:ifc-navigation"
+        "test:ifc-navigation",
+        "test:concept-render"
       ],
       "requires": [
         "production"
       ],
-      "current": "Vendored Three.js r160 WebGL concept scene, orbit/walk/ViewCube, day/sunset/overcast/studio/night (ACESFilmic), orbit/walk/ViewCube, draft/high and clean view, bounded PNG/GLB; IFC clipping, storey separation, perspective/orthographic, original/clay plus day/overcast/evening/interior, exposure ±1.5, selected finish plaster/concrete/terracotta/timber/steel/glass, generated local reflection field and optional opaque shadows.",
-      "boundary": "Browser is raster real-time preview, not path traced, calibrated daylight, automatic furniture, native material authoring, or technical section drawings.",
+      "current": "Vendored Three.js r160 WebGL concept scene, orbit/walk/ViewCube, day/sunset/overcast/studio/night, reversible opt-in Studio surfaces (nine original metric PBR finish recipes, local reflection field, exposure), bounded live/shadow and PNG budgets, classic GLB; IFC clipping, storey separation, view presets, finishes, lighting, exposure and bounded opaque shadows.",
+      "boundary": "Raster preview, not path traced, calibrated daylight, measured/manufacturer finishes, native IFC material change, textured Studio GLB or automatic furnishings; live Studio browser gate pending.",
       "decision": "Record engine revision, device and before/after camera; keep metric model, storey and component identity and source material/opacity unchanged. Distinguish true solar geometry from stylized light, source materials from reversible preview finishes. Use color-space-aware PBR, controlled exposure, world/material appearance, budgets and original/licensed assets. Compare identical camera/resolution, measure p50/p95 frame time and resource use, validate clean view, clipping retained side, selection, undo/reset and disposal. Quality ladder: baseline interactive draft (stable picking, low-end fallback); high preview (bounded shadows, tested environment and same camera); client still (purpose-built camera and controlled capture size, approved textures and assets, no geometry invention); offline photorealism (validated GLB + separately approved local Blender/Cycles, sampling/denoising, linear/color-managed output). These are proposed release grades, not current rendering capabilities or performance claims. Local GLB plus approved Blender/Cycles is an optional higher-fidelity workflow, not installed or promised. Preserve the current distinct IFC shadow limits (1500 parts, 350000 triangles, model diagonal 200 m and map size <=1024) unless new measured budgets justify a change; shadows pause when clipping or storeys are separated. Source renderer supports a generated 128×64 reflection field, not an HDRI asset.",
       "acceptance": [
         "Same-camera baseline vs proposed frame, visually inspect exposure, glass, shadows, orientation and asset provenance.",
@@ -143,7 +146,7 @@
         "Framebuffer/picking check for clipping, explode and source identity; verify reset and 3D/sheet export unchanged."
       ],
       "future": [
-        "Texture/material library and physically plausible IBL; measure low-end GPU, add approved local high-fidelity render workflow and cinematic camera paths."
+        "Measured browser/device comparison, verified textured GLB for local high-fidelity rendering, reviewed materials and camera paths."
       ],
       "sources": [
         "S07",
@@ -1078,7 +1081,7 @@
     },
     {
       "id": "render",
-      "title": "Orbit/walk, material and mood presets, quality and screenshot ratio",
+      "title": "Orbit/walk, material and mood presets, Studio look/exposure, quality and screenshot ratio",
       "lanes": [
         "rendering"
       ],
@@ -1091,7 +1094,10 @@
         "presetSel",
         "shotScale",
         "matWalls",
-        "matFloor"
+        "matFloor",
+        "conceptLook",
+        "btnConceptReset",
+        "btnConceptReport"
       ]
     },
     {

@@ -24,3 +24,8 @@ Skill search references: https://www.skills.sh/cesartevisual/threejs-skills/thre
 
 ## Clash coordination evidence
 - Highlight actual selected source meshes distinctly and preserve source matrices. Capture both components in source-coordinate viewpoints, label archived screenshots NTS, and verify PDF source fingerprint, measurements, issue status, page size and actual image placement. Do not invent penetration or clearance values from presentation geometry.
+
+## Concept Studio surface foundation (milestone 013)
+- Use the reversible Classic / Studio look, metric UVs per surface, original local albedo sRGB and non-color normal data, no displacement; shared model geometry, camera and BIM unchanged. Cap two active surface pairs at 256×256 and release replaced maps. Local PMREM light field is synthetic, not measured HDRI. Frame and glass preview adjustments preserve opacity and geometry.
+- Concept shadow budget is distinct from IFC: 1500 scene mesh parts, 350000 triangles, 200 m diagonal, 2048 px maximum; live pixel budget 8 MP and capture 16 MP, both device-bound. Count CPU render-call timing as CPU, never representative GPU performance. Studio modes, WebGL pixels, shadow appearance and context restoration remain browser acceptance gates.
+- Standard GLB deliberately exports the classic palette; Studio-only maps/reflections are view state. Read the local render setup report, preserve camera and exact project, and require a separate verified textured GLB / offline workflow before claiming visual interchange.

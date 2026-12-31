@@ -1,7 +1,7 @@
 # Chapter 3: Architectural rendering, PBR, 3D views and walkthroughs
 
 ## Current project capability
-Vendored Three.js r160 WebGL concept scene, orbit/walk/ViewCube, day/sunset/overcast/studio/night (ACESFilmic), orbit/walk/ViewCube, draft/high and clean view, bounded PNG/GLB; IFC clipping, storey separation, perspective/orthographic, original/clay plus day/overcast/evening/interior, exposure ±1.5, selected finish plaster/concrete/terracotta/timber/steel/glass, generated local reflection field and optional opaque shadows.
+Vendored Three.js r160 WebGL concept scene, orbit/walk/ViewCube, day/sunset/overcast/studio/night (ACESFilmic), orbit/walk/ViewCube, draft/high and clean view, opt-in Studio concept surfaces (nine original metric PBR recipes), local reflections, exposure, bounded live/shadow and PNG budgets, standard classic GLB; IFC clipping, storey separation, perspective/orthographic, original/clay plus day/overcast/evening/interior, exposure ±1.5, selected finish plaster/concrete/terracotta/timber/steel/glass, generated local reflection field and optional opaque shadows.
 
 **Boundary:** Browser is raster real-time preview, not path traced, calibrated daylight, automatic furniture, native material authoring, or technical section drawings.
 
@@ -11,6 +11,8 @@ Record engine revision, device and before/after camera; keep metric model, store
 ## Implementation entry points
 - `js/viewer3d.js`
 - `js/renderprofiles.js`
+- `js/concept-render-profiles.js`
+- `js/concept-surface-renderer.js`
 - `js/ifc-presentation.js`
 - `js/ifc-render-studio.js`
 - `js/ifc-studio-renderer.js`
@@ -25,10 +27,10 @@ Read existing specialised skills before modifying their responsibilities: `archi
 - Record GPU/render budgets, frame p50/p95, draw calls, memory proxy and capture size; draft fallback, repeated resource cleanup.
 - Framebuffer/picking check for clipping, explode and source identity; verify reset and 3D/sheet export unchanged.
 
-Relevant existing test scripts: `npm run test:bim`, `npm run test:ifc-presentation`, `npm run test:ifc-render-studio`, `npm run test:ifc-navigation`. These are baseline regression hooks; they are not a substitute for the new acceptance cases or a claim that every capability already has independent testing.
+Relevant existing test scripts: `npm run test:bim`, `npm run test:ifc-presentation`, `npm run test:ifc-render-studio`, `npm run test:ifc-navigation`, `npm run test:concept-render`. These are baseline regression hooks; they are not a substitute for the new acceptance cases or a claim that every capability already has independent testing.
 
 ## Future opportunity
-- Texture/material library and physically plausible IBL; measure low-end GPU, add approved local high-fidelity render workflow and cinematic camera paths.
+- Build on opt-in local Studio surfaces and reflection field: real WebGL same-camera and representative-device testing, texture/export validation, approved local high-fidelity workflow and cinematic camera paths. Studio maps are not manufacturer textures, and classic GLB does not include them.
 
 ## Research pointers
 - [Three.js MeshStandardMaterial](https://threejs.org/docs/pages/MeshStandardMaterial.html): Official online docs; match vendored r160 before implementation
