@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>ArchiStudio.RevitProbe</AssemblyName>
+    <RootNamespace>ArchiStudio.Revit</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="RevitAPI">
+      <HintPath>$(RevitApiDir)/RevitAPI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="RevitAPIUI">
+      <HintPath>$(RevitApiDir)/RevitAPIUI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+  <Target Name="VerifyApprovedNativeReferencePath" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="'$(RevitApiDir)' == '' Or !Exists('$(RevitApiDir)/RevitAPI.dll') Or !Exists('$(RevitApiDir)/RevitAPIUI.dll')"
+           Text="An explicitly reviewed licensed local Revit API directory is required." />
+  </Target>
+</Project>

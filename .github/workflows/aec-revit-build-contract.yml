@@ -1,0 +1,46 @@
+name: AEC Revit and Dynamo builds (dormant)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compile-probes:
+    # This is a design candidate, not an enabled hosted workflow.
+    # Enable only after owner approval of exact SDK rights, locked packages,
+    # runner identity, R0 budget and actual local compilation.
+    if: ${{ false }}
+    runs-on: [self-hosted, Windows, aec-licensed]
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        revit: [2025, 2026, 2027]
+    env:
+      REVIT_YEAR: ${{ matrix.revit }}
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      DOTNET_NOLOGO: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Compile and test with reviewed local toolchain
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $year = $env:REVIT_YEAR
+          if ($year -notin @('2025','2026','2027')) { throw 'Invalid year.' }
+          $api = [Environment]::GetEnvironmentVariable("REVIT_API_$year")
+          if ([string]::IsNullOrWhiteSpace($api)) { throw 'Reviewed SDK directory required.' }
+          Set-Location integrations/revit-dynamo
+          dotnet restore Tests/Tests.csproj "-p:RevitYear=$year" --locked-mode
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet test Tests/Tests.csproj "-p:RevitYear=$year" -c Release --no-restore
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet restore RevitProbe/RevitProbe.csproj "-p:RevitYear=$year" "-p:RevitApiDir=$api" --locked-mode
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet build RevitProbe/RevitProbe.csproj "-p:RevitYear=$year" "-p:RevitApiDir=$api" -c Release --no-restore
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      # No artifact upload/signing/release. Those require a separate approval.

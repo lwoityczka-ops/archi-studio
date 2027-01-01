@@ -1,0 +1,10 @@
+<Project>
+  <Target Name="ValidateAecBuildLane" BeforeTargets="PrepareForBuild;CollectPackageReferences">
+    <Error Condition="'$(AecTargetFramework)' == '' Or '$(TargetFramework)' != '$(AecTargetFramework)'"
+           Text="Select an explicit reviewed Revit year (2025, 2026, 2027) and its matching framework." />
+    <Error Condition="'$(RevitYear)' != '$(AecBuildLane)' Or ('$(RevitYear)' != '2025' And '$(RevitYear)' != '2026' And '$(RevitYear)' != '2027')"
+           Text="The year and isolated build lane must match." />
+    <Error Condition="(('$(RevitYear)' == '2025' Or '$(RevitYear)' == '2026') And '$(TargetFramework)' != 'net8.0-windows') Or ('$(RevitYear)' == '2027' And '$(TargetFramework)' != 'net10.0-windows')"
+           Text="The target framework does not match the selected Revit year." />
+  </Target>
+</Project>
