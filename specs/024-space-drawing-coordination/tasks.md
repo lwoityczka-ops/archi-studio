@@ -1,0 +1,5 @@
+- [x] red tests and pure saved coordination logic
+- [x] local UI, source-bound A3 vector PDF and occurrence/programme/requirement CSV/JSON
+- [x] QA and skill routing
+- [x] independently verified synthetic actual PDF/STEP/CSV example and full npm regression
+- [ ] actual desktop browser acceptance (attempted; installed Chromium wrapper missing executable before page launch)

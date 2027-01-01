@@ -35,3 +35,6 @@ Relevant existing test scripts: `npm run test:bim`, `npm run test:sheets`, `npm 
 
 ## Milestone 021 — analytic view geometry
 For concept-shell boxes use depth-aware projected visible intervals, exact strict interior cut-plane intersections and merged boundary strokes. Model-axis side changes view orientation, not source geometry. Prefer exact model-unit coordinates and explicit section scope over screenshot tracing; reject stale/provisional captures and bounded-work excess. Verify diagonal intersections and crossing-depth cases as well as independent axis-aligned GLB oracle. Distinguish schematic opening detail and true cut-only linework from native CAD/BIM drawing generation.
+
+## 024 — Space and drawing coordination
+Link reviewed authored space occurrences to explicit indoor programme types, preserve count/area unknowns, list unresolved brief/sheet prompts, compare related baselines by stable IDs. Generate a separate measured A3 vector plan/schedule packet, visible tag omissions and exact local PDF QA receipt. Rebind and re-review stale inputs; no inferred physical completeness or specialist approval. Run test:space-coordination; see docs/space-drawing-coordination-validation.md.

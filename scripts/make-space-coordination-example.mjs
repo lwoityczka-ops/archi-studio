@@ -1,0 +1,42 @@
+import {mkdirSync,writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {createRequire} from 'node:module';
+import {blankSpaces,saveSpace} from '../js/bim-space-authoring.js';
+import {blankProgramme,addRoom,updateRoom} from '../js/room-programme.js';
+import {createSheet} from '../js/room-data-sheets.js';
+import {blankCoordination,initCoordination,recordMapping,confirmScope,confirmAreaBasis,captureBaseline,setCoordinationDrawing,buildCoordinationReport,coordinationCSV,programmeCoordinationCSV,coordinationRequirementsCSV} from '../js/space-coordination.js';
+import {buildCoordinationDocument} from '../js/space-coordination-pdf.js';
+import {buildIFC} from '../js/bim.js';
+import {qaBinding,createQARegistry,buildProjectQA} from '../js/project-qa.js';
+const out=process.argv[2];if(!out)throw Error('Supply output directory.');mkdirSync(out,{recursive:true});
+const {jsPDF}=createRequire(import.meta.url)('../lib/jspdf/jspdf.umd.min.js');
+const sector='workplace',p={projectName:'Fictional design studio | coordination review',ifcLineage:'abcdef0123456789abcdef01',wallHeight:3,wallThickness:.2,matWalls:'white',matFloor:'oak',walls:[[-2,1,8,1],[8,1,8,9],[8,9,-2,9],[-2,9,-2,1],[3,1,3,9],[3,5,8,5]].map(([x1,y1,x2,y2],i)=>({id:i+1,x1,y1,x2,y2})),doors:[],windows:[],rooms:[],elevations:[],bimSpaces:blankSpaces(),roomProgramme:blankProgramme()};
+for(const [name,count,area] of [['Consultation',1,36],['Workshop',2,18],['Storage',1,6]]){
+ p.roomProgramme=addRoom(p.roomProgramme,sector,{name,zone:'Studio'});
+ p.roomProgramme=updateRoom(p.roomProgramme,sector,p.roomProgramme.workspaces[sector].rooms.at(-1).id,{count,countBasis:'Original fictional client target',mode:'area',area,areaBasis:'Clear concept area'});
+}
+for(const [code,name,x,y,width,length,netArea] of [['R-01','Consultation',-1.9,1.1,4.8,7.8,true],['R-02','Workshop A',3.1,1.1,4.8,3.8,true],['R-03','Workshop B',3.1,5.1,4.8,3.8,false]])p.bimSpaces=saveSpace(p,p.bimSpaces,{code,name,x,y,width,length,height:3,reviewed:true,netArea});
+const set=(f,...args)=>p.spaceCoordination=f(p,p.spaceCoordination,...args);
+p.spaceCoordination=initCoordination(p,blankCoordination(),sector);
+for(const [id,roomId] of [[1,'room-1'],[2,'room-2'],[3,'room-2']])set(recordMapping,id,{kind:'assign',roomId});
+set(confirmAreaBasis,'room-1','Author reviewed the clear concept footprint against fictional target');
+set(confirmScope,'All three authored concept occurrences reviewed; no claim of physically complete building scope.');
+set(captureBaseline,'P01');
+// Explicitly revise one footprint and one programme target; review again.
+p.bimSpaces=saveSpace(p,p.bimSpaces,{...p.bimSpaces.spaces[0],width:4.6},1);
+p.roomProgramme=updateRoom(p.roomProgramme,sector,'room-2',{count:3,countBasis:'Revised fictional client target'});
+for(const [id,roomId] of [[1,'room-1'],[2,'room-2'],[3,'room-2']])set(recordMapping,id,{kind:'assign',roomId});
+set(confirmAreaBasis,'room-1','Author reviewed the revised clear concept footprint against fictional target');
+set(confirmScope,'Revised author review of the three concept occurrences; all reviewed explicitly, not physical room completeness.');
+p.roomDataSheets=createSheet(undefined,p.roomProgramme,p.clientBrief,sector,'room-1');
+p.spaceCoordination=setCoordinationDrawing(p.spaceCoordination,'50','P02');
+const result=buildCoordinationDocument(jsPDF,p),r=result.report;
+const write=(n,v)=>writeFileSync(join(out,n),v),json=(n,v)=>write(n,JSON.stringify(v,null,2)+'\n');
+const pdf=Buffer.from(result.doc.output('arraybuffer')),pdfname='ArchiStudio-024-Coordinated-Space-Drawings.pdf';
+write(pdfname,pdf);write('Coordinated-occurrences.csv',coordinationCSV(r));write('Coordinated-programme.csv',programmeCoordinationCSV(r));write('Coordination-requirements.csv',coordinationRequirementsCSV(r));json('Coordination-report.json',r);json('Studio-P02.astudio.json',p);
+const ifc=buildIFC(p,{includeSpaces:true,date:new Date('2027-01-01T00:00:00Z')});write('Studio-P02.ifc',ifc);
+const registry=createQARegistry();const file=new Blob([pdf]);await registry.begin('coordinationPDF',()=>qaBinding(p,'coordinationPDF'))(file,pdfname);await registry.verifyFile(file);
+json('Project-QA.json',await buildProjectQA(p,null,registry));
+json('Drawing-placement.json',{placement:result.placement,tags:result.tags,pages:result.pages});
+write('README.txt','Original fictional design-studio single-storey concept. P01 comparison baseline and P02 revised project; authored footprints and explicit review only. A3 landscape plan 1:50 at 100% actual print, schedule and programme/revision pages NTS. Net area deliberately unknown for Workshop B; one additional workshop and one storage room fewer assigned than revised targets, not proof of missing physical rooms. Consultation target 36 m², confirmed concept footprint 35.88 m². One room data sheet present but unanswered, other sheets missing. Open .astudio.json in ArchiStudio; source IFC has stable space identities; use JSON/CSV for full data. No independently measured net area, statutory BOQ, construction or clinical approval. Review all shared files for project information.\n');
+console.log(JSON.stringify({pages:result.pages,spaces:r.spaces.length,scopeReady:r.scopeReady,changedOccurrences:r.revision.spaces.length,changedProgramme:r.revision.rooms.length,rows:r.rows.map(x=>({name:x.name,countDelta:x.countDelta,areaDelta:x.areaDelta,dataSheet:x.dataSheet.state}))}));

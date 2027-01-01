@@ -1,3 +1,5 @@
+import {buildCoordinationReport,validateCoordination} from './space-coordination.js';
+import {prepareCoordinationDrawing} from './space-coordination-pdf.js';
 import {spaceStatus,spaceSchedule,validateSpaces} from './bim-space-authoring.js';
 // Read-only scoped evidence, not an issue approval or a model equivalence proof.
 import {validateShellProject} from './concept-shell.js';
@@ -12,7 +14,7 @@ import {normalizeBrief,briefRows,briefSummary} from './precedent-intelligence.js
 import {normalizeProgramme} from './room-programme.js';
 import {createProgrammeRows} from './space-reconciliation.js';
 import {roomDataWorkspace,sheetReport} from './room-data-sheets.js';
-export const QA_KINDS=Object.freeze({ifc:'Concept IFC',ifcSpaces:'IFC with authored spaces',textured:'Textured shell GLB',scene:'Scene GLB',cinematic:'Cinematic GLB',sheets:'Presentation PDF',spaces:'IFC space-review JSON'});
+export const QA_KINDS=Object.freeze({ifc:'Concept IFC',ifcSpaces:'IFC with authored spaces',coordinationPDF:'Coordinated space drawing PDF',textured:'Textured shell GLB',scene:'Scene GLB',cinematic:'Cinematic GLB',sheets:'Presentation PDF',spaces:'IFC space-review JSON'});
 export const QA_MAX_FILE=64*1024*1024;
 const MAX_BINDING=16*1024*1024;
 const assumed=p=>!!((p.planImage&&!(Number.isFinite(p.imgMetersPerPixel)&&p.imgMetersPerPixel>0))||p.importMeta?.unitAssumed);
@@ -31,7 +33,9 @@ function sheetBinding(s){
 }
 export function qaBinding(p,kind,context=null){
  const project=identity(p);let inputs;
- if(kind==='ifcSpaces'){
+ if(kind==='coordinationPDF'){
+  inputs={drawing:prepareCoordinationDrawing(p),workspace:validateCoordination(p.spaceCoordination)};
+ }else if(kind==='ifcSpaces'){
   inputs={base:qaBinding(p,'ifc'),spaces:validateSpaces(p,p.bimSpaces,{requireReview:true})};
  }else if(kind==='ifc'){
   validateIFCProject(p);if(assumed(p))throw Error('Provisional units.');
@@ -115,6 +119,11 @@ export async function buildProjectQA(p,sheet,registry){
  let authoredMetrics;
  if(['current','review'].includes(authored)){const sr=spaceSchedule(p,p.bimSpaces);authoredMetrics={spaces:sr.length,reviewed:sr.filter(x=>x.reviewed).length,netAreaConfirmed:sr.filter(x=>x.netFloorArea!==null).length};}
  add('authored-spaces','Authored BIM spaces',authored==='empty'?'missing':authored==='current'&&authoredMetrics.netAreaConfirmed<authoredMetrics.spaces?'review':authored,authored==='empty'?'No explicitly authored spaces; room labels and programme are not geometry.':authored==='stale'?'Source changed; rebind and review every space.':authored==='blocked'?'Invalid source or authoring state.':'Explicit rectangles screened against full wall envelopes and overlap; author review only. Unconfirmed net areas remain unknown.',authoredMetrics);
+ if(!p.spaceCoordination?.sector)add('space-coordination','Space and drawing coordination','missing','No saved source-bound coordination workspace.');
+ else try{
+  const r=buildCoordinationReport(p),d=prepareCoordinationDrawing(p),unreviewed=r.spaces.filter(s=>['unreviewed','stale'].includes(s.decision)).length,pending=r.rows.filter(s=>s.scope==='indoor'&&(s.countDelta===null||s.areaDelta===null||s.countDelta!==0||s.areaDelta!==0||s.dataSheet.state!=='recorded')).length;
+  add('space-coordination','Space and drawing coordination',r.scopeReady&&!unreviewed&&!pending&&!r.briefOpen&&!d.tags.some(t=>!t.drawn)?'current':'review','Reviewed assignment and plan tags are evidence only; compare explicit planning targets, area coverage, room data decisions and actual drawing. Not physical completeness or approval.',{spaces:r.spaces.length,unreviewed,pending,briefOpen:r.briefOpen,unprintedTags:d.tags.filter(t=>!t.drawn).length,scale:d.placement.scaleLabel});
+ }catch{add('space-coordination','Space and drawing coordination','stale','Source/sector changed, drawing scale does not fit, or saved inputs need review. Rebind or correct the current workspace.');}
  const sheetRows=roomDataWorkspace(p.roomDataSheets,sector).sheets,missing=rooms.filter(r=>!sheetRows.some(s=>s.id===r.id)).length;
  let stale=0,open=0,recorded=0,retired=0,unverifiedReferences=0;
  for(const sh of sheetRows){const report=sheetReport({version:1,workspaces:{[sector]:{sheets:[sh]}}},programme,brief,sector,sh.id);if(report.sourceStatus!=='current'||!report.sourceReviewed)stale++;open+=report.statusCounts.open+report.statusCounts.required+report.statusCounts['review-required'];recorded+=report.statusCounts.recorded;retired+=report.statusCounts.retired;if(report.bimEvidence)unverifiedReferences++;}

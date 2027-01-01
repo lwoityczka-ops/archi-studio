@@ -22,7 +22,10 @@
         "js/native-cad.js",
         "js/technical-drawings.js",
         "js/project-qa.js",
-        "js/project-qa-ui.js"
+        "js/project-qa-ui.js",
+        "js/space-coordination.js",
+        "js/space-coordination-pdf.js",
+        "js/space-coordination-ui.js"
       ],
       "skills": [
         "precision-vector-drawing",
@@ -34,12 +37,13 @@
         "test:precision-skill",
         "test:native-cad",
         "test:technical",
-        "test:project-qa"
+        "test:project-qa",
+        "test:space-coordination"
       ],
       "requires": [
         "production"
       ],
-      "current": "Metre-based straight-wall editing, hosted doors/windows, grid and endpoint snaps, measurement, undo/save, calibrated raster PDF/image underlays, native planar DXF line/arc/circle/lightweight polyline reference with confirmed units, analytic display, source-frame export, legacy lossy wall import and vertical elevation references.",
+      "current": "Metre-based straight-wall editing, hosted doors/windows, grid and endpoint snaps, measurement, undo/save, calibrated raster PDF/image underlays, native planar DXF line/arc/circle/lightweight polyline reference with confirmed units, analytic display, source-frame export, legacy lossy wall import and vertical elevation references. Source-bound authored-space coordination, explicit programme assignments, A3 vector tagged plan/schedules and related revision evidence (024).",
       "boundary": "No true native arc editor, parametric curved walls, DWG/PLN/RVT parser, automatically semantic vector PDF import or construction-grade section.",
       "decision": "Read precision-vector-drawing first. Use immutable source IDs/units/frame, normalized native CAD primitives and separate view samples; preserve loss counts. Never label a raster underlay calibrated without measured reference. Do not invent BIM types, levels or opening hosts. Version saved-project changes and preview edits; keep one-step undo. Verify orientation, dimensions and source transforms before generating 3D or sheets.",
       "acceptance": [
@@ -89,7 +93,10 @@
         "js/room-data-pdf.js",
         "js/room-data-ui.js",
         "js/project-qa.js",
-        "js/project-qa-ui.js"
+        "js/project-qa-ui.js",
+        "js/space-coordination.js",
+        "js/space-coordination-pdf.js",
+        "js/space-coordination-ui.js"
       ],
       "skills": [
         "precision-vector-drawing",
@@ -104,12 +111,13 @@
         "test:programme",
         "test:space-reconciliation",
         "test:room-data",
-        "test:project-qa"
+        "test:project-qa",
+        "test:space-coordination"
       ],
       "requires": [
         "production"
       ],
-      "current": "Text/voice parser, specified room dimensions, corridor-based layout, missing-space suggestions, user-approved additions and undo; room labels and model editable.",
+      "current": "Text/voice parser, specified room dimensions, corridor-based layout, missing-space suggestions, user-approved additions and undo; room labels and model editable. Source-bound authored-space coordination, explicit programme assignments, A3 vector tagged plan/schedules and related revision evidence (024).",
       "boundary": "Speech may use browser online service; code-compliant spatial planning, automatic optimal layouts, and handwriting recognition are not established.",
       "decision": "Keep original brief, parsed facts and assumptions distinct. Explicit dimensions override defaults; show ambiguity rather than guessing. Preview generation and accepted suggestions, preserve existing project until approval, validate geometry, room/door connectivity and undo. Request microphone only from explicit action; typed offline fallback and no audio persistence. Label every generated layout a concept; accessibility, occupancy, fire and municipality decisions need professional checks.",
       "acceptance": [
@@ -403,7 +411,10 @@
         "js/project-qa.js",
         "js/project-qa-ui.js",
         "js/bim-space-authoring.js",
-        "js/bim-space-ui.js"
+        "js/bim-space-ui.js",
+        "js/space-coordination.js",
+        "js/space-coordination-pdf.js",
+        "js/space-coordination-ui.js"
       ],
       "skills": [
         "openbim-exchange",
@@ -418,12 +429,13 @@
         "test:ifc-revision",
         "test:space-reconciliation",
         "test:project-qa",
-        "test:bim-spaces"
+        "test:bim-spaces",
+        "test:space-coordination"
       ],
       "requires": [
         "production"
       ],
-      "current": "Metric IFC4 concept wall/opening export with stable local lineage, bounded STEP inventory and real web-ifc WASM triangulated read-only preview, source storeys/classes/identity. Explicit source-bound rectangular BIM spaces with reviewed IFC occurrence quantities and vector/CSV schedule evidence (023).",
+      "current": "Metric IFC4 concept wall/opening export with stable local lineage, bounded STEP inventory and real web-ifc WASM triangulated read-only preview, source storeys/classes/identity. Explicit source-bound rectangular BIM spaces with reviewed IFC occurrence quantities and vector/CSV schedule evidence (023). Source-bound authored-space coordination, explicit programme assignments, A3 vector tagged plan/schedules and related revision evidence (024).",
       "boundary": "No native .RVT/.PLN/.DWG authoring adapter or full editable IFC mapping; triangulated preview not a complete BRep, schema certification or desktop round-trip.",
       "decision": "Use existing OpenBIM skill. Pin engine/schema, source hash and IFC lineage, preserve placement chain and units; STEP identifiers are source-local, GlobalIds only usable when unique and related. Validate geometry independently with a separate IFC engine, hosted openings, storey, units, camera/frame and source-data omissions. Record desktop app/build/translator and real round-trip before claiming compatibility. Never send client files externally or auto-edit a production model.",
       "acceptance": [
@@ -477,7 +489,10 @@
         "js/project-qa.js",
         "js/project-qa-ui.js",
         "js/bim-space-authoring.js",
-        "js/bim-space-ui.js"
+        "js/bim-space-ui.js",
+        "js/space-coordination.js",
+        "js/space-coordination-pdf.js",
+        "js/space-coordination-ui.js"
       ],
       "skills": [
         "openbim-exchange",
@@ -495,13 +510,14 @@
         "test:space-reconciliation",
         "test:room-data",
         "test:project-qa",
-        "test:bim-spaces"
+        "test:bim-spaces",
+        "test:space-coordination"
       ],
       "requires": [
         "bim-exchange",
         "production"
       ],
-      "current": "Source occurrence/type property sets, classification/material associations and simple published quantity units, visible class/storey counts and formula-safe CSV / sheet summaries. Explicit source-bound rectangular BIM spaces with reviewed IFC occurrence quantities and vector/CSV schedule evidence (023).",
+      "current": "Source occurrence/type property sets, classification/material associations and simple published quantity units, visible class/storey counts and formula-safe CSV / sheet summaries. Explicit source-bound rectangular BIM spaces with reviewed IFC occurrence quantities and vector/CSV schedule evidence (023). Source-bound authored-space coordination, explicit programme assignments, A3 vector tagged plan/schedules and related revision evidence (024).",
       "boundary": "Published values and observed meshes != measured quantities or bill of quantities. Unknown or ambiguous properties never fabricated; preview filters are not physical cuts of quantities.",
       "decision": "Keep raw value, unit, source property/quantity ID, occurrence vs type provenance, coverage and display filter separate. Avoid mixing gross/net, duplicate quantity sets and type sums. Report no quantity rather than using mesh proxy as published; distinguish derived estimates and visible counts. For future IDS, define requirements and schema/version; checking data requirements is separate from geometry and compliance.",
       "acceptance": [
@@ -673,7 +689,10 @@
         "js/project-qa.js",
         "js/project-qa-ui.js",
         "js/bim-space-authoring.js",
-        "js/bim-space-ui.js"
+        "js/bim-space-ui.js",
+        "js/space-coordination.js",
+        "js/space-coordination-pdf.js",
+        "js/space-coordination-ui.js"
       ],
       "skills": [
         "precision-vector-drawing",
@@ -690,13 +709,14 @@
         "test:cinematic",
         "test:technical",
         "test:project-qa",
-        "test:bim-spaces"
+        "test:bim-spaces",
+        "test:space-coordination"
       ],
       "requires": [
         "cad-authoring",
         "production"
       ],
-      "current": "A1–A4 local multipage PDF, true-scale vector concept plan, raster 3D/IFC NTS snapshots, published schedule coverage/revision/title block, PNG/DXF/GLB and review reports.; depth-aware concept shell elevations, analytic cut-only sections, scale-accurate vector PDF and separate model-metre DXF linework Explicit source-bound rectangular BIM spaces with reviewed IFC occurrence quantities and vector/CSV schedule evidence (023).",
+      "current": "A1–A4 local multipage PDF, true-scale vector concept plan, raster 3D/IFC NTS snapshots, published schedule coverage/revision/title block, PNG/DXF/GLB and review reports.; depth-aware concept shell elevations, analytic cut-only sections, scale-accurate vector PDF and separate model-metre DXF linework Explicit source-bound rectangular BIM spaces with reviewed IFC occurrence quantities and vector/CSV schedule evidence (023). Source-bound authored-space coordination, explicit programme assignments, A3 vector tagged plan/schedules and related revision evidence (024).",
       "boundary": "No construction-grade details, native IFC sections, background projection behind section cuts, perfectly faithful native vector round-trip or unlimited capture; captured raster orthographic views remain NTS.",
       "decision": "Establish drawing purpose, revision, view source and scale status, exact paper dimensions, source geometry versus raster. At 1:100 a 5 m line is 50 mm; independently inspect vector paths, page size, clip and print Actual size. Reject oversize or provisional fixed-scale plan, never resize silently. Keep title blocks editable, counts and units traceable, raster NTS. Validate GLB with independent glTF validator and viewer; materials/units/geometry compare with source.",
       "acceptance": [
@@ -886,7 +906,10 @@
         "js/project-qa.js",
         "js/project-qa-ui.js",
         "js/bim-space-authoring.js",
-        "js/bim-space-ui.js"
+        "js/bim-space-ui.js",
+        "js/space-coordination.js",
+        "js/space-coordination-pdf.js",
+        "js/space-coordination-ui.js"
       ],
       "skills": [
         "architectural-rendering",
@@ -911,10 +934,11 @@
         "test:cinematic",
         "test:technical",
         "test:project-qa",
-        "test:bim-spaces"
+        "test:bim-spaces",
+        "test:space-coordination"
       ],
       "requires": [],
-      "current": "Local offline-first authoring, saved projects, Node test suites, targeted browser and independent fixtures, bounded IFC workers and rendering, explicit import/export controls; network site lookup and optional speech exceptions.; source-bound integrated read-only QA and actual export byte receipts. Explicit source-bound rectangular BIM spaces with reviewed IFC occurrence quantities and vector/CSV schedule evidence (023).",
+      "current": "Local offline-first authoring, saved projects, Node test suites, targeted browser and independent fixtures, bounded IFC workers and rendering, explicit import/export controls; network site lookup and optional speech exceptions.; source-bound integrated read-only QA and actual export byte receipts. Explicit source-bound rectangular BIM spaces with reviewed IFC occurrence quantities and vector/CSV schedule evidence (023). Source-bound authored-space coordination, explicit programme assignments, A3 vector tagged plan/schedules and related revision evidence (024).",
       "boundary": "No universal browser/device performance guarantee, accessibility certification, comprehensive security audit, cloud sync/auth or production-grade statutory compliance.",
       "decision": "Use Spec Kit and test-first incremental development, update belt for new module. Inspect AGENTS and repository branch; preserve working features. Threat-model untrusted files/archives/provenance, type/size/schema limits, cancellation, sanitize transport/CSV/XML, no external processing without explicit approval/rights. Validate save/migration and rollback, use version-pinned dependency review (license, supply chain, transitive cost, performance). Measure tested device targets and p50/p95; keyboard operability, focus, contrast/non-color cues, status messages and usable small screens. Document independent or browser gates not run; no main merge or live deploy without approval.",
       "acceptance": [
@@ -1892,6 +1916,39 @@
         "bimSpaceIFC",
         "bimSpaceCSV",
         "bimSpaceSVG"
+      ]
+    },
+    {
+      "id": "space-drawing-coordination",
+      "title": "Source-bound space and programme coordination with true-scale drawing packet",
+      "lanes": [
+        "cad-authoring",
+        "concept-planning",
+        "bim-exchange",
+        "bim-intelligence",
+        "documentation",
+        "production"
+      ],
+      "controls": [
+        "btnSpaceCoordOpen",
+        "btnSpaceCoordClose",
+        "spaceCoordInit",
+        "spaceCoordOccurrence",
+        "spaceCoordType",
+        "spaceCoordMapSave",
+        "spaceCoordOrphan",
+        "spaceCoordClearOrphan",
+        "spaceCoordScopeSave",
+        "spaceCoordBasisRoom",
+        "spaceCoordBasisSave",
+        "spaceCoordScale",
+        "spaceCoordDrawingSave",
+        "spaceCoordBaseline",
+        "spaceCoordPDF",
+        "spaceCoordCSV",
+        "spaceCoordProgrammeCSV",
+        "spaceCoordJSON",
+        "spaceCoordRequirementsCSV"
       ]
     }
   ]
