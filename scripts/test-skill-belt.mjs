@@ -135,3 +135,9 @@ test('multidisciplinary issue register routes all responsible specialist lanes',
  for(const id of ['concept-planning','building-services','bim-intelligence','revision-review','coordination','documentation','research','production'])assert.ok(selection.includes(id),id);
  assert.ok(ids(resolveBelt(manifest,{control:'btnArchIssuesOpen'})).includes('coordination'));
 });
+
+test('document coordination routes drawing, BIM, specification, discipline and QA workflows',()=>{
+ const selection=ids(resolveBelt(manifest,{module:'js/document-coordination.js'}));
+ for(const id of ['cad-authoring','concept-planning','building-services','bim-intelligence','revision-review','coordination','documentation','research','production'])assert.ok(selection.includes(id),id);
+ assert.ok(ids(resolveBelt(manifest,{control:'btnDocumentCoordOpen'})).includes('documentation'));
+});

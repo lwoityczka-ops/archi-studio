@@ -1,3 +1,4 @@
+import {validateDocuments,documentSources,buildDocumentReport} from './document-coordination.js';
 import {validateIssueRegister,issueSources,buildIssueReport,localIssueDate} from './architectural-issues.js';
 import {buildCoordinationReport,validateCoordination} from './space-coordination.js';
 import {prepareCoordinationDrawing} from './space-coordination-pdf.js';
@@ -15,7 +16,7 @@ import {normalizeBrief,briefRows,briefSummary} from './precedent-intelligence.js
 import {normalizeProgramme} from './room-programme.js';
 import {createProgrammeRows} from './space-reconciliation.js';
 import {roomDataWorkspace,sheetReport} from './room-data-sheets.js';
-export const QA_KINDS=Object.freeze({ifc:'Concept IFC',ifcSpaces:'IFC with authored spaces',coordinationPDF:'Coordinated space drawing PDF',issuesPDF:'Architectural issue register PDF',textured:'Textured shell GLB',scene:'Scene GLB',cinematic:'Cinematic GLB',sheets:'Presentation PDF',spaces:'IFC space-review JSON'});
+export const QA_KINDS=Object.freeze({ifc:'Concept IFC',ifcSpaces:'IFC with authored spaces',coordinationPDF:'Coordinated space drawing PDF',issuesPDF:'Architectural issue register PDF',documentsPDF:'Drawing and specification register PDF',textured:'Textured shell GLB',scene:'Scene GLB',cinematic:'Cinematic GLB',sheets:'Presentation PDF',spaces:'IFC space-review JSON'});
 export const QA_MAX_FILE=64*1024*1024;
 const MAX_BINDING=16*1024*1024;
 const assumed=p=>!!((p.planImage&&!(Number.isFinite(p.imgMetersPerPixel)&&p.imgMetersPerPixel>0))||p.importMeta?.unitAssumed);
@@ -34,7 +35,9 @@ function sheetBinding(s){
 }
 export function qaBinding(p,kind,context=null){
  const project=identity(p);let inputs;
- if(kind==='issuesPDF'){
+ if(kind==='documentsPDF'){
+  inputs={register:validateDocuments(p.documentCoordination),sources:documentSources(p)};
+ }else if(kind==='issuesPDF'){
   inputs={register:validateIssueRegister(p.architecturalIssues),sources:issueSources(p),today:context?.today??localIssueDate()};
  }else if(kind==='coordinationPDF'){
   inputs={drawing:prepareCoordinationDrawing(p),workspace:validateCoordination(p.spaceCoordination)};
@@ -151,6 +154,7 @@ export async function buildProjectQA(p,sheet,registry){
  add('space-source','IFC space source identity',!space.source?'missing':matched?'current':'review',!space.source?'Export reviewed space evidence to record exact IFC source fingerprint.':matched?'Reviewed source bytes match a current IFC export receipt; no geometry or scope equivalence inferred.':'External or different IFC source; do not assume common geometry or scope.');
  add('space-review','IFC space review',!space.source?'missing':space.state==='stale'?'stale':space.source.ready&&space.source.pending===0&&space.source.differences===0?'current':'review','Last exported review, bound to programme inputs and exact source hash (not live review decisions). Published-area/count comparison only; review differences and pending scope.',space.source??undefined);
  try{const ir=await buildIssueReport(p);add('architectural-issues','Multidisciplinary issue register',ir.counts['review-required']?'stale':!ir.issues.length?'missing':ir.counts.open||ir.counts['in-progress']||ir.counts.submitted||ir.pendingSources?'review':'current','Local named administrative records, distinct from technical sign-off. Pending source prompts remain open independently of issue closure.',{...ir.counts,pendingSources:ir.pendingSources,untracked:ir.untracked.length,coverage:ir.coverage});}catch(e){add('architectural-issues','Multidisciplinary issue register','blocked','Invalid or unavailable register source.');}
+ try{const dr=await buildDocumentReport(p);const foreign=dr.documents.some(d=>d.state==='foreign'),inactive=dr.documents.some(d=>d.state==='inactive-sector');add('document-coordination','Drawing and specification coordination',foreign||dr.counts['review-required']?'stale':!dr.documents.length?'missing':inactive||dr.unlinked.length||dr.unlinkedIssues.length?'review':'current','Manual references and matching registered file bytes only; no approval or completeness claim. Review actual documents and specialist content.',{documents:dr.documents.length,...dr.counts,unlinkedDocuments:dr.unlinked.length,unlinkedIssues:dr.unlinkedIssues.length});}catch{add('document-coordination','Drawing and specification coordination','blocked','Invalid or unavailable document register scope.');}
  add('coordination','Clash and revision review','review','Run existing IFC clash/revision/BCF workflows against exact source files. No cross-model clearance or issue closure inferred here.');
  add('desktop','Independent file and desktop acceptance','review','Review actual PDF print, DXF/IFC import, render pixels and video playback. Browser/GPU performance, desktop Archicad/Revit exchange and professional review not established by this report.');
  const counts=Object.fromEntries(['current','review','blocked','stale','missing'].map(k=>[k,checks.filter(c=>c.state===k).length]));

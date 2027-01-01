@@ -25,7 +25,10 @@
         "js/project-qa-ui.js",
         "js/space-coordination.js",
         "js/space-coordination-pdf.js",
-        "js/space-coordination-ui.js"
+        "js/space-coordination-ui.js",
+        "js/document-coordination.js",
+        "js/document-coordination-ui.js",
+        "js/document-coordination-pdf.js"
       ],
       "skills": [
         "precision-vector-drawing",
@@ -38,18 +41,20 @@
         "test:native-cad",
         "test:technical",
         "test:project-qa",
-        "test:space-coordination"
+        "test:space-coordination",
+        "test:document-coordination"
       ],
       "requires": [
         "production"
       ],
-      "current": "Metre-based straight-wall editing, hosted doors/windows, grid and endpoint snaps, measurement, undo/save, calibrated raster PDF/image underlays, native planar DXF line/arc/circle/lightweight polyline reference with confirmed units, analytic display, source-frame export, legacy lossy wall import and vertical elevation references. Source-bound authored-space coordination, explicit programme assignments, A3 vector tagged plan/schedules and related revision evidence (024).",
+      "current": "Metre-based straight-wall editing, hosted doors/windows, grid and endpoint snaps, measurement, undo/save, calibrated raster PDF/image underlays, native planar DXF line/arc/circle/lightweight polyline reference with confirmed units, analytic display, source-frame export, legacy lossy wall import and vertical elevation references. Source-bound authored-space coordination, explicit programme assignments, A3 vector tagged plan/schedules and related revision evidence (024). Document and specification register with immutable byte revisions, source-bound references and explicit re-review (026).",
       "boundary": "No true native arc editor, parametric curved walls, DWG/PLN/RVT parser, automatically semantic vector PDF import or construction-grade section.",
       "decision": "Read precision-vector-drawing first. Use immutable source IDs/units/frame, normalized native CAD primitives and separate view samples; preserve loss counts. Never label a raster underlay calibrated without measured reference. Do not invent BIM types, levels or opening hosts. Version saved-project changes and preview edits; keep one-step undo. Verify orientation, dimensions and source transforms before generating 3D or sheets.",
       "acceptance": [
         "Synthetic mm/metre/unitless and mirrored/bulged DXF; preserve source and block false fixed scales.",
         "Known wall/opening dimensions and rollback after invalid edit; save/reload and old-project migration.",
-        "Round-trip independently read native geometry and layers where supported; report unsupported entities."
+        "Round-trip independently read native geometry and layers where supported; report unsupported entities.",
+        "Register exact file revisions, current issue/requirement/material scope and manual locator; test superseded/changed links, full history and actual PDF/CSV evidence without inferring approval."
       ],
       "future": [
         "Editable analytic geometry and native CAD layers; robust intersections, registration, associative dimensions, vector reference sheets and parametric objects."
@@ -99,7 +104,10 @@
         "js/space-coordination-ui.js",
         "js/architectural-issues.js",
         "js/architectural-issues-ui.js",
-        "js/architectural-issues-pdf.js"
+        "js/architectural-issues-pdf.js",
+        "js/document-coordination.js",
+        "js/document-coordination-ui.js",
+        "js/document-coordination-pdf.js"
       ],
       "skills": [
         "precision-vector-drawing",
@@ -116,12 +124,13 @@
         "test:room-data",
         "test:project-qa",
         "test:space-coordination",
-        "test:architectural-issues"
+        "test:architectural-issues",
+        "test:document-coordination"
       ],
       "requires": [
         "production"
       ],
-      "current": "Text/voice parser, specified room dimensions, corridor-based layout, missing-space suggestions, user-approved additions and undo; room labels and model editable. Source-bound authored-space coordination, explicit programme assignments, A3 vector tagged plan/schedules and related revision evidence (024). Source-bound multidisciplinary issue register, named ownership and evidence-bound administrative closure (025).",
+      "current": "Text/voice parser, specified room dimensions, corridor-based layout, missing-space suggestions, user-approved additions and undo; room labels and model editable. Source-bound authored-space coordination, explicit programme assignments, A3 vector tagged plan/schedules and related revision evidence (024). Source-bound multidisciplinary issue register, named ownership and evidence-bound administrative closure (025). Document and specification register with immutable byte revisions, source-bound references and explicit re-review (026).",
       "boundary": "Speech may use browser online service; code-compliant spatial planning, automatic optimal layouts, and handwriting recognition are not established.",
       "decision": "Keep original brief, parsed facts and assumptions distinct. Explicit dimensions override defaults; show ambiguity rather than guessing. Preview generation and accepted suggestions, preserve existing project until approval, validate geometry, room/door connectivity and undo. Request microphone only from explicit action; typed offline fallback and no audio persistence. Label every generated layout a concept; accessibility, occupancy, fire and municipality decisions need professional checks.",
       "acceptance": [
@@ -131,7 +140,8 @@
         "Keep room-type assumptions, source evidence and actual geometry distinct; review drift and do not infer counts or physical adjacency.",
         "Separate source-local reviewed IfcSpace occurrence counts, published net area, source scope and planned assumptions; never infer measured quantities.",
         "Review room-type requirements, owner, evidence, source revision and explicit quantity basis; preserve discipline approval boundaries and print evidence with no model mutation.",
-        "Create explicit source issue, verify actual evidence bytes and separate reviewer, edit source to require renewed review; never imply specialist approval."
+        "Create explicit source issue, verify actual evidence bytes and separate reviewer, edit source to require renewed review; never imply specialist approval.",
+        "Register exact file revisions, current issue/requirement/material scope and manual locator; test superseded/changed links, full history and actual PDF/CSV evidence without inferring approval."
       ],
       "future": [
         "Adjacency graphs, constrained layout alternatives, accessible circulation analysis with qualified review.",
@@ -309,7 +319,10 @@
         "js/project-qa-ui.js",
         "js/architectural-issues.js",
         "js/architectural-issues-ui.js",
-        "js/architectural-issues-pdf.js"
+        "js/architectural-issues-pdf.js",
+        "js/document-coordination.js",
+        "js/document-coordination-ui.js",
+        "js/document-coordination-pdf.js"
       ],
       "skills": [
         "precision-vector-drawing",
@@ -321,12 +334,13 @@
         "test:research",
         "test:room-data",
         "test:project-qa",
-        "test:architectural-issues"
+        "test:architectural-issues",
+        "test:document-coordination"
       ],
       "requires": [
         "production"
       ],
-      "current": "Rule-based schematic lighting, socket/switch/DB locations, wet-room points, schematic sewer trunk/laterals, gullies and manholes, labels, visibility, schedule and DXF layers. Source-bound multidisciplinary issue register, named ownership and evidence-bound administrative closure (025).",
+      "current": "Rule-based schematic lighting, socket/switch/DB locations, wet-room points, schematic sewer trunk/laterals, gullies and manholes, labels, visibility, schedule and DXF layers. Source-bound multidisciplinary issue register, named ownership and evidence-bound administrative closure (025). Document and specification register with immutable byte revisions, source-bound references and explicit re-review (026).",
       "boundary": "No certified electrical installation, circuit sizing, hydraulic model, pipe capacity, engineered fall, underground utility survey or automatic code compliance.",
       "decision": "Preserve system class, point/route source, model unit, elevation and assumptions; keep indicative placement separate from engineering. Distinguish proposed versus verified, fail invalid topology and route not connected, never use inferred terrain as final invert or gradient. Region-specific guidance needs current authorised normative texts, jurisdiction, version and qualified sign-off; no SANS reproduction or fabricated standards. Model visualization and quantity screening only.",
       "acceptance": [
@@ -334,7 +348,8 @@
         "Verify visibility independent of model, 3D and DXF labels/counts, schedule unit and assumption consistency.",
         "Explicit review checkpoint for electrical/drainage specialist and region-specific compliance; no unverified construction issue.",
         "Review room-type requirements, owner, evidence, source revision and explicit quantity basis; preserve discipline approval boundaries and print evidence with no model mutation.",
-        "Create explicit source issue, verify actual evidence bytes and separate reviewer, edit source to require renewed review; never imply specialist approval."
+        "Create explicit source issue, verify actual evidence bytes and separate reviewer, edit source to require renewed review; never imply specialist approval.",
+        "Register exact file revisions, current issue/requirement/material scope and manual locator; test superseded/changed links, full history and actual PDF/CSV evidence without inferring approval."
       ],
       "future": [
         "System graph connectivity, vertical risers and clearance screening; engineer-reviewed electrical/hydraulic design adapters only under new specification."
@@ -505,7 +520,10 @@
         "js/space-coordination-ui.js",
         "js/architectural-issues.js",
         "js/architectural-issues-ui.js",
-        "js/architectural-issues-pdf.js"
+        "js/architectural-issues-pdf.js",
+        "js/document-coordination.js",
+        "js/document-coordination-ui.js",
+        "js/document-coordination-pdf.js"
       ],
       "skills": [
         "openbim-exchange",
@@ -525,13 +543,14 @@
         "test:project-qa",
         "test:bim-spaces",
         "test:space-coordination",
-        "test:architectural-issues"
+        "test:architectural-issues",
+        "test:document-coordination"
       ],
       "requires": [
         "bim-exchange",
         "production"
       ],
-      "current": "Source occurrence/type property sets, classification/material associations and simple published quantity units, visible class/storey counts and formula-safe CSV / sheet summaries. Explicit source-bound rectangular BIM spaces with reviewed IFC occurrence quantities and vector/CSV schedule evidence (023). Source-bound authored-space coordination, explicit programme assignments, A3 vector tagged plan/schedules and related revision evidence (024). Source-bound multidisciplinary issue register, named ownership and evidence-bound administrative closure (025).",
+      "current": "Source occurrence/type property sets, classification/material associations and simple published quantity units, visible class/storey counts and formula-safe CSV / sheet summaries. Explicit source-bound rectangular BIM spaces with reviewed IFC occurrence quantities and vector/CSV schedule evidence (023). Source-bound authored-space coordination, explicit programme assignments, A3 vector tagged plan/schedules and related revision evidence (024). Source-bound multidisciplinary issue register, named ownership and evidence-bound administrative closure (025). Document and specification register with immutable byte revisions, source-bound references and explicit re-review (026).",
       "boundary": "Published values and observed meshes != measured quantities or bill of quantities. Unknown or ambiguous properties never fabricated; preview filters are not physical cuts of quantities.",
       "decision": "Keep raw value, unit, source property/quantity ID, occurrence vs type provenance, coverage and display filter separate. Avoid mixing gross/net, duplicate quantity sets and type sums. Report no quantity rather than using mesh proxy as published; distinguish derived estimates and visible counts. For future IDS, define requirements and schema/version; checking data requirements is separate from geometry and compliance.",
       "acceptance": [
@@ -541,7 +560,8 @@
         "Keep room-type assumptions, source evidence and actual geometry distinct; review drift and do not infer counts or physical adjacency.",
         "Separate source-local reviewed IfcSpace occurrence counts, published net area, source scope and planned assumptions; never infer measured quantities.",
         "Review room-type requirements, owner, evidence, source revision and explicit quantity basis; preserve discipline approval boundaries and print evidence with no model mutation.",
-        "Create explicit source issue, verify actual evidence bytes and separate reviewer, edit source to require renewed review; never imply specialist approval."
+        "Create explicit source issue, verify actual evidence bytes and separate reviewer, edit source to require renewed review; never imply specialist approval.",
+        "Register exact file revisions, current issue/requirement/material scope and manual locator; test superseded/changed links, full history and actual PDF/CSV evidence without inferring approval."
       ],
       "future": [
         "Independent IDS checking, audited derived quantities, schedule comparison and controlled export to professional quantity workflows.",
@@ -577,7 +597,10 @@
         "js/project-qa-ui.js",
         "js/architectural-issues.js",
         "js/architectural-issues-ui.js",
-        "js/architectural-issues-pdf.js"
+        "js/architectural-issues-pdf.js",
+        "js/document-coordination.js",
+        "js/document-coordination-ui.js",
+        "js/document-coordination-pdf.js"
       ],
       "skills": [
         "openbim-exchange",
@@ -588,20 +611,22 @@
         "test:ifc-coordination",
         "test:bim",
         "test:project-qa",
-        "test:architectural-issues"
+        "test:architectural-issues",
+        "test:document-coordination"
       ],
       "requires": [
         "bim-exchange",
         "production"
       ],
-      "current": "Pixel-based PDF/JPG/PNG old/new overlay with manual alignment and change boxes, marker DXF/PNG/PDF/CSV; IFC revision screening by unique related GlobalIds, source fingerprints, bounds/area and supported semantic indicators. Source-bound multidisciplinary issue register, named ownership and evidence-bound administrative closure (025).",
+      "current": "Pixel-based PDF/JPG/PNG old/new overlay with manual alignment and change boxes, marker DXF/PNG/PDF/CSV; IFC revision screening by unique related GlobalIds, source fingerprints, bounds/area and supported semantic indicators. Source-bound multidisciplinary issue register, named ownership and evidence-bound administrative closure (025). Document and specification register with immutable byte revisions, source-bound references and explicit re-review (026).",
       "boundary": "Pixel differences are not semantic changes. Bounds/area and status colors are not exact shape equivalence or confirmed construction changes; absent identity and unknown frames must stay unresolved.",
       "decision": "Archive both source fingerprints/page choice/units/alignment, filters, threshold and review state. Disable stale export after change. Label manual alignment and scale in markers; DXF unitless when not confirmed. Match unique related GUIDs only within confirmed lineage; do not compare positions before shared frame confirmation. Preserve immutable source geometry and independent preview framing; reviewer confirms classifications.",
       "acceptance": [
         "Known added/removed/modified raster fixture plus alignment/noise and unconfirmed scale; count cap and stale-export checks.",
         "IFC unique/duplicate/unrelated identity, changed geometry and placement, mismatched frame, incomplete coverage.",
         "Independently inspect images/PDF/CSV/marker layers and real mesh pick pairing; preserve source files unchanged.",
-        "Create explicit source issue, verify actual evidence bytes and separate reviewer, edit source to require renewed review; never imply specialist approval."
+        "Create explicit source issue, verify actual evidence bytes and separate reviewer, edit source to require renewed review; never imply specialist approval.",
+        "Register exact file revisions, current issue/requirement/material scope and manual locator; test superseded/changed links, full history and actual PDF/CSV evidence without inferring approval."
       ],
       "future": [
         "Independent vector revision matching and richer topology/semantic comparisons, no fuzzy identity auto-match."
@@ -640,7 +665,10 @@
         "js/project-qa-ui.js",
         "js/architectural-issues.js",
         "js/architectural-issues-ui.js",
-        "js/architectural-issues-pdf.js"
+        "js/architectural-issues-pdf.js",
+        "js/document-coordination.js",
+        "js/document-coordination-ui.js",
+        "js/document-coordination-pdf.js"
       ],
       "skills": [
         "openbim-exchange",
@@ -652,21 +680,23 @@
         "test:ifc-coordination",
         "test:ifc-clash",
         "test:project-qa",
-        "test:architectural-issues"
+        "test:architectural-issues",
+        "test:document-coordination"
       ],
       "requires": [
         "bim-exchange",
         "revision-review",
         "production"
       ],
-      "current": "Side-by-side source mesh review, BCF 2.1 issues and viewpoints, native local IFC triangle-surface contact/proximity screening after BVH pruning, pair selection, source-fingerprint backup, detached inbound BCF metadata and explicit relink, PDF issue report. Source-bound multidisciplinary issue register, named ownership and evidence-bound administrative closure (025).",
+      "current": "Side-by-side source mesh review, BCF 2.1 issues and viewpoints, native local IFC triangle-surface contact/proximity screening after BVH pruning, pair selection, source-fingerprint backup, detached inbound BCF metadata and explicit relink, PDF issue report. Source-bound multidisciplinary issue register, named ownership and evidence-bound administrative closure (025). Document and specification register with immutable byte revisions, source-bound references and explicit re-review (026).",
       "boundary": "No solid penetration depth, proven containment, federated multi-model screening, automated intentional-join exclusion, lossless BCF round-trip or regulatory clearance certification. Incomplete run not clear.",
       "decision": "Use actual triangles and recorded class pair/distance, distinguish contact, measured separation, bounds containment unconfirmed and coverage incomplete; broad-phase overlap only candidate, never hard clash proof. Keep thresholds, source frame/hash, unique GUID selection and immutable screenshot/camera tied to issue. Preserve detached BCF topics until explicit relink of actual unique components. Validate ZIP/XML against pinned version, guard archives and export text safely; desktop issue exchange independent.",
       "acceptance": [
         "Exact synthetic triangle separation/contact, containment false-positive case, budget truncation and unrepresented reference coverage.",
         "Issue pair source/hash and camera/selection, backup source rejection, detached import/relink, archive traversal and schema checks.",
         "Local actual framebuffer, PDF footprint/metric labels, source unchanged; independently verify BCF source target and no certification.",
-        "Create explicit source issue, verify actual evidence bytes and separate reviewer, edit source to require renewed review; never imply specialist approval."
+        "Create explicit source issue, verify actual evidence bytes and separate reviewer, edit source to require renewed review; never imply specialist approval.",
+        "Register exact file revisions, current issue/requirement/material scope and manual locator; test superseded/changed links, full history and actual PDF/CSV evidence without inferring approval."
       ],
       "future": [
         "Independent solid-geometry/clearance methods, federation with proven shared frame, professional rules and desktop BCF round-trip."
@@ -720,7 +750,10 @@
         "js/space-coordination-ui.js",
         "js/architectural-issues.js",
         "js/architectural-issues-ui.js",
-        "js/architectural-issues-pdf.js"
+        "js/architectural-issues-pdf.js",
+        "js/document-coordination.js",
+        "js/document-coordination-ui.js",
+        "js/document-coordination-pdf.js"
       ],
       "skills": [
         "precision-vector-drawing",
@@ -739,13 +772,14 @@
         "test:project-qa",
         "test:bim-spaces",
         "test:space-coordination",
-        "test:architectural-issues"
+        "test:architectural-issues",
+        "test:document-coordination"
       ],
       "requires": [
         "cad-authoring",
         "production"
       ],
-      "current": "A1\u2013A4 local multipage PDF, true-scale vector concept plan, raster 3D/IFC NTS snapshots, published schedule coverage/revision/title block, PNG/DXF/GLB and review reports.; depth-aware concept shell elevations, analytic cut-only sections, scale-accurate vector PDF and separate model-metre DXF linework Explicit source-bound rectangular BIM spaces with reviewed IFC occurrence quantities and vector/CSV schedule evidence (023). Source-bound authored-space coordination, explicit programme assignments, A3 vector tagged plan/schedules and related revision evidence (024). Source-bound multidisciplinary issue register, named ownership and evidence-bound administrative closure (025).",
+      "current": "A1\u2013A4 local multipage PDF, true-scale vector concept plan, raster 3D/IFC NTS snapshots, published schedule coverage/revision/title block, PNG/DXF/GLB and review reports.; depth-aware concept shell elevations, analytic cut-only sections, scale-accurate vector PDF and separate model-metre DXF linework Explicit source-bound rectangular BIM spaces with reviewed IFC occurrence quantities and vector/CSV schedule evidence (023). Source-bound authored-space coordination, explicit programme assignments, A3 vector tagged plan/schedules and related revision evidence (024). Source-bound multidisciplinary issue register, named ownership and evidence-bound administrative closure (025). Document and specification register with immutable byte revisions, source-bound references and explicit re-review (026).",
       "boundary": "No construction-grade details, native IFC sections, background projection behind section cuts, perfectly faithful native vector round-trip or unlimited capture; captured raster orthographic views remain NTS.",
       "decision": "Establish drawing purpose, revision, view source and scale status, exact paper dimensions, source geometry versus raster. At 1:100 a 5 m line is 50 mm; independently inspect vector paths, page size, clip and print Actual size. Reject oversize or provisional fixed-scale plan, never resize silently. Keep title blocks editable, counts and units traceable, raster NTS. Validate GLB with independent glTF validator and viewer; materials/units/geometry compare with source.",
       "acceptance": [
@@ -753,7 +787,8 @@
         "Representative sheets rendered/read at full size for legibility, no clipping, source/revision caption and quantity coverage.",
         "Read DXF/GLB independently; export size/device caps and no hidden client location or unsupported claims.",
         "Review room-type requirements, owner, evidence, source revision and explicit quantity basis; preserve discipline approval boundaries and print evidence with no model mutation.",
-        "Create explicit source issue, verify actual evidence bytes and separate reviewer, edit source to require renewed review; never imply specialist approval."
+        "Create explicit source issue, verify actual evidence bytes and separate reviewer, edit source to require renewed review; never imply specialist approval.",
+        "Register exact file revisions, current issue/requirement/material scope and manual locator; test superseded/changed links, full history and actual PDF/CSV evidence without inferring approval."
       ],
       "future": [
         "Vector section/elevation derivation, associativity and sheet templates, checked independent GLB and real printer validation."
@@ -859,7 +894,10 @@
         "js/project-qa-ui.js",
         "js/architectural-issues.js",
         "js/architectural-issues-ui.js",
-        "js/architectural-issues-pdf.js"
+        "js/architectural-issues-pdf.js",
+        "js/document-coordination.js",
+        "js/document-coordination-ui.js",
+        "js/document-coordination-pdf.js"
       ],
       "skills": [
         "precision-vector-drawing",
@@ -874,12 +912,13 @@
         "test:programme",
         "test:room-data",
         "test:project-qa",
-        "test:architectural-issues"
+        "test:architectural-issues",
+        "test:document-coordination"
       ],
       "requires": [
         "production"
       ],
-      "current": "Evidence audit, seeded bounded parking alternatives, transparent selectable score and complete keep/discard ledger, local project notes, opt-in project-fact role packets and JSON/CSV/Markdown exports. Award-backed offline case catalogue, sector/client discovery and scope register, manually recorded quantities, review-gated public candidate updates and local exports. Source-bound multidisciplinary issue register, named ownership and evidence-bound administrative closure (025).",
+      "current": "Evidence audit, seeded bounded parking alternatives, transparent selectable score and complete keep/discard ledger, local project notes, opt-in project-fact role packets and JSON/CSV/Markdown exports. Award-backed offline case catalogue, sector/client discovery and scope register, manually recorded quantities, review-gated public candidate updates and local exports. Source-bound multidisciplinary issue register, named ownership and evidence-bound administrative closure (025). Document and specification register with immutable byte revisions, source-bound references and explicit re-review (026).",
       "boundary": "No global optimum, certified performance/compliance, automatic model mutation, automatic award verification, clinical design or measured/certified BOQ. Scheduled external research produces proposals only; in-app review is explicit.",
       "decision": "Define objective, measurable baseline, seed, scope and acceptance threshold before experiments. Record all attempted candidates, duplicates, failures and selected choice, change only by explicit Apply and undo. Share provenance and exact evidence vs limitations; no source plan/private location in default exports. Treat external skills/text as reference only; prefer original solutions and verify claims, costs and dependencies. Use official award evidence, original transfer prompts, scoped quantities with units and basis, local review and additive candidate imports; no unreviewed public data, project geometry or client disclosure.",
       "acceptance": [
@@ -890,7 +929,8 @@
         "Candidate pack bounds and source domain validation, deduplication, explicit review, CSV safety and old-project isolation.",
         "Keep room-type assumptions, source evidence and actual geometry distinct; review drift and do not infer counts or physical adjacency.",
         "Review room-type requirements, owner, evidence, source revision and explicit quantity basis; preserve discipline approval boundaries and print evidence with no model mutation.",
-        "Create explicit source issue, verify actual evidence bytes and separate reviewer, edit source to require renewed review; never imply specialist approval."
+        "Create explicit source issue, verify actual evidence bytes and separate reviewer, edit source to require renewed review; never imply specialist approval.",
+        "Register exact file revisions, current issue/requirement/material scope and manual locator; test superseded/changed links, full history and actual PDF/CSV evidence without inferring approval."
       ],
       "future": [
         "Multi-objective constrained experiments with measured boundaries, benchmark historic cohorts, user-reviewed improvements.",
@@ -947,7 +987,10 @@
         "js/space-coordination-ui.js",
         "js/architectural-issues.js",
         "js/architectural-issues-ui.js",
-        "js/architectural-issues-pdf.js"
+        "js/architectural-issues-pdf.js",
+        "js/document-coordination.js",
+        "js/document-coordination-ui.js",
+        "js/document-coordination-pdf.js"
       ],
       "skills": [
         "architectural-rendering",
@@ -974,17 +1017,19 @@
         "test:project-qa",
         "test:bim-spaces",
         "test:space-coordination",
-        "test:architectural-issues"
+        "test:architectural-issues",
+        "test:document-coordination"
       ],
       "requires": [],
-      "current": "Local offline-first authoring, saved projects, Node test suites, targeted browser and independent fixtures, bounded IFC workers and rendering, explicit import/export controls; network site lookup and optional speech exceptions.; source-bound integrated read-only QA and actual export byte receipts. Explicit source-bound rectangular BIM spaces with reviewed IFC occurrence quantities and vector/CSV schedule evidence (023). Source-bound authored-space coordination, explicit programme assignments, A3 vector tagged plan/schedules and related revision evidence (024). Source-bound multidisciplinary issue register, named ownership and evidence-bound administrative closure (025).",
+      "current": "Local offline-first authoring, saved projects, Node test suites, targeted browser and independent fixtures, bounded IFC workers and rendering, explicit import/export controls; network site lookup and optional speech exceptions.; source-bound integrated read-only QA and actual export byte receipts. Explicit source-bound rectangular BIM spaces with reviewed IFC occurrence quantities and vector/CSV schedule evidence (023). Source-bound authored-space coordination, explicit programme assignments, A3 vector tagged plan/schedules and related revision evidence (024). Source-bound multidisciplinary issue register, named ownership and evidence-bound administrative closure (025). Document and specification register with immutable byte revisions, source-bound references and explicit re-review (026).",
       "boundary": "No universal browser/device performance guarantee, accessibility certification, comprehensive security audit, cloud sync/auth or production-grade statutory compliance.",
       "decision": "Use Spec Kit and test-first incremental development, update belt for new module. Inspect AGENTS and repository branch; preserve working features. Threat-model untrusted files/archives/provenance, type/size/schema limits, cancellation, sanitize transport/CSV/XML, no external processing without explicit approval/rights. Validate save/migration and rollback, use version-pinned dependency review (license, supply chain, transitive cost, performance). Measure tested device targets and p50/p95; keyboard operability, focus, contrast/non-color cues, status messages and usable small screens. Document independent or browser gates not run; no main merge or live deploy without approval.",
       "acceptance": [
         "Regression suites plus targeted actual browser/independent tool checks on representative synthetic fixtures; verify feature claims.",
         "Limits and cancellation, malformed ZIP/PDF/IFC/JSON, lost GPU context, repeated open/close and offline mode.",
         "Keyboard/mouse and mobile flows, accessible focus/status, privacy/rights and safe export, dependency/license audit; no new spend.",
-        "Create explicit source issue, verify actual evidence bytes and separate reviewer, edit source to require renewed review; never imply specialist approval."
+        "Create explicit source issue, verify actual evidence bytes and separate reviewer, edit source to require renewed review; never imply specialist approval.",
+        "Register exact file revisions, current issue/requirement/material scope and manual locator; test superseded/changed links, full history and actual PDF/CSV evidence without inferring approval."
       ],
       "future": [
         "Automate representative-device performance, WCAG review, security/threat-model checks, reproducible releases and controlled desktop acceptance."
@@ -2019,6 +2064,40 @@
         "archIssueCSV",
         "archIssueJSON",
         "archIssueReset"
+      ]
+    },
+    {
+      "id": "document-coordination",
+      "title": "Drawing, specification and specialist document revision coordination",
+      "lanes": [
+        "cad-authoring",
+        "concept-planning",
+        "building-services",
+        "bim-intelligence",
+        "revision-review",
+        "coordination",
+        "documentation",
+        "research",
+        "production"
+      ],
+      "controls": [
+        "btnDocumentCoordOpen",
+        "btnDocumentCoordClose",
+        "documentKind",
+        "documentDiscipline",
+        "documentAdd",
+        "documentRevDocument",
+        "documentRevAdd",
+        "documentLinkDocument",
+        "documentLinkTarget",
+        "documentLinkAdd",
+        "documentReviewLink",
+        "documentReviewAction",
+        "documentReviewApply",
+        "documentPDF",
+        "documentCSV",
+        "documentJSON",
+        "documentReset"
       ]
     }
   ]

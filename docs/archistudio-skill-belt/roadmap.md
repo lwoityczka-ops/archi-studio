@@ -15,3 +15,5 @@ The comprehensive belt is available now; runtime investment should remain measur
 Prioritise cross-lane foundations A and B while using the new belt **as a whole**; any feature request selects the necessary lanes and shared production review. Roadmap entries are proposals, not completed or unconditionally approved features.
 
 Milestone 025: multidisciplinary issue management now routes through concept planning, services, BIM intelligence, revision, coordination, documentation, research and production. Keep actual source revisions and named administrative evidence separate from verified professional decisions. See docs/architectural-issue-management-validation.md.
+
+Milestone 026: exact local drawing, specification, material schedule and specialist deliverable revisions plus explicit manual locator references to real project source scopes. Routes include CAD, concept, services, BIM intelligence, revision, coordination, documentation, research and production. Retain old revision hashes and prior links, flag changed/superseded sources, never imply construction approval. See docs/document-coordination-validation.md.

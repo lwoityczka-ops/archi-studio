@@ -1,3 +1,5 @@
+import {blankDocuments,validateDocuments} from './document-coordination.js';
+import {initDocumentCoordination} from './document-coordination-ui.js';
 import {blankIssues,validateIssueRegister} from './architectural-issues.js';
 import {initArchitecturalIssues} from './architectural-issues-ui.js';
 import {blankCoordination,validateCoordination} from './space-coordination.js';
@@ -74,6 +76,7 @@ const state = {
   research: { run: null, notes: [] }, // local experiment ledger + shared decisions; saved with the project
   roomDataSheets: blankRoomData(), // saved programme-bound requirements, independent of model
   architecturalIssues: blankIssues(),
+  documentCoordination: blankDocuments(),
   spaceCoordination: blankCoordination(), // explicit programme/space coordination and one comparison baseline
   bimSpaces: blankSpaces(), // explicit, source-bound semantic space occurrences
   roomProgramme: blankProgramme(), // explicit planning assumptions, independent of geometry
@@ -633,7 +636,7 @@ canvas.addEventListener('dblclick', e => {
 
 /* ================= KEYBOARD ================= */
 addEventListener('keydown', e => {
-  if (document.getElementById('projectQADlg').open||document.getElementById('bimSpaceDlg').open||document.getElementById('spaceCoordDlg').open||document.getElementById('archIssuesDlg').open) return;
+  if (document.getElementById('projectQADlg').open||document.getElementById('bimSpaceDlg').open||document.getElementById('spaceCoordDlg').open||document.getElementById('archIssuesDlg').open||document.getElementById('documentCoordDlg').open) return;
   if (document.getElementById('precedentDlg').open) return;
   if (document.getElementById('programmeDlg').open) return;
   if (document.getElementById('spaceReconDlg').open) return;
@@ -918,6 +921,7 @@ document.getElementById('fileLoad').addEventListener('change', async e => {
     if(d.bimSpaces!=null)d.bimSpaces=validateSavedSpaces(d.bimSpaces);
     if(d.spaceCoordination!=null)d.spaceCoordination=validateCoordination(d.spaceCoordination);
     if(d.architecturalIssues!=null)d.architecturalIssues=validateIssueRegister(d.architecturalIssues);
+    if(d.documentCoordination!=null)d.documentCoordination=validateDocuments(d.documentCoordination);
   }catch(err){toast('Project not loaded: '+err.message);e.target.value='';return;}
   // A project load is a new undo boundary: do not mix local IDs between lineages.
   undoStack.length=0;
@@ -941,6 +945,7 @@ document.getElementById('fileLoad').addEventListener('change', async e => {
   state.bimSpaces=d.bimSpaces??blankSpaces();bimSpaceUI.reset();
   state.spaceCoordination=d.spaceCoordination??blankCoordination();spaceCoordUI.reset();
   state.architecturalIssues=d.architecturalIssues??blankIssues();archIssueUI.reset();
+  state.documentCoordination=d.documentCoordination??blankDocuments();documentCoordUI.reset();
   if (!$('programmeSketchNotice').hidden) $('roomSchedule').value=$('roomSchedule').defaultValue;
   $('programmeSketchNotice').hidden=true;
   state.clientBrief=normalizeBrief(d.clientBrief); // old or different projects never inherit another client's answers
@@ -2161,7 +2166,8 @@ const cinematicUI=initCinematic({getProject:()=>state,getScene:()=>state.visualS
 const visualSceneUI=initVisualScene({getProject:()=>state,getScene:()=>state.visualScene,setScene:v=>{state.visualScene=v;},downloadBlob,beginQAReceipt});
 const roomDataUI=initRoomDataSheets({getData:()=>state.roomDataSheets,setData:d=>{state.roomDataSheets=d;},getProgramme:()=>state.roomProgramme,getBrief:()=>state.clientBrief,getProjectName:()=>state.projectName,downloadText,downloadBlob});
 const spaceReconciliation=initSpaceReconciliation({getProgramme:()=>state.roomProgramme,getBrief:()=>state.clientBrief,downloadText,beginQAReceipt});
-const archIssueUI=initArchitecturalIssues({getProject:()=>state,downloadBlob,downloadText,beginQAReceipt});
+const documentCoordUI=initDocumentCoordination({getProject:()=>state,downloadBlob,downloadText,beginQAReceipt});
+const archIssueUI=initArchitecturalIssues({getProject:()=>state,downloadBlob,downloadText,beginQAReceipt,openDocumentCoordination:id=>documentCoordUI.openForIssue(id)});
 const spaceCoordUI=initSpaceCoordination({getProject:()=>state,downloadBlob,downloadText,beginQAReceipt});
 const bimSpaceUI=initBIMSpaces({getProject:()=>state,downloadBlob,downloadText,beginQAReceipt});
 const projectQA=initProjectQA({getProject:()=>state,getSheets:()=>sheetDesigner.qaSnapshot(),registry:qaRegistry,downloadText});

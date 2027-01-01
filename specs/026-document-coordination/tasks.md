@@ -1,0 +1,5 @@
+- [x] Red tests, bounded document/link state and source binding
+- [x] Local UI, persistence, issue cross-reference, PDF/CSV/JSON and QA
+- [x] Independent synthetic example and 28 regression suites
+- [x] Attempt real-browser acceptance and record absent Chromium executable
+- [ ] Desktop browser/GPU, mobile interaction, saved project/print and native BIM exchange acceptance (deferred; not passed)

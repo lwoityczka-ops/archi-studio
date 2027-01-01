@@ -184,6 +184,7 @@
       <button id="btnProgrammeOpen" title="Prepare a traceable space schedule and conceptual relationship diagrams">Room Programme &amp; Adjacency</button>
       <button id="btnSpaceReconOpen" title="Compare reviewed room programme with published IFC space quantities">BIM Space Reconciliation</button>
       <button id="btnArchIssuesOpen">Architectural Issues</button>
+      <button id="btnDocumentCoordOpen">Drawing &amp; Specification Register</button>
       <button id="btnSpaceCoordOpen" title="Link authored spaces, room programme, drawing tags and revision evidence">Space &amp; Drawing Coordination</button>
       <button id="btnQAOpen" title="Review cross-discipline sources, missing checks and export receipts">Project Quality Assurance</button>
       <button id="btnRoomDataOpen" title="Record room-type multidisciplinary requirements and export data sheets">Room Data Sheets</button>
@@ -869,6 +870,60 @@ Passage: 1.5 x 10</textarea>
     </details>
     <footer class="precedent-footer"><div class="precedent-export"><strong>Room data sheet exports</strong><button id="btnRoomDataCSV" type="button">Requirements .csv</button><button id="btnRoomDataJSON" type="button">Full evidence .json</button><button id="btnRoomDataPDF" type="button">A4 review sheet .pdf</button></div><p class="precedent-meta">Record each form before switching. Project → Save retains sheets, snapshots and recorded decisions. Export only intended project information; PDF uses local Latin glyphs and full text remains in JSON/CSV. Not for construction or professional certification.</p></footer>
   </div>
+</dialog>
+
+<dialog id="documentCoordDlg" class="precedent-dialog programme-dialog qa-dialog" aria-labelledby="documentCoordTitle">
+  <header class="precedent-header"><div><h2 id="documentCoordTitle">Drawing &amp; specification coordination</h2><p>Register actual file revisions, then link a sheet, detail, clause or schedule row to a project source.</p></div><button id="btnDocumentCoordClose" type="button">Close</button></header>
+  <p id="documentCoordScope" class="precedent-meta"></p><p id="documentCoordMessage" role="status" aria-live="polite"></p>
+  <div id="documentCoordMetrics" class="precedent-metrics"></div>
+  <h3>Register a document</h3>
+  <form id="documentAddForm" class="programme-grid">
+    <label class="precedent-field"><span>Document number</span><input id="documentCode" maxlength="48" required placeholder="A-101"></label>
+    <label class="precedent-field"><span>Title</span><input id="documentTitle" maxlength="180" required></label>
+    <label class="precedent-field"><span>Document type</span><select id="documentKind"></select></label>
+    <label class="precedent-field"><span>Discipline</span><select id="documentDiscipline"></select></label>
+    <label class="precedent-field"><span>Responsible owner</span><input id="documentOwner" maxlength="100" required></label>
+    <label class="precedent-field"><span>Revision code</span><input id="documentRevision" maxlength="48" required placeholder="P01"></label>
+    <label class="precedent-field"><span>Recorded by</span><input id="documentActor" maxlength="100" required></label>
+    <label class="precedent-field"><span>Purpose / revision note</span><input id="documentNote" maxlength="600" required></label>
+    <label class="precedent-field"><span>Actual file (up to 32 MiB, hashed locally)</span><input id="documentFile" type="file" required></label>
+    <button id="documentAdd" type="submit" disabled>Register document</button>
+  </form>
+  <h3>Register a new revision</h3>
+  <form id="documentRevForm" class="programme-grid">
+    <label class="precedent-field"><span>Document</span><select id="documentRevDocument" required></select></label>
+    <label class="precedent-field"><span>New revision code</span><input id="documentRevCode" maxlength="48" required></label>
+    <label class="precedent-field"><span>Recorded by</span><input id="documentRevActor" maxlength="100" required></label>
+    <label class="precedent-field"><span>Revision reason</span><input id="documentRevNote" maxlength="600" required></label>
+    <label class="precedent-field"><span>New revision file</span><input id="documentRevFile" type="file" required></label>
+    <button id="documentRevAdd" type="submit" disabled>Record revision</button>
+  </form>
+  <h3>Link a current document to design information</h3>
+  <form id="documentLinkForm" class="programme-grid">
+    <label class="precedent-field"><span>Document</span><select id="documentLinkDocument" required></select></label>
+    <label class="precedent-field"><span>Find a source</span><input id="documentTargetQuery" type="search" maxlength="120" placeholder="Issue, room, requirement, materials"></label>
+    <label class="precedent-field"><span>Current project source</span><select id="documentLinkTarget" required></select></label>
+    <label class="precedent-field"><span>Sheet / detail / clause / row reference</span><input id="documentLinkLocator" maxlength="240" required></label>
+    <label class="precedent-field"><span>Named reviewer</span><input id="documentLinkActor" maxlength="100" required></label>
+    <label class="precedent-field"><span>Link scope / note</span><input id="documentLinkNote" maxlength="600" required></label>
+    <label class="precedent-field"><span>Reselect exact latest registered file</span><input id="documentLinkFile" type="file" required></label>
+    <button id="documentLinkAdd" type="submit" disabled>Record evidence link</button>
+  </form>
+  <h3>Review or retire a link</h3>
+  <form id="documentReviewForm" class="programme-grid">
+    <label class="precedent-field"><span>Link</span><select id="documentReviewLink" required></select></label>
+    <label class="precedent-field"><span>Action</span><select id="documentReviewAction"><option value="review">Re-review current revision and source</option><option value="retire">Retire relationship (retain history)</option></select></label>
+    <label class="precedent-field"><span>Named actor</span><input id="documentReviewActor" maxlength="100" required></label>
+    <label class="precedent-field"><span>Reason / evidence note</span><input id="documentReviewNote" maxlength="600" required></label>
+    <label id="documentReviewLocatorRow" class="precedent-field"><span>Current sheet / detail / clause / row reference</span><input id="documentReviewLocator" maxlength="240"></label>
+    <label id="documentReviewFileRow" class="precedent-field"><span>Reselect exact latest registered file</span><input id="documentReviewFile" type="file"></label>
+    <button id="documentReviewApply" type="submit" disabled>Record action</button>
+  </form>
+  <p id="documentReviewHint" class="precedent-meta"></p>
+  <div class="precedent-section-toolbar"><button id="documentPDF" type="button" disabled>Register PDF</button><button id="documentCSV" type="button" disabled>Register CSV</button><button id="documentJSON" type="button" disabled>Full JSON &amp; revision history</button><button id="documentReset" type="button" disabled>Clear foreign register</button></div>
+  <h3>Documents</h3><div id="documentCards" class="qa-grid"></div>
+  <h3>Reference links</h3><div id="documentLinks" class="qa-grid"></div>
+  <details><summary>Active issues without a current document link</summary><ul id="documentUnlinkedIssues"></ul></details>
 </dialog>
 
 <dialog id="archIssuesDlg" class="precedent-dialog programme-dialog qa-dialog" aria-labelledby="archIssuesTitle">

@@ -97,14 +97,14 @@ export function issueSources(p){
  return {sector,lineage,coverage,shell,roomBindings,candidates};
 }
 async function digest(data){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),x=>x.toString(16).padStart(2,'0')).join('');}
-async function fingerprint(s,c){return digest(new TextEncoder().encode(JSON.stringify([s.lineage,s.sector,c.key,c.binding,c.roomId?s.roomBindings[c.roomId]:null,['occurrence','revision'].includes(c.kind)?s.shell:null])));}
-async function bind(s,c){return source({key:c.key,kind:c.kind,title:c.title,sha256:await fingerprint(s,c)});}
+export async function fingerprintIssueSource(s,c){return digest(new TextEncoder().encode(JSON.stringify([s.lineage,s.sector,c.key,c.binding,c.roomId?s.roomBindings[c.roomId]:null,['occurrence','revision'].includes(c.kind)?s.shell:null])));}
+async function bind(s,c){return source({key:c.key,kind:c.kind,title:c.title,sha256:await fingerprintIssueSource(s,c)});}
 async function sourceState(s,reg,i){
  if(reg.lineage!==s.lineage)return 'foreign';
  if(i.sector!==s.sector)return 'inactive-sector';
  const c=s.candidates.find(c=>c.key===i.source.key);
  if(!c)return i.source.kind==='occurrence'&&['stale','blocked'].includes(s.coverage.occurrence)||i.source.kind==='revision'&&s.coverage.revision!=='current'?'unavailable':'missing';
- return await fingerprint(s,c)===i.source.sha256?'current':'changed';
+ return await fingerprintIssueSource(s,c)===i.source.sha256?'current':'changed';
 }
 function append(i,action,actor,note,now,ev=null){if(i.history.length>=ISSUE_LIMITS.history)throw Error('Issue history limit reached; retain this record and create a separately scoped follow-up issue.');i.history.push({action,at:now.toISOString(),actor,note,status:i.status,owner:i.owner,source:{...i.source},evidence:ev});}
 export async function hashIssueEvidence(blob,name){
