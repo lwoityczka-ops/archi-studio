@@ -49,3 +49,6 @@ Run Spec Kit (specify → plan → tasks → implement). Check the active spec, 
 | File inventory counted as reconstruction | publish only actually supported geometry/data and omissions |
 
 Use `archicad-revit-workflow` for desktop exchange, `openbim-exchange` for IFC semantics, and `architectural-rendering` for render pipeline matters. This is an original engineering reference; commercial book text is not embedded.
+
+## 021 runtime application
+`js/technical-drawings.js` derives model-axis elevations and exact cut-only sections from the existing concept shell; `js/sheet-pdf.js` produces measured vector sheets and `technicalDXF` exports view-coordinate model-metre lines. Verify via `npm run test:technical`, independent raw GLB/PDF/DXF readback as documented in docs/technical-drawing-validation.md, and real desktop acceptance. Do not generalise concept-shell boxes to arbitrary native BIM geometry or claim fully associative annotation.

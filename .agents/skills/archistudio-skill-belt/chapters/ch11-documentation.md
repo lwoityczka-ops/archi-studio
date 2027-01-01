@@ -46,3 +46,6 @@ The new textured shell GLB is separate from Classic GLB and vector/BIM documents
 
 ## Milestone 019 — scene presentation
 Detached visual-scene GLB explicitly separates source shell and staged objects; no dimensions, semantic room or furniture takeoff, site survey or construction material changes. Record source hash, camera, mood and offline runner settings; review actual output and image bounds. Classic and textured shell exports remain separate.
+
+## Milestone 021 — actual vector elevation/section sheets
+Capture source-bound model-axis elevations and axis-coordinate cut-only sections from the same concept shell used by 3D. Preserve physical mm paper scales and explicit datum, overall dimensions, differentiated stroke weights, clipped cut hatch and traceable section references. Guard stale/mixed capture sources and provisional units; avoid automatic scale changes. Separate model-metre DXF is view-coordinate linework only. Use `npm run test:technical` and independent PDF/DXF/GLB readback per docs/technical-drawing-validation.md. No behind-plane projection, detailed associative annotation, native IFC or construction issuance.

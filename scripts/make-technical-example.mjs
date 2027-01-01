@@ -1,0 +1,17 @@
+import {readFile,mkdir,writeFile} from 'node:fs/promises';
+import {resolve} from 'node:path';
+import {createRequire} from 'node:module';
+import {captureTechnical,technicalBinding,technicalDXF} from '../js/technical-drawings.js';
+import {snapshotPlan} from '../js/sheet-model.js';
+import {buildSheetDocument,prepareSheets} from '../js/sheet-pdf.js';
+const p=JSON.parse(await readFile(process.argv[2],'utf8')),dir=resolve(process.argv[3]);await mkdir(dir,{recursive:true});
+const technical=['minY','maxY','minX','maxX'].map(direction=>captureTechnical(p,{kind:'elevation',direction}));
+technical.push(captureTechnical(p,{kind:'section',direction:'maxX',cut:1.3}),captureTechnical(p,{kind:'section',direction:'minY',cut:3.55}));
+const config={format:'A3',orientation:'landscape',template:'review',planScale:'50',project:'Garden Pavilion | Technical review',subtitle:'Original fictional model - source-bound concept documentation',drawing:'AS-021',revision:'P01',author:'ArchiStudio',date:'2027-01-01',status:'Concept / not for construction',revisionLog:'P01 | 2027-01-01 | Model-derived orthographic views and exact cut-only sections.'};
+const assets={plan:snapshotPlan(p),planBinding:technicalBinding(p),technical,views:[],schedule:null};
+const {jsPDF}=createRequire(import.meta.url)('../lib/jspdf/jspdf.umd.min.js');
+const {doc,pages}=await buildSheetDocument(jsPDF,config,assets);
+await writeFile(resolve(dir,'ArchiStudio-Pavilion-Technical-A3.pdf'),Buffer.from(doc.output('arraybuffer')));
+for(const [i,d] of technical.entries())await writeFile(resolve(dir,('0'+(i+1)).slice(-2)+'-'+d.title.replace(/[^a-zA-Z0-9_-]/g,'_')+'.dxf'),technicalDXF(d));
+const layout=prepareSheets(config,assets);await writeFile(resolve(dir,'technical-geometry.json'),JSON.stringify({config,technical,pages:layout.pages.map(x=>({kind:x.kind,title:x.title,placement:x.placement,box:x.box}))},null,2));
+console.log(pages+' real vector PDF pages; '+technical.length+' DXF drawings');

@@ -48,3 +48,6 @@ Bound source snapshot and scene counts, validate source on edit/export, preserve
 
 ## Milestone 020 — cinematic gates
 Keep saved sequence bound to the entire normalized visual scene, explicit stale replacement, no source edits or upload. Verify pure path/cut/budget logic, actual GLB source buffers, local renderer and encoded frame count. Browser UX and representative hardware remain desktop gates.
+
+## Milestone 021 — technical drawing gates
+Run focused geometry, scale, cross-reference and stale-source tests, all npm suites, independent GLB/PDF/DXF measurement and visual sheet review. Check actual exported line weights, metres, hatch containment and print at 100%. Record browser/device status separately; Chromium missing in this environment. Keep session-only captures and unsupported construction, IFC sections and associative dimension scope visible. Do not release merely because the synthetic fixture passed.

@@ -564,3 +564,5 @@ button:disabled { opacity: .55; cursor: wait; }
 .cinematic-list-row strong,.cinematic-list-row p{overflow-wrap:anywhere}
 .cinematic-clip-actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
 @media(max-width:760px){.cinematic-list-row{grid-template-columns:minmax(0,1fr)}.cinematic-clip-actions{justify-content:flex-start}}
+
+.technical-item{flex-wrap:wrap}.technical-preview{display:block;width:min(100%,440px);height:auto;border:1px solid var(--line);border-radius:4px;background:white}.technical-item .sheet-item-info{min-width:0;flex:1 1 160px}.sheet-fields [hidden]{display:none!important}

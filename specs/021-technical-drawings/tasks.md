@@ -1,0 +1,5 @@
+- [x] Red tests and geometry/provenance core
+- [x] Sheet composer, controls and linework exchange
+- [x] Independent synthetic PDF/DXF acceptance, visual inspection
+- [x] Full regression, evidence and documentation
+- [ ] Desktop real-browser acceptance (attempt blocked: missing Chromium binary); retain isolated release branch.

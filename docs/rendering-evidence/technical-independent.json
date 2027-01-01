@@ -1,0 +1,86 @@
+{
+  "format": "archistudio-technical-evidence",
+  "version": 1,
+  "sourceGLBSHA256": "92d3eed21f1e5777e75ad18801d4255108f1d4734e3d1eebca94ee115c654b37",
+  "pdfSHA256": "128c0bb1e57ca5ff35433724bae1f6db34ddc3aa1953ddfa4ca224c5b0bdfb91",
+  "sourcePrisms": 35,
+  "pages": 8,
+  "paperMm": [
+    420,
+    297
+  ],
+  "scale": 50,
+  "rasterImages": 0,
+  "sourceOracle": "Raw transformed GLB position buffers, axis-aligned synthetic box cells; compare independently all open cells",
+  "drawings": [
+    {
+      "title": "Elevation - min Y",
+      "oracleCells": 391,
+      "dxfEntities": 34,
+      "dxfSHA256": "a675f54d9614287c8febe8110e49f1177f5dd6dafc87e1441ff164a8e8203a77",
+      "exactPdfStrokes": 34,
+      "printedWidthMm": 280,
+      "verifiedHatchLines": 0,
+      "dxfAuditErrors": 0,
+      "dxfAuditFixes": 0
+    },
+    {
+      "title": "Elevation - max Y",
+      "oracleCells": 391,
+      "dxfEntities": 16,
+      "dxfSHA256": "737f84489cb40ffdf006eedc959f6ad922aafe7a519a1a0b8876fed68d8762fe",
+      "exactPdfStrokes": 16,
+      "printedWidthMm": 280,
+      "verifiedHatchLines": 0,
+      "dxfAuditErrors": 0,
+      "dxfAuditFixes": 0
+    },
+    {
+      "title": "Elevation - min X",
+      "oracleCells": 323,
+      "dxfEntities": 24,
+      "dxfSHA256": "f9ae1289b3f97a86534bd8f42bc604283e5e717cad34f02726fe423da50efc2a",
+      "exactPdfStrokes": 24,
+      "printedWidthMm": 228.0,
+      "verifiedHatchLines": 0,
+      "dxfAuditErrors": 0,
+      "dxfAuditFixes": 0
+    },
+    {
+      "title": "Elevation - max X",
+      "oracleCells": 323,
+      "dxfEntities": 24,
+      "dxfSHA256": "51d1621d11a39630ab06a2cd7503c829d866f2139e984406e563d2a1341409da",
+      "exactPdfStrokes": 24,
+      "printedWidthMm": 228.0,
+      "verifiedHatchLines": 0,
+      "dxfAuditErrors": 0,
+      "dxfAuditFixes": 0
+    },
+    {
+      "title": "Section - X = 1.3 m",
+      "oracleCells": 35,
+      "dxfEntities": 16,
+      "dxfSHA256": "b60d54fce03e921bae90b38cac8dba8491cb4aebc5ae10f2c657e8e95eab950a",
+      "exactPdfStrokes": 16,
+      "printedWidthMm": 228.0,
+      "verifiedHatchLines": 246,
+      "dxfAuditErrors": 0,
+      "dxfAuditFixes": 0
+    },
+    {
+      "title": "Section - Y = 3.55 m",
+      "oracleCells": 63,
+      "dxfEntities": 24,
+      "dxfSHA256": "05318c85297764eb22be10afba11e0f5b237da64f93f47fb6de06307ccd6eef0",
+      "exactPdfStrokes": 24,
+      "printedWidthMm": 280,
+      "verifiedHatchLines": 297,
+      "dxfAuditErrors": 0,
+      "dxfAuditFixes": 0
+    }
+  ],
+  "sourceFingerprintMatched": true,
+  "sectionReferencesVerified": true,
+  "limitations": "Analytic cut-only section and graphic elevation, concept shell, no native IFC sectioning or construction certification."
+}

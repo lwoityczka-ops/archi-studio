@@ -493,7 +493,7 @@
         <label>Paper<select id="sheetFormat"><option>A1</option><option>A2</option><option selected>A3</option><option>A4</option></select></label>
         <label>Orientation<select id="sheetOrientation"><option value="landscape">Landscape</option><option value="portrait">Portrait</option></select></label>
         <label>Layout<select id="sheetTemplate"><option value="client">Client presentation</option><option value="portfolio">Portfolio gallery</option><option value="review">Design review</option></select></label>
-        <label>Plan scale<select id="sheetPlanScale"><option value="fit">Fit (NTS)</option><option value="50">1:50</option><option value="100">1:100</option><option value="200">1:200</option></select></label>
+        <label>Vector scale<select id="sheetPlanScale"><option value="fit">Fit (NTS)</option><option value="50">1:50</option><option value="100">1:100</option><option value="200">1:200</option></select></label>
       </div>
       <h3>Title block</h3>
       <div class="sheet-fields">
@@ -511,7 +511,16 @@
       <h3>Sheet content</h3>
       <div class="sheet-capture-actions"><button id="btnSheetAddPlan">Capture editable plan</button><button id="btnSheetClear">Clear all content</button></div>
       <p class="sheet-note">Add IFC views and schedules from the IFC viewer, or capture a framed 3D view from Export. All images are NTS. Captures stay fixed until replaced or removed.</p>
-      <div id="sheetPlanCard"></div><div id="sheetViews"></div><div id="sheetScheduleCard"></div>
+      <div id="sheetPlanCard"></div>
+      <h3>Model-derived technical drawings</h3>
+      <div class="sheet-fields">
+        <label>Drawing type<select id="sheetTechKind"><option value="elevation">Visible elevation</option><option value="section">Cut-only section</option></select></label>
+        <label>Viewing direction<select id="sheetTechDirection"><option value="minY">From min Y (+Y)</option><option value="maxY">From max Y (-Y)</option><option value="minX">From min X (+X)</option><option value="maxX">From max X (-X)</option></select></label>
+        <label id="sheetTechCutLabel" hidden>Cut coordinate (model metres)<input id="sheetTechCut" type="number" step="any"></label>
+      </div>
+      <p id="sheetTechHint" class="sheet-note">Model axes, not compass directions. Elevations show visible shell surfaces; sections show only intersected solids. Geometry is concept-level.</p>
+      <div class="sheet-capture-actions"><button id="btnSheetAddTechnical">Capture technical view</button><button id="btnSheetAllElevations">Capture four elevations</button></div>
+      <div id="sheetTechnicalCards"></div><div id="sheetViews"></div><div id="sheetScheduleCard"></div>
       <h3>PDF pages</h3><div id="sheetPageCount" role="status" aria-live="polite"></div><ol id="sheetManifest"></ol>
     </section>
   </div>

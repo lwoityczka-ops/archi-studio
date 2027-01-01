@@ -19,7 +19,8 @@
         "js/importers.js",
         "js/exporters.js",
         "js/layoutgen.js",
-        "js/native-cad.js"
+        "js/native-cad.js",
+        "js/technical-drawings.js"
       ],
       "skills": [
         "precision-vector-drawing",
@@ -29,7 +30,8 @@
         "test:bim",
         "test:sheets",
         "test:precision-skill",
-        "test:native-cad"
+        "test:native-cad",
+        "test:technical"
       ],
       "requires": [
         "production"
@@ -611,7 +613,11 @@
         "glb export",
         "dxf export",
         "pdf report",
-        "advanced vector drawing and technical documentation"
+        "advanced vector drawing and technical documentation",
+        "technical drawing",
+        "elevations section vector",
+        "model derived elevation",
+        "cut only section"
       ],
       "files": [
         "js/sheet-model.js",
@@ -626,7 +632,8 @@
         "js/room-data-pdf.js",
         "js/room-data-ui.js",
         "js/textured-glb.js",
-        "js/visual-scene-export.js"
+        "js/visual-scene-export.js",
+        "js/technical-drawings.js"
       ],
       "skills": [
         "precision-vector-drawing",
@@ -640,14 +647,15 @@
         "test:bim",
         "test:precision-skill",
         "test:room-data",
-        "test:cinematic"
+        "test:cinematic",
+        "test:technical"
       ],
       "requires": [
         "cad-authoring",
         "production"
       ],
-      "current": "A1–A4 local multipage PDF, true-scale vector concept plan, raster 3D/IFC NTS snapshots, published schedule coverage/revision/title block, PNG/DXF/GLB and review reports.",
-      "boundary": "No real cut-derived construction elevations or sections, perfectly faithful native vector round-trip or unlimited capture; captured raster orthographic views remain NTS.",
+      "current": "A1–A4 local multipage PDF, true-scale vector concept plan, raster 3D/IFC NTS snapshots, published schedule coverage/revision/title block, PNG/DXF/GLB and review reports.; depth-aware concept shell elevations, analytic cut-only sections, scale-accurate vector PDF and separate model-metre DXF linework",
+      "boundary": "No construction-grade details, native IFC sections, background projection behind section cuts, perfectly faithful native vector round-trip or unlimited capture; captured raster orthographic views remain NTS.",
       "decision": "Establish drawing purpose, revision, view source and scale status, exact paper dimensions, source geometry versus raster. At 1:100 a 5 m line is 50 mm; independently inspect vector paths, page size, clip and print Actual size. Reject oversize or provisional fixed-scale plan, never resize silently. Keep title blocks editable, counts and units traceable, raster NTS. Validate GLB with independent glTF validator and viewer; materials/units/geometry compare with source.",
       "acceptance": [
         "Actual PDF MediaBox, physical length, hosted opening gaps, fixed-scale block and Fit NTS.",
@@ -845,7 +853,8 @@
         "test:precision-skill",
         "test:textured-glb",
         "test:visual-scene",
-        "test:cinematic"
+        "test:cinematic",
+        "test:technical"
       ],
       "requires": [],
       "current": "Local offline-first authoring, saved projects, Node test suites, targeted browser and independent fixtures, bounded IFC workers and rendering, explicit import/export controls; network site lookup and optional speech exceptions.",
@@ -1764,6 +1773,20 @@
         "btnCinematicCreate",
         "btnCinematicClear",
         "btnCinematicExport"
+      ]
+    },
+    {
+      "id": "technical-drawings",
+      "title": "Model-derived vector elevations and cut-only sections",
+      "lanes": [
+        "cad-authoring",
+        "documentation"
+      ],
+      "controls": [
+        "sheetTechKind",
+        "sheetTechDirection",
+        "btnSheetAddTechnical",
+        "btnSheetAllElevations"
       ]
     }
   ]

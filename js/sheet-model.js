@@ -5,7 +5,7 @@ export const SHEET_TEMPLATES=Object.freeze({client:'Client presentation',portfol
 const finite=Number.isFinite;
 export const tidy=(x,max=120)=>String(x??'').replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim().slice(0,max);
 // Standard PDF Helvetica is used: ensure bounded, predictable WinAnsi-compatible text.
-export const pdfText=(x,max=160)=>tidy(x,max).normalize('NFC').replace(/[^\x20-\x7e\xa0-\xff]/gu,'?');
+export const pdfText=(x,max=160)=>tidy(x,max).normalize('NFC').replace(/[–—]/g,'-').replace(/[^\x20-\x7e\xa0-\xff]/gu,'?');
 export function pageSize(format,orientation){
   if(!Object.hasOwn(SHEET_SIZES,format)||!['landscape','portrait'].includes(orientation))throw Error('Choose a supported sheet format and orientation.');
   const [w,h]=SHEET_SIZES[format];return orientation==='landscape'?[h,w]:[w,h];

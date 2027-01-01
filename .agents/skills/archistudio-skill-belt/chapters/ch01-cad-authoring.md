@@ -32,3 +32,6 @@ Relevant existing test scripts: `npm run test:bim`, `npm run test:sheets`, `npm 
 - [Graphisoft GDL 2D shapes](https://gdl.graphisoft.com/reference-guide/2d-shapes/): Official CAD/vector and parametric reference
 - [Architectural Graphic Standards, 12th ed.](https://www.wiley.com/en-us/Architectural%2BGraphic%2BStandards-p-9781118909508): Book catalog only; drawing conventions, details; check local standards
 - [PDF.js getting started](https://mozilla.github.io/pdf.js/getting_started/): Official rendering API overview, not semantic vector extraction
+
+## Milestone 021 — analytic view geometry
+For concept-shell boxes use depth-aware projected visible intervals, exact strict interior cut-plane intersections and merged boundary strokes. Model-axis side changes view orientation, not source geometry. Prefer exact model-unit coordinates and explicit section scope over screenshot tracing; reject stale/provisional captures and bounded-work excess. Verify diagonal intersections and crossing-depth cases as well as independent axis-aligned GLB oracle. Distinguish schematic opening detail and true cut-only linework from native CAD/BIM drawing generation.

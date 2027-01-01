@@ -7,7 +7,7 @@
     "dev": "node scripts/dev.js",
     "test:research": "node scripts/test-research.mjs",
     "test:bim": "node scripts/test-bim.mjs",
-    "test": "npm run test:research && npm run test:bim && npm run test:ifc-geometry && npm run test:ifc-navigation && npm run test:ifc-intelligence && npm run test:ifc-presentation && npm run test:ifc-render-studio && npm run test:sheets && npm run test:ifc-revision && npm run test:ifc-coordination && npm run test:ifc-clash && npm run test:precision-skill && npm run test:skill-belt && npm run test:native-cad && npm run test:concept-render && npm run test:precedent && npm run test:programme && npm run test:space-reconciliation && npm run test:room-data && npm run test:textured-glb && npm run test:visual-scene && npm run test:cinematic",
+    "test": "npm run test:research && npm run test:bim && npm run test:ifc-geometry && npm run test:ifc-navigation && npm run test:ifc-intelligence && npm run test:ifc-presentation && npm run test:ifc-render-studio && npm run test:sheets && npm run test:ifc-revision && npm run test:ifc-coordination && npm run test:ifc-clash && npm run test:precision-skill && npm run test:skill-belt && npm run test:native-cad && npm run test:concept-render && npm run test:precedent && npm run test:programme && npm run test:space-reconciliation && npm run test:room-data && npm run test:textured-glb && npm run test:visual-scene && npm run test:cinematic && npm run test:technical",
     "test:ifc-geometry": "node scripts/test-ifc-geometry.mjs",
     "test:ifc-navigation": "node scripts/test-ifc-navigation.mjs",
     "test:ifc-intelligence": "node scripts/test-ifc-intelligence.mjs",
@@ -28,7 +28,8 @@
     "test:room-data": "node --test scripts/test-room-data-sheets.mjs",
     "test:textured-glb": "node --test scripts/test-textured-glb.mjs scripts/test-render-benchmark.mjs",
     "test:visual-scene": "node --test scripts/test-visual-scene.mjs",
-    "test:cinematic": "node --test scripts/test-cinematic.mjs"
+    "test:cinematic": "node --test scripts/test-cinematic.mjs",
+    "test:technical": "node --test scripts/test-technical-drawings.mjs"
   },
   "dependencies": {
     "web-ifc": "0.0.81"
