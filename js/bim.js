@@ -1,3 +1,4 @@
+import {validateSpaces,spaceSchedule,SPACE_METHOD} from './bim-space-authoring.js';
 import { stableIFCGuid, validLineage, MAX_LOCAL_IFC_ID } from './ifc-identity.js';
 // Local, deliberately scoped IFC4 STEP exchange. No external calls or IFC geometry parser.
 export const IFC_MAX_BYTES = 16 * 1024 * 1024;
@@ -61,8 +62,9 @@ export function validateIFCProject(p) {
   return { walls, H, T, doors: doors.length, windows: windows.length };
 }
 
-export function buildIFC(p, { date = new Date() } = {}) {
+export function buildIFC(p, { date = new Date(), includeSpaces = false } = {}) {
   const { walls,H,T } = validateIFCProject(p);
+  const spaces=includeSpaces?(validateSpaces(p,p.bimSpaces,{requireReview:true}),spaceSchedule(p,p.bimSpaces)):[];
   const rows = [], ids = new Set();
   const entity = (type, args) => { rows.push(`#${rows.length + 1}=${type}(${args});`); return `#${rows.length}`; };
   const root = (label, desc = '$', role=0, local=0) => { let id; if(p.ifcLineage!=null){id=stableIFCGuid(p.ifcLineage,role,local);if(ids.has(id))fail('Duplicate persistent IFC GlobalId.');}else do { id = guid(); } while (ids.has(id)); ids.add(id); return `${str(id)},$,${str(label)},${desc}`; };
@@ -118,6 +120,19 @@ export function buildIFC(p, { date = new Date() } = {}) {
   }
   entity('IFCRELCONTAINEDINSPATIALSTRUCTURE', `${root('Ground floor elements','$',0,8)},(${contained.join(',')}),${storey}`);
   entity('IFCRELASSOCIATESMATERIAL', `${root('Wall material','$',0,9)},(${wallRefs.join(',')}),${material}`);
+  if(spaces.length){
+    const refs=[];
+    for(const r of spaces){
+      const sp=entity('IFCSPACE', `${root(r.code,str('Explicit reviewed concept space prism; not certified enclosure'),10,r.id)},$,${placement(storeyPlace,r.x+r.width/2,-(r.y+r.length/2),0)},${boxRep(r.width,r.length,r.height)},${str(r.name)},.ELEMENT.,.SPACE.,$`);
+      refs.push(sp);
+      const length=(name,value)=>entity('IFCQUANTITYLENGTH',`${str(name)},$,$,${real(value)},$`);
+      const q=[length('Height',r.height)];
+      if(r.netFloorArea!==null)q.push(entity('IFCQUANTITYAREA',`'NetFloorArea',$,$,${real(r.netFloorArea)},$`));
+      const qset=entity('IFCELEMENTQUANTITY',`${root('Qto_SpaceBaseQuantities','$',12,r.id)},${str(SPACE_METHOD)},(${q.join(',')})`);
+      entity('IFCRELDEFINESBYPROPERTIES',`${root('Space occurrence quantities','$',13,r.id)},(${sp}),${qset}`);
+    }
+    entity('IFCRELAGGREGATES',`${root('Authored ground floor spaces','$',11,0)},${storey},(${refs.join(',')})`);
+  }
   return ["ISO-10303-21;", "HEADER;", "FILE_DESCRIPTION(('ArchiStudio concept exchange; not a certified MVD'),'2;1');", `FILE_NAME('archistudio.ifc',${str(date.toISOString().slice(0,19))},(''),(''),'ArchiStudio','ArchiStudio','');`, "FILE_SCHEMA(('IFC4'));", "ENDSEC;", "DATA;", ...rows, "ENDSEC;", "END-ISO-10303-21;", ""].join('\n');
 }
 

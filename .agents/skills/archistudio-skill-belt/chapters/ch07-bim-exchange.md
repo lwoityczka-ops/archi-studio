@@ -37,3 +37,6 @@ Relevant existing test scripts: `npm run test:bim`, `npm run test:ifc-geometry`,
 
 ## Milestone 016 — BIM space reconciliation
 Read bim-space-reconciliation. A bounded separate semantic source reader inventories exact IfcSpace occurrences, even without renderable geometry. Explicit one-to-one occurrence assignment to programme type, scope and area-basis review, positive unambiguous occurrence published net areas only; no measurement or compliance. No automatic matching approval, edit, or inferred missing physical room. Run test:space-reconciliation.
+
+## 023 — Authored space evidence
+Explicit reviewed rectangular concept IfcSpace occurrences, conditional NetFloorArea, NTS vector/CSV and separate QA receipt; keep author confirmations, geometric quantities, programme targets and independent review separate. Rebind source changes and clear confirmations; no inferred enclosure or statutory quantity. Run test:bim-spaces and see docs/semantic-bim-space-validation.md.

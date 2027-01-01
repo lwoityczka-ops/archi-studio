@@ -209,6 +209,7 @@
       <button id="btnNativeReport" disabled title="Download source fingerprint, units, original handles and omission reasons">Reference report</button>
       <button id="btnNewIFCLineage" title="Only for an independent project copy; breaks prior GlobalId matches">New IFC lineage</button>
       <button id="btnExportIFC" title="Export concept walls and openings as IFC4 in metres">BIM .ifc</button>
+      <button id="btnBIMSpaceOpen" title="Author reviewed concept IfcSpace occurrences and explicit quantities">BIM Spaces</button>
       <button id="btnInspectIFC" title="Inspect IFC STEP schema and entity counts locally; no geometry import">Inspect IFC</button>
       <input id="fileIFC" type="file" accept=".ifc" hidden>
       <button id="btnImportIFCGeometry" title="Open IFC 3D geometry locally (read-only)">Open IFC 3D</button>
@@ -866,6 +867,33 @@ Passage: 1.5 x 10</textarea>
     </details>
     <footer class="precedent-footer"><div class="precedent-export"><strong>Room data sheet exports</strong><button id="btnRoomDataCSV" type="button">Requirements .csv</button><button id="btnRoomDataJSON" type="button">Full evidence .json</button><button id="btnRoomDataPDF" type="button">A4 review sheet .pdf</button></div><p class="precedent-meta">Record each form before switching. Project → Save retains sheets, snapshots and recorded decisions. Export only intended project information; PDF uses local Latin glyphs and full text remains in JSON/CSV. Not for construction or professional certification.</p></footer>
   </div>
+</dialog>
+
+<dialog id="bimSpaceDlg" class="precedent-dialog programme-dialog qa-dialog" aria-labelledby="bimSpaceTitle">
+  <header class="precedent-header"><div><h2 id="bimSpaceTitle">BIM space authoring</h2><p>Explicit rectangular room occurrences in model metres, separate from labels and the room programme.</p></div><button id="btnBIMSpaceClose" type="button">Close</button></header>
+  <p class="precedent-callout">Review the intended indoor footprint and height yourself. The geometry screen checks wall envelopes, rectangle overlap and bounds; it does not establish enclosure, deductions, accessibility or statutory measurement.</p>
+  <p id="bimSpaceSource" class="precedent-meta"></p>
+  <div class="precedent-section-toolbar"><button id="bimSpaceRebind" type="button">Rebind changed shell</button><button id="bimSpaceNew" type="button">New occurrence</button></div>
+  <h3 id="bimSpaceEditTitle">Add a space occurrence</h3>
+  <form id="bimSpaceForm" class="programme-grid">
+    <label class="precedent-field"><span>Occurrence code</span><input id="bimSpaceCode" required maxlength="32" placeholder="R-01"></label>
+    <label class="precedent-field"><span>Space name</span><input id="bimSpaceName" required maxlength="100" placeholder="Meeting room"></label>
+    <label class="precedent-field"><span>Plan X m</span><input id="bimSpaceX" type="number" step=".001" required></label>
+    <label class="precedent-field"><span>Plan Y m</span><input id="bimSpaceY" type="number" step=".001" required></label>
+    <label class="precedent-field"><span>Width m</span><input id="bimSpaceWidth" type="number" min=".01" step=".001" required></label>
+    <label class="precedent-field"><span>Length m</span><input id="bimSpaceLength" type="number" min=".01" step=".001" required></label>
+    <label class="precedent-field"><span>Height m</span><input id="bimSpaceHeight" type="number" min=".01" step=".001" required></label>
+    <label class="space-recon-check"><input type="checkbox" id="bimSpaceReviewed"> I reviewed the intended indoor footprint and height against the source.</label>
+    <label class="space-recon-check"><input type="checkbox" id="bimSpaceNet"> I confirm this clear rectangle represents the concept net floor area, including applicable deductions not modelled here.</label>
+    <button id="bimSpaceSave" type="submit">Save occurrence</button>
+  </form>
+  <p id="bimSpaceMessage" role="status" aria-live="polite"></p>
+  <img id="bimSpacePreview" alt="Vector plan of current authored rectangles and wall envelopes, not to scale" hidden style="max-width:100%;max-height:360px;object-fit:contain">
+  <div id="bimSpaceList" class="qa-grid"></div>
+  <div class="precedent-section-toolbar">
+    <button id="bimSpaceIFC" type="button">IFC + reviewed spaces</button><button id="bimSpaceCSV" type="button">Space schedule CSV</button><button id="bimSpaceSVG" type="button">Vector plan SVG</button>
+  </div>
+  <p class="precedent-meta">The existing wall-only IFC export is unchanged. Save the project to retain authored spaces; use the IFC space reconciliation workflow for programme comparison. These edits are separate from plan undo.</p>
 </dialog>
 
 <dialog id="spaceReconDlg" aria-labelledby="spaceReconTitle" class="precedent-dialog programme-dialog">

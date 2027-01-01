@@ -401,7 +401,9 @@
         "js/space-reconciliation.js",
         "js/space-reconciliation-ui.js",
         "js/project-qa.js",
-        "js/project-qa-ui.js"
+        "js/project-qa-ui.js",
+        "js/bim-space-authoring.js",
+        "js/bim-space-ui.js"
       ],
       "skills": [
         "openbim-exchange",
@@ -415,12 +417,13 @@
         "test:ifc-navigation",
         "test:ifc-revision",
         "test:space-reconciliation",
-        "test:project-qa"
+        "test:project-qa",
+        "test:bim-spaces"
       ],
       "requires": [
         "production"
       ],
-      "current": "Metric IFC4 concept wall/opening export with stable local lineage, bounded STEP inventory and real web-ifc WASM triangulated read-only preview, source storeys/classes/identity.",
+      "current": "Metric IFC4 concept wall/opening export with stable local lineage, bounded STEP inventory and real web-ifc WASM triangulated read-only preview, source storeys/classes/identity. Explicit source-bound rectangular BIM spaces with reviewed IFC occurrence quantities and vector/CSV schedule evidence (023).",
       "boundary": "No native .RVT/.PLN/.DWG authoring adapter or full editable IFC mapping; triangulated preview not a complete BRep, schema certification or desktop round-trip.",
       "decision": "Use existing OpenBIM skill. Pin engine/schema, source hash and IFC lineage, preserve placement chain and units; STEP identifiers are source-local, GlobalIds only usable when unique and related. Validate geometry independently with a separate IFC engine, hosted openings, storey, units, camera/frame and source-data omissions. Record desktop app/build/translator and real round-trip before claiming compatibility. Never send client files externally or auto-edit a production model.",
       "acceptance": [
@@ -472,7 +475,9 @@
         "js/room-data-pdf.js",
         "js/room-data-ui.js",
         "js/project-qa.js",
-        "js/project-qa-ui.js"
+        "js/project-qa-ui.js",
+        "js/bim-space-authoring.js",
+        "js/bim-space-ui.js"
       ],
       "skills": [
         "openbim-exchange",
@@ -489,13 +494,14 @@
         "test:programme",
         "test:space-reconciliation",
         "test:room-data",
-        "test:project-qa"
+        "test:project-qa",
+        "test:bim-spaces"
       ],
       "requires": [
         "bim-exchange",
         "production"
       ],
-      "current": "Source occurrence/type property sets, classification/material associations and simple published quantity units, visible class/storey counts and formula-safe CSV / sheet summaries.",
+      "current": "Source occurrence/type property sets, classification/material associations and simple published quantity units, visible class/storey counts and formula-safe CSV / sheet summaries. Explicit source-bound rectangular BIM spaces with reviewed IFC occurrence quantities and vector/CSV schedule evidence (023).",
       "boundary": "Published values and observed meshes != measured quantities or bill of quantities. Unknown or ambiguous properties never fabricated; preview filters are not physical cuts of quantities.",
       "decision": "Keep raw value, unit, source property/quantity ID, occurrence vs type provenance, coverage and display filter separate. Avoid mixing gross/net, duplicate quantity sets and type sums. Report no quantity rather than using mesh proxy as published; distinguish derived estimates and visible counts. For future IDS, define requirements and schema/version; checking data requirements is separate from geometry and compliance.",
       "acceptance": [
@@ -665,7 +671,9 @@
         "js/visual-scene-export.js",
         "js/technical-drawings.js",
         "js/project-qa.js",
-        "js/project-qa-ui.js"
+        "js/project-qa-ui.js",
+        "js/bim-space-authoring.js",
+        "js/bim-space-ui.js"
       ],
       "skills": [
         "precision-vector-drawing",
@@ -681,13 +689,14 @@
         "test:room-data",
         "test:cinematic",
         "test:technical",
-        "test:project-qa"
+        "test:project-qa",
+        "test:bim-spaces"
       ],
       "requires": [
         "cad-authoring",
         "production"
       ],
-      "current": "A1–A4 local multipage PDF, true-scale vector concept plan, raster 3D/IFC NTS snapshots, published schedule coverage/revision/title block, PNG/DXF/GLB and review reports.; depth-aware concept shell elevations, analytic cut-only sections, scale-accurate vector PDF and separate model-metre DXF linework",
+      "current": "A1–A4 local multipage PDF, true-scale vector concept plan, raster 3D/IFC NTS snapshots, published schedule coverage/revision/title block, PNG/DXF/GLB and review reports.; depth-aware concept shell elevations, analytic cut-only sections, scale-accurate vector PDF and separate model-metre DXF linework Explicit source-bound rectangular BIM spaces with reviewed IFC occurrence quantities and vector/CSV schedule evidence (023).",
       "boundary": "No construction-grade details, native IFC sections, background projection behind section cuts, perfectly faithful native vector round-trip or unlimited capture; captured raster orthographic views remain NTS.",
       "decision": "Establish drawing purpose, revision, view source and scale status, exact paper dimensions, source geometry versus raster. At 1:100 a 5 m line is 50 mm; independently inspect vector paths, page size, clip and print Actual size. Reject oversize or provisional fixed-scale plan, never resize silently. Keep title blocks editable, counts and units traceable, raster NTS. Validate GLB with independent glTF validator and viewer; materials/units/geometry compare with source.",
       "acceptance": [
@@ -875,7 +884,9 @@
         "js/render-benchmark.js",
         "js/visual-scene-ui.js",
         "js/project-qa.js",
-        "js/project-qa-ui.js"
+        "js/project-qa-ui.js",
+        "js/bim-space-authoring.js",
+        "js/bim-space-ui.js"
       ],
       "skills": [
         "architectural-rendering",
@@ -899,10 +910,11 @@
         "test:visual-scene",
         "test:cinematic",
         "test:technical",
-        "test:project-qa"
+        "test:project-qa",
+        "test:bim-spaces"
       ],
       "requires": [],
-      "current": "Local offline-first authoring, saved projects, Node test suites, targeted browser and independent fixtures, bounded IFC workers and rendering, explicit import/export controls; network site lookup and optional speech exceptions.; source-bound integrated read-only QA and actual export byte receipts.",
+      "current": "Local offline-first authoring, saved projects, Node test suites, targeted browser and independent fixtures, bounded IFC workers and rendering, explicit import/export controls; network site lookup and optional speech exceptions.; source-bound integrated read-only QA and actual export byte receipts. Explicit source-bound rectangular BIM spaces with reviewed IFC occurrence quantities and vector/CSV schedule evidence (023).",
       "boundary": "No universal browser/device performance guarantee, accessibility certification, comprehensive security audit, cloud sync/auth or production-grade statutory compliance.",
       "decision": "Use Spec Kit and test-first incremental development, update belt for new module. Inspect AGENTS and repository branch; preserve working features. Threat-model untrusted files/archives/provenance, type/size/schema limits, cancellation, sanitize transport/CSV/XML, no external processing without explicit approval/rights. Validate save/migration and rollback, use version-pinned dependency review (license, supply chain, transitive cost, performance). Measure tested device targets and p50/p95; keyboard operability, focus, contrast/non-color cues, status messages and usable small screens. Document independent or browser gates not run; no main merge or live deploy without approval.",
       "acceptance": [
@@ -1860,6 +1872,26 @@
         "btnQAVerify",
         "btnQAJSON",
         "btnQAText"
+      ]
+    },
+    {
+      "id": "semantic-bim-spaces",
+      "title": "Explicit concept BIM space authoring and quantity evidence",
+      "lanes": [
+        "bim-exchange",
+        "bim-intelligence",
+        "documentation",
+        "production"
+      ],
+      "controls": [
+        "btnBIMSpaceOpen",
+        "btnBIMSpaceClose",
+        "bimSpaceRebind",
+        "bimSpaceNew",
+        "bimSpaceSave",
+        "bimSpaceIFC",
+        "bimSpaceCSV",
+        "bimSpaceSVG"
       ]
     }
   ]

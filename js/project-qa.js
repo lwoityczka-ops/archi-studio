@@ -1,3 +1,4 @@
+import {spaceStatus,spaceSchedule,validateSpaces} from './bim-space-authoring.js';
 // Read-only scoped evidence, not an issue approval or a model equivalence proof.
 import {validateShellProject} from './concept-shell.js';
 import {validateIFCProject} from './bim.js';
@@ -11,7 +12,7 @@ import {normalizeBrief,briefRows,briefSummary} from './precedent-intelligence.js
 import {normalizeProgramme} from './room-programme.js';
 import {createProgrammeRows} from './space-reconciliation.js';
 import {roomDataWorkspace,sheetReport} from './room-data-sheets.js';
-export const QA_KINDS=Object.freeze({ifc:'Concept IFC',textured:'Textured shell GLB',scene:'Scene GLB',cinematic:'Cinematic GLB',sheets:'Presentation PDF',spaces:'IFC space-review JSON'});
+export const QA_KINDS=Object.freeze({ifc:'Concept IFC',ifcSpaces:'IFC with authored spaces',textured:'Textured shell GLB',scene:'Scene GLB',cinematic:'Cinematic GLB',sheets:'Presentation PDF',spaces:'IFC space-review JSON'});
 export const QA_MAX_FILE=64*1024*1024;
 const MAX_BINDING=16*1024*1024;
 const assumed=p=>!!((p.planImage&&!(Number.isFinite(p.imgMetersPerPixel)&&p.imgMetersPerPixel>0))||p.importMeta?.unitAssumed);
@@ -30,7 +31,9 @@ function sheetBinding(s){
 }
 export function qaBinding(p,kind,context=null){
  const project=identity(p);let inputs;
- if(kind==='ifc'){
+ if(kind==='ifcSpaces'){
+  inputs={base:qaBinding(p,'ifc'),spaces:validateSpaces(p,p.bimSpaces,{requireReview:true})};
+ }else if(kind==='ifc'){
   validateIFCProject(p);if(assumed(p))throw Error('Provisional units.');
   inputs={wallHeight:p.wallHeight,wallThickness:p.wallThickness,matWalls:String(p.matWalls||'Unspecified').slice(0,60),northConfirmed:!!p.northConfirmed,northDeg:p.northConfirmed?p.northDeg:null,
    walls:p.walls.map(w=>pick(w,['id','x1','y1','x2','y2'])),doors:p.doors.map(o=>pick(o,['id','wallId','t','width','height'])),windows:p.windows.map(o=>pick(o,['id','wallId','t','width','sill','height']))};
@@ -108,6 +111,10 @@ export async function buildProjectQA(p,sheet,registry){
  add('brief','Client scope',b.unresolved?'review':'current',b.unresolved?'Resolve open/required briefing prompts with responsible parties.':'All starter prompts have recorded decisions; not approval.',{sector,...b});
  const unresolved=rooms.filter(r=>!r.sourceReviewed||r.count===null||r.plannedArea===null).length;
  add('programme','Room programme',!rooms.length?'missing':unresolved?'review':'current',!rooms.length?'Define actual room types; no inferred programme.':unresolved?'Review linked brief, count and area basis.':'Programme counts/areas recorded; not measured BIM.',{sector,types:rooms.length,unresolved});
+ const authored=spaceStatus(p,p.bimSpaces);
+ let authoredMetrics;
+ if(['current','review'].includes(authored)){const sr=spaceSchedule(p,p.bimSpaces);authoredMetrics={spaces:sr.length,reviewed:sr.filter(x=>x.reviewed).length,netAreaConfirmed:sr.filter(x=>x.netFloorArea!==null).length};}
+ add('authored-spaces','Authored BIM spaces',authored==='empty'?'missing':authored==='current'&&authoredMetrics.netAreaConfirmed<authoredMetrics.spaces?'review':authored,authored==='empty'?'No explicitly authored spaces; room labels and programme are not geometry.':authored==='stale'?'Source changed; rebind and review every space.':authored==='blocked'?'Invalid source or authoring state.':'Explicit rectangles screened against full wall envelopes and overlap; author review only. Unconfirmed net areas remain unknown.',authoredMetrics);
  const sheetRows=roomDataWorkspace(p.roomDataSheets,sector).sheets,missing=rooms.filter(r=>!sheetRows.some(s=>s.id===r.id)).length;
  let stale=0,open=0,recorded=0,retired=0,unverifiedReferences=0;
  for(const sh of sheetRows){const report=sheetReport({version:1,workspaces:{[sector]:{sheets:[sh]}}},programme,brief,sector,sh.id);if(report.sourceStatus!=='current'||!report.sourceReviewed)stale++;open+=report.statusCounts.open+report.statusCounts.required+report.statusCounts['review-required'];recorded+=report.statusCounts.recorded;retired+=report.statusCounts.retired;if(report.bimEvidence)unverifiedReferences++;}
@@ -127,8 +134,9 @@ export async function buildProjectQA(p,sheet,registry){
   let current=false;try{current=qaBinding(p,kind,kind==='sheets'?sheet:kind==='spaces'?e.source:null)===e.binding;if(kind==='sheets'&&['stale','blocked'].includes(sh.state))current=false;if(kind==='spaces'&&e.source?.sector!==sector)current=false;}catch{}
   return {kind,title,state:current?'current':'stale',sha256:e.sha256,inputSHA256:e.inputSHA256,bytes:e.bytes,name:e.name,verified:e.verified,...(e.source?{source:e.source}:{})};
  });
- const ifc=receipts.find(r=>r.kind==='ifc'),space=receipts.find(r=>r.kind==='spaces');
- add('space-source','IFC space source identity',!space.source?'missing':ifc.state==='current'&&space.state==='current'&&space.source.sourceSHA256===ifc.sha256?'current':'review',!space.source?'Export reviewed space evidence to record exact IFC source fingerprint.':ifc.state==='current'&&space.state==='current'&&space.source.sourceSHA256===ifc.sha256?'Reviewed source bytes match current IFC export receipt; no geometry or scope equivalence inferred.':'External or different IFC source; do not assume common geometry or scope.');
+ const space=receipts.find(r=>r.kind==='spaces');
+ const matched=space.source&&space.state==='current'&&receipts.some(r=>['ifc','ifcSpaces'].includes(r.kind)&&r.state==='current'&&r.sha256===space.source.sourceSHA256);
+ add('space-source','IFC space source identity',!space.source?'missing':matched?'current':'review',!space.source?'Export reviewed space evidence to record exact IFC source fingerprint.':matched?'Reviewed source bytes match a current IFC export receipt; no geometry or scope equivalence inferred.':'External or different IFC source; do not assume common geometry or scope.');
  add('space-review','IFC space review',!space.source?'missing':space.state==='stale'?'stale':space.source.ready&&space.source.pending===0&&space.source.differences===0?'current':'review','Last exported review, bound to programme inputs and exact source hash (not live review decisions). Published-area/count comparison only; review differences and pending scope.',space.source??undefined);
  add('coordination','Clash and revision review','review','Run existing IFC clash/revision/BCF workflows against exact source files. No cross-model clearance or issue closure inferred here.');
  add('desktop','Independent file and desktop acceptance','review','Review actual PDF print, DXF/IFC import, render pixels and video playback. Browser/GPU performance, desktop Archicad/Revit exchange and professional review not established by this report.');

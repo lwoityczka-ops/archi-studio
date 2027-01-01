@@ -52,3 +52,6 @@ Capture source-bound model-axis elevations and axis-coordinate cut-only sections
 
 ## Milestone 022 — coordinated issue evidence
 Full captured plan (labels included), technical source, layout, physical scale and omitted/unlinked scope reviewed in QA. Exact prepared PDF receipt and re-selected byte match are separate from print/geometry/legibility acceptance. Captures from a previous project load must be cleared. Do not claim raster/schedule views share the model frame; no construction issue approval.
+
+## 023 — Authored space evidence
+Explicit reviewed rectangular concept IfcSpace occurrences, conditional NetFloorArea, NTS vector/CSV and separate QA receipt; keep author confirmations, geometric quantities, programme targets and independent review separate. Rebind source changes and clear confirmations; no inferred enclosure or statutory quantity. Run test:bim-spaces and see docs/semantic-bim-space-validation.md.

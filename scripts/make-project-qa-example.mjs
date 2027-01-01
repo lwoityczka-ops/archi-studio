@@ -47,7 +47,7 @@ try{inventory=extractIFCSpaceInventory(api,W,new Uint8Array(ifc));}finally{api.D
 assert.equal(inventory.spaces.length,0); // actual concept IFC lacks IfcSpace
 const review=buildSpaceReconciliation(inventory,createProgrammeRows(p.roomProgramme,sector,p.clientBrief),new Map(),{}, {fileName:'pavilion.ifc',sha256:sha(ifc)});
 await write('spaces','pavilion-space-review.json',()=>Buffer.from(JSON.stringify(review,null,2)),review,{sector,sourceSHA256:review.source.sha256,total:review.total,unreviewed:review.unreviewed,ready:review.scopeReview.ready,differences:0,pending:review.rows.length});
-const report=await buildProjectQA(p,assembly,reg);assert.equal(JSON.stringify(p),before);assert.ok(report.receipts.every(r=>r.state==='current'&&r.verified));assert.equal(report.checks.find(c=>c.id==='space-source').state,'current');assert.equal(report.checks.find(c=>c.id==='space-review').state,'review');
+const report=await buildProjectQA(p,assembly,reg);assert.equal(JSON.stringify(p),before);assert.ok(report.receipts.filter(r=>r.kind!=='ifcSpaces').every(r=>r.state==='current'&&r.verified));assert.equal(report.checks.find(c=>c.id==='space-source').state,'current');assert.equal(report.checks.find(c=>c.id==='space-review').state,'review');
 await writeFile(resolve(dir,'ArchiStudio-Pavilion-QA-Report.json'),JSON.stringify(report,null,2));
 await writeFile(resolve(dir,'ArchiStudio-Pavilion-QA-Report.md'),qaMarkdown(report));
 p.wallHeight+=.15;const stale=await buildProjectQA(p,assembly,reg);

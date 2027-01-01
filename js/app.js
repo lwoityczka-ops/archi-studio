@@ -1,3 +1,5 @@
+import {blankSpaces,validateSavedSpaces} from './bim-space-authoring.js';
+import {initBIMSpaces} from './bim-space-ui.js';
 import {createQARegistry,qaBinding} from './project-qa.js';
 import {initProjectQA} from './project-qa-ui.js';
 import {initCinematic} from './cinematic-ui.js';
@@ -67,6 +69,7 @@ const state = {
   parking: null, // commercial parking layout from autoParking()
   research: { run: null, notes: [] }, // local experiment ledger + shared decisions; saved with the project
   roomDataSheets: blankRoomData(), // saved programme-bound requirements, independent of model
+  bimSpaces: blankSpaces(), // explicit, source-bound semantic space occurrences
   roomProgramme: blankProgramme(), // explicit planning assumptions, independent of geometry
   clientBrief: normalizeBrief(), // sector-specific local briefing decisions, selected precedent snapshots
 };
@@ -624,7 +627,7 @@ canvas.addEventListener('dblclick', e => {
 
 /* ================= KEYBOARD ================= */
 addEventListener('keydown', e => {
-  if (document.getElementById('projectQADlg').open) return;
+  if (document.getElementById('projectQADlg').open||document.getElementById('bimSpaceDlg').open) return;
   if (document.getElementById('precedentDlg').open) return;
   if (document.getElementById('programmeDlg').open) return;
   if (document.getElementById('spaceReconDlg').open) return;
@@ -906,6 +909,7 @@ document.getElementById('fileLoad').addEventListener('change', async e => {
     d=JSON.parse(await f.text());
     if(!d||typeof d!=='object'||Array.isArray(d))throw Error('Invalid project');
     if(d.nativeReference!=null)validateNativeReference(d.nativeReference);
+    if(d.bimSpaces!=null)d.bimSpaces=validateSavedSpaces(d.bimSpaces);
   }catch(err){toast('Project not loaded: '+err.message);e.target.value='';return;}
   // A project load is a new undo boundary: do not mix local IDs between lineages.
   undoStack.length=0;
@@ -926,6 +930,7 @@ document.getElementById('fileLoad').addEventListener('change', async e => {
   const roomDataNormalized=d.roomDataSheets!=null&&JSON.stringify(d.roomDataSheets)!==JSON.stringify(state.roomDataSheets);
   spaceReconciliation.reset(); // source-bound review session never carries across projects
   state.roomProgramme=normalizeProgramme(d.roomProgramme);
+  state.bimSpaces=d.bimSpaces??blankSpaces();bimSpaceUI.reset();
   if (!$('programmeSketchNotice').hidden) $('roomSchedule').value=$('roomSchedule').defaultValue;
   $('programmeSketchNotice').hidden=true;
   state.clientBrief=normalizeBrief(d.clientBrief); // old or different projects never inherit another client's answers
@@ -2146,6 +2151,7 @@ const cinematicUI=initCinematic({getProject:()=>state,getScene:()=>state.visualS
 const visualSceneUI=initVisualScene({getProject:()=>state,getScene:()=>state.visualScene,setScene:v=>{state.visualScene=v;},downloadBlob,beginQAReceipt});
 const roomDataUI=initRoomDataSheets({getData:()=>state.roomDataSheets,setData:d=>{state.roomDataSheets=d;},getProgramme:()=>state.roomProgramme,getBrief:()=>state.clientBrief,getProjectName:()=>state.projectName,downloadText,downloadBlob});
 const spaceReconciliation=initSpaceReconciliation({getProgramme:()=>state.roomProgramme,getBrief:()=>state.clientBrief,downloadText,beginQAReceipt});
+const bimSpaceUI=initBIMSpaces({getProject:()=>state,downloadBlob,downloadText,beginQAReceipt});
 const projectQA=initProjectQA({getProject:()=>state,getSheets:()=>sheetDesigner.qaSnapshot(),registry:qaRegistry,downloadText});
 initRoomProgramme({getProgramme:()=>state.roomProgramme,setProgramme:p=>{state.roomProgramme=p;},getBrief:()=>state.clientBrief,downloadText,onSketchSchedule:text=>{
   if (!confirm('Replace the existing Sketch to Plan draft with this programme? No drawing changes yet.')) return false;

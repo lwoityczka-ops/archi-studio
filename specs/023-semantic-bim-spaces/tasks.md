@@ -1,0 +1,5 @@
+- [x] red test, geometry/state regression and IFC semantic/solid read-back
+- [x] local editor and evidence exports
+- [x] QA, skill routing and documentation
+- [x] full regression (25 suites) and independently checked original fictional example
+- [ ] actual desktop-browser acceptance (attempted; installed Chromium wrapper missing executable before launch)

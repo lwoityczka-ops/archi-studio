@@ -54,3 +54,6 @@ Run focused geometry, scale, cross-reference and stale-source tests, all npm sui
 
 ## Milestone 022 — integrated QA
 Route project QA through all relevant lanes with `npm run skill:belt -- --control btnQAOpen`. Evaluate live source state by scoped validators; separate input binding from portable actual byte SHA, explicit receipt re-selection and independent content acceptance. Never promote an old export or external IFC based on a matching name. Session-only registry, late-result cancellation, 64 MiB hash cap, reset on project load; no external upload. Report no all-clear score, preserve unknown counts and specialist/desktop gates. Run test:project-qa and independent example validator per docs/project-qa-validation.md; browser/device acceptance remains pending.
+
+## 023 — Authored space evidence
+Explicit reviewed rectangular concept IfcSpace occurrences, conditional NetFloorArea, NTS vector/CSV and separate QA receipt; keep author confirmations, geometric quantities, programme targets and independent review separate. Rebind source changes and clear confirmations; no inferred enclosure or statutory quantity. Run test:bim-spaces and see docs/semantic-bim-space-validation.md.

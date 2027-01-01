@@ -1,0 +1,2 @@
+# 023 — Semantic BIM space authoring
+Model a manually reviewed rectangular single-storey space separately from a room label or planned area. Screen wall envelopes, overlaps, units and shell bounds, retain stable occurrence IDs, and explicitly re-review after source changes. Export an opt-in IFC4 with spatial hierarchy and occurrence quantities, plus readable vector plan and CSV evidence. Preserve existing wall-only IFC export. No automatic enclosure, statutory net measurement, code compliance or native RVT/PLN claims.

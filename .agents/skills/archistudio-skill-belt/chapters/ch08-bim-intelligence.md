@@ -43,3 +43,6 @@ Read intelligent-room-data-sheets. Explicit project-specific multidisciplinary q
 
 ## Milestone 022 — separate IFC identity and programme
 Compare exact source hash from exported space review to current IFC receipt only. Do not use filename or shared wall appearance to infer equivalence. Last exported programme-bound review may have missing spaces, null deltas or unresolved scope even when source bytes match. Keep external or stale source visible; no inferred measured quantities or clinical approval.
+
+## 023 — Authored space evidence
+Explicit reviewed rectangular concept IfcSpace occurrences, conditional NetFloorArea, NTS vector/CSV and separate QA receipt; keep author confirmations, geometric quantities, programme targets and independent review separate. Rebind source changes and clear confirmations; no inferred enclosure or statutory quantity. Run test:bim-spaces and see docs/semantic-bim-space-validation.md.
