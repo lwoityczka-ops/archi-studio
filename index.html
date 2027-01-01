@@ -183,6 +183,7 @@
       <button id="btnPrecedentOpen" title="Browse award recipients and build a sourced client briefing and scope register">Precedents &amp; Client Brief</button>
       <button id="btnProgrammeOpen" title="Prepare a traceable space schedule and conceptual relationship diagrams">Room Programme &amp; Adjacency</button>
       <button id="btnSpaceReconOpen" title="Compare reviewed room programme with published IFC space quantities">BIM Space Reconciliation</button>
+      <button id="btnQAOpen" title="Review cross-discipline sources, missing checks and export receipts">Project Quality Assurance</button>
       <button id="btnRoomDataOpen" title="Record room-type multidisciplinary requirements and export data sheets">Room Data Sheets</button>
     </div>
     <div class="rgroup"><span class="badge">Evidence audit · bounded keep/discard experiments · shared knowledge · graded role handoffs</span></div>
@@ -1006,6 +1007,18 @@ Passage: 1.5 x 10</textarea>
     <p class="precedent-meta">Exports contain the current sector and all decisions; review your free text for private information. Use Project → Save to retain your brief.</p>
     <details><summary>Important limitations</summary><ul id="precedentLimits"></ul></details>
   </footer>
+</dialog>
+
+<dialog id="projectQADlg" class="precedent-dialog programme-dialog qa-dialog" aria-labelledby="qaTitle">
+  <header class="precedent-header"><div><h2 id="qaTitle">Project quality assurance</h2><p>Current source evidence, review actions and exact export byte receipts.</p></div><button id="btnQAClose" type="button">Close</button></header>
+  <section class="precedent-panel">
+    <p class="precedent-callout">Current means the stated input or scoped check matches, not approval. External renders, native BIM exchange, statutory and specialist review remain separate.</p>
+    <div class="qa-toolbar"><button id="btnQARefresh" type="button">Refresh checks</button><button id="btnQAVerify" type="button">Verify issued file bytes</button><input type="file" id="qaFile" hidden><button id="btnQAJSON" type="button">QA report JSON</button><button id="btnQAText" type="button">Readable QA report</button></div>
+    <p id="qaMessage" role="status" aria-live="polite"></p>
+    <p id="qaSector" class="precedent-meta"></p><div class="qa-summary" id="qaSummary"></div>
+    <h3>Project evidence checks</h3><div class="qa-grid" id="qaChecks"></div>
+    <h3>Local export receipts</h3><p class="precedent-meta">Last prepared download per supported format, this session only. Re-select the file to check its exact bytes. A match is not independent content approval. Receipts reset when you load a project. Reports include receipt filenames; review before sharing.</p><div class="qa-grid" id="qaReceipts"></div>
+  </section>
 </dialog>
 
 <div id="toasts"></div>

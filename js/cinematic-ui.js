@@ -4,7 +4,7 @@ import {exportVisualSceneGLB} from './visual-scene-export.js';
 const el=(tag,text='',cls='')=>{const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n;};
 const button=(text,fn)=>{const n=el('button',text,'precedent-secondary');n.type='button';n.onclick=fn;return n;};
 const field=(text,input)=>{const label=el('label','','precedent-field');label.append(el('span',text),input);return label;};
-export function initCinematic({getProject,getScene,getSequence,setSequence,downloadBlob}){
+export function initCinematic({getProject,getScene,getSequence,setSequence,downloadBlob,beginQAReceipt=()=>()=>{}}){
  const $=id=>document.getElementById(id),dlg=$('cinematicDlg'),host=$('cinematicContent'),status=$('cinematicStatus');
  let busy=false,dirty=false,epoch=0;
  const tell=(t,error=false)=>{status.textContent=t;status.classList.toggle('programme-error',error);};
@@ -47,8 +47,8 @@ export function initCinematic({getProject,getScene,getSequence,setSequence,downl
  $('btnCinematicExport').onclick=async()=>{
   if(busy||dirty){tell('Record or discard unrecorded clip edits before export.',true);return;}
   const token=epoch;busy=true;render();tell('Exporting local cinematic scene GLB…');
-  try{const p=getProject(),buf=await exportVisualSceneGLB(p,getScene(),{cinematic:getSequence()});if(token!==epoch)return;
-   const name=String(p.projectName??'ArchiStudio').replace(/[^a-zA-Z0-9_-]+/g,'_').slice(0,80)||'ArchiStudio';downloadBlob(new Blob([buf],{type:'model/gltf-binary'}),name+'_cinematic.glb');tell('GLB downloaded. Use the local Blender cinematic runner and encoder (docs/cinematic-walkthrough-validation.md).');
+  try{const p=getProject(),receipt=beginQAReceipt('cinematic'),buf=await exportVisualSceneGLB(p,getScene(),{cinematic:getSequence()});if(token!==epoch)return;
+   const name=String(p.projectName??'ArchiStudio').replace(/[^a-zA-Z0-9_-]+/g,'_').slice(0,80)||'ArchiStudio';const blob=new Blob([buf],{type:'model/gltf-binary'}),filename=name+'_cinematic.glb';downloadBlob(blob,filename);void receipt(blob,filename);tell('GLB downloaded. Use the local Blender cinematic runner and encoder (docs/cinematic-walkthrough-validation.md).');
   }catch(e){if(token===epoch)tell(e.message,true);}
   finally{busy=false;if(token===epoch)render();}
  };

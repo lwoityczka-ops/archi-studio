@@ -51,3 +51,6 @@ Keep saved sequence bound to the entire normalized visual scene, explicit stale 
 
 ## Milestone 021 — technical drawing gates
 Run focused geometry, scale, cross-reference and stale-source tests, all npm suites, independent GLB/PDF/DXF measurement and visual sheet review. Check actual exported line weights, metres, hatch containment and print at 100%. Record browser/device status separately; Chromium missing in this environment. Keep session-only captures and unsupported construction, IFC sections and associative dimension scope visible. Do not release merely because the synthetic fixture passed.
+
+## Milestone 022 — integrated QA
+Route project QA through all relevant lanes with `npm run skill:belt -- --control btnQAOpen`. Evaluate live source state by scoped validators; separate input binding from portable actual byte SHA, explicit receipt re-selection and independent content acceptance. Never promote an old export or external IFC based on a matching name. Session-only registry, late-result cancellation, 64 MiB hash cap, reset on project load; no external upload. Report no all-clear score, preserve unknown counts and specialist/desktop gates. Run test:project-qa and independent example validator per docs/project-qa-validation.md; browser/device acceptance remains pending.

@@ -1,3 +1,5 @@
+import {createQARegistry,qaBinding} from './project-qa.js';
+import {initProjectQA} from './project-qa-ui.js';
 import {initCinematic} from './cinematic-ui.js';
 import {normalizeSequence} from './cinematic-walkthrough.js';
 import {initVisualScene} from './visual-scene-ui.js';
@@ -68,6 +70,8 @@ const state = {
   roomProgramme: blankProgramme(), // explicit planning assumptions, independent of geometry
   clientBrief: normalizeBrief(), // sector-specific local briefing decisions, selected precedent snapshots
 };
+const qaRegistry=createQARegistry();
+const beginQAReceipt=(kind,context=null,meta={})=>qaRegistry.begin(kind,()=>qaBinding(state,kind,context),meta);
 let nextId = 1;
 const uid = () => nextId++;
 
@@ -620,6 +624,7 @@ canvas.addEventListener('dblclick', e => {
 
 /* ================= KEYBOARD ================= */
 addEventListener('keydown', e => {
+  if (document.getElementById('projectQADlg').open) return;
   if (document.getElementById('precedentDlg').open) return;
   if (document.getElementById('programmeDlg').open) return;
   if (document.getElementById('spaceReconDlg').open) return;
@@ -904,6 +909,7 @@ document.getElementById('fileLoad').addEventListener('change', async e => {
   }catch(err){toast('Project not loaded: '+err.message);e.target.value='';return;}
   // A project load is a new undo boundary: do not mix local IDs between lineages.
   undoStack.length=0;
+  qaRegistry.reset();projectQA.reset();sheetDesigner.markProjectLoad();
   for (const k of Object.keys(state)) if (k in d) state[k] = d[k];
   for(const k of ['walls','doors','windows','rooms','elevations'])if(!Array.isArray(d[k]))state[k]=[];
   if (!('importMeta' in d)) state.importMeta = null;
@@ -1255,8 +1261,9 @@ $('btnExportTexturedGLB').onclick = async () => {
   const button=$('btnExportTexturedGLB');
   button.disabled=true;
   try {
+    const receipt=beginQAReceipt('textured'),name=fileBase()+'_textured-shell.glb';
     const buffer=await exportTexturedShellGLB(state);
-    downloadBlob(new Blob([buffer],{type:'model/gltf-binary'}),fileBase()+'_textured-shell.glb');
+    const blob=new Blob([buffer],{type:'model/gltf-binary'});downloadBlob(blob,name);void receipt(blob,name);
     toast('Textured architectural shell downloaded — original PBR maps; no site, services, IFC or lighting');
   } catch(error){toast('Textured GLB export failed: '+error.message);}
   finally{button.disabled=false;}
@@ -1284,8 +1291,8 @@ $('btnNativeReport').onclick=()=>{
 };
 $('btnExportIFC').onclick = () => {
   try {
-    const ifc = buildIFC(state);
-    downloadText(ifc, fileBase() + '.ifc', 'application/x-step');
+    const receipt=beginQAReceipt('ifc'),ifc=buildIFC(state),name=fileBase()+'.ifc',blob=new Blob([ifc],{type:'application/x-step'});
+    downloadBlob(blob,name);void receipt(blob,name);
     toast('IFC4 concept exported — verify in the target BIM application');
   } catch (err) { toast('IFC export blocked: ' + err.message); }
 };
@@ -1314,7 +1321,7 @@ $('fileIFC').onchange = async e => {
 };
 $('btnIFCClose').onclick = () => $('ifcDialog').close();
 $('btnIFCReport').onclick = () => { if (ifcReport) downloadText(JSON.stringify(ifcReport,null,2), 'ifc-inspection.json','application/json'); };
-const sheetDesigner=initSheetDesigner({getProject:()=>state});
+const sheetDesigner=initSheetDesigner({getProject:()=>state,beginQAReceipt});
 initIFCReader(sheetDesigner);
 $('btnSheetCapture3D').onclick=async ()=>{
   if(!is3D){switchTab(true);toast('Frame the 3D view, then use Export → Add 3D view to sheets');return;}
@@ -2135,10 +2142,11 @@ function syncSiteUI() {
 }
 
 /* ================= BOOT ================= */
-const cinematicUI=initCinematic({getProject:()=>state,getScene:()=>state.visualScene,getSequence:()=>state.cinematicSequence,setSequence:v=>{state.cinematicSequence=v;},downloadBlob});
-const visualSceneUI=initVisualScene({getProject:()=>state,getScene:()=>state.visualScene,setScene:v=>{state.visualScene=v;},downloadBlob});
+const cinematicUI=initCinematic({getProject:()=>state,getScene:()=>state.visualScene,getSequence:()=>state.cinematicSequence,setSequence:v=>{state.cinematicSequence=v;},downloadBlob,beginQAReceipt});
+const visualSceneUI=initVisualScene({getProject:()=>state,getScene:()=>state.visualScene,setScene:v=>{state.visualScene=v;},downloadBlob,beginQAReceipt});
 const roomDataUI=initRoomDataSheets({getData:()=>state.roomDataSheets,setData:d=>{state.roomDataSheets=d;},getProgramme:()=>state.roomProgramme,getBrief:()=>state.clientBrief,getProjectName:()=>state.projectName,downloadText,downloadBlob});
-const spaceReconciliation=initSpaceReconciliation({getProgramme:()=>state.roomProgramme,getBrief:()=>state.clientBrief,downloadText});
+const spaceReconciliation=initSpaceReconciliation({getProgramme:()=>state.roomProgramme,getBrief:()=>state.clientBrief,downloadText,beginQAReceipt});
+const projectQA=initProjectQA({getProject:()=>state,getSheets:()=>sheetDesigner.qaSnapshot(),registry:qaRegistry,downloadText});
 initRoomProgramme({getProgramme:()=>state.roomProgramme,setProgramme:p=>{state.roomProgramme=p;},getBrief:()=>state.clientBrief,downloadText,onSketchSchedule:text=>{
   if (!confirm('Replace the existing Sketch to Plan draft with this programme? No drawing changes yet.')) return false;
   $('roomSchedule').value=text;

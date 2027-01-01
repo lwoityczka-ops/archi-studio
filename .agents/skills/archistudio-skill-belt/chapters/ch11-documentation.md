@@ -49,3 +49,6 @@ Detached visual-scene GLB explicitly separates source shell and staged objects; 
 
 ## Milestone 021 — actual vector elevation/section sheets
 Capture source-bound model-axis elevations and axis-coordinate cut-only sections from the same concept shell used by 3D. Preserve physical mm paper scales and explicit datum, overall dimensions, differentiated stroke weights, clipped cut hatch and traceable section references. Guard stale/mixed capture sources and provisional units; avoid automatic scale changes. Separate model-metre DXF is view-coordinate linework only. Use `npm run test:technical` and independent PDF/DXF/GLB readback per docs/technical-drawing-validation.md. No behind-plane projection, detailed associative annotation, native IFC or construction issuance.
+
+## Milestone 022 — coordinated issue evidence
+Full captured plan (labels included), technical source, layout, physical scale and omitted/unlinked scope reviewed in QA. Exact prepared PDF receipt and re-selected byte match are separate from print/geometry/legibility acceptance. Captures from a previous project load must be cleared. Do not claim raster/schedule views share the model frame; no construction issue approval.

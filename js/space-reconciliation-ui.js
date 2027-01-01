@@ -9,7 +9,7 @@ const input=(v='')=>{const n=el('input');n.type='text';n.maxLength=500;n.value=v
 const fmt=x=>x==null?'Unknown / pending':x.toLocaleString(undefined,{maximumFractionDigits:6});
 const delta=x=>x==null?'Pending':(x>0?'+':'')+fmt(x);
 const PAGE=20;
-export function initSpaceReconciliation({getProgramme,getBrief,downloadText}){
+export function initSpaceReconciliation({getProgramme,getBrief,downloadText,beginQAReceipt=()=>()=>{}}){
  const $=id=>document.getElementById(id),dlg=$('spaceReconDlg');
  let sector='healthcare',programme=null,inventory=null,source=null,decisions=new Map(),scope={scopeConfirmed:false,scopeNote:'',areaBases:{}},worker=null,timer=null,generation=0,pending=false,page=0;
  const tell=(message,error=false)=>{$('spaceReconStatus').textContent=message;$('spaceReconStatus').classList.toggle('programme-error',error);};
@@ -132,6 +132,7 @@ export function initSpaceReconciliation({getProgramme,getBrief,downloadText}){
  $('spaceReconScopeNote').oninput=()=>{invalidateScope();scope.scopeNote='';guard(()=>renderSummary(getReport()));};
  $('spaceReconScopeCheck').onchange=()=>{if(!$('spaceReconScopeCheck').checked){invalidateScope();guard(()=>renderSummary(getReport()));}};
  $('spaceReconScopeForm').onsubmit=e=>{e.preventDefault();guard(()=>{scope.scopeNote=$('spaceReconScopeNote').value.trim();scope.scopeConfirmed=$('spaceReconScopeCheck').checked&&!!scope.scopeNote;renderSummary(getReport());tell(scope.scopeConfirmed?'Scope review recorded; deltas remain pending until every space is reviewed.':'Scope review not confirmed.');});};
- for(const [id,ext,mime,build] of [['btnSpaceReconSummary','csv','text/csv;charset=utf-8',spaceSummaryCSV],['btnSpaceReconEvidence','csv','text/csv;charset=utf-8',spaceEvidenceCSV],['btnSpaceReconJSON','json','application/json',r=>JSON.stringify(r,null,2)]])$(id).onclick=()=>guard(()=>{const report=getReport(),label=id==='btnSpaceReconSummary'?'room-summary':id==='btnSpaceReconEvidence'?'space-evidence':'review';downloadText(build(report),'ArchiStudio-'+sector+'-'+label+'.'+ext,mime);tell('Evidence exported.');});
+ for(const [id,ext,mime,build] of [['btnSpaceReconSummary','csv','text/csv;charset=utf-8',spaceSummaryCSV],['btnSpaceReconEvidence','csv','text/csv;charset=utf-8',spaceEvidenceCSV],['btnSpaceReconJSON','json','application/json',r=>JSON.stringify(r,null,2)]])$(id).onclick=()=>guard(()=>{const report=getReport(),label=id==='btnSpaceReconSummary'?'room-summary':id==='btnSpaceReconEvidence'?'space-evidence':'review';const value=build(report),name='ArchiStudio-'+sector+'-'+label+'.'+ext;
+ if(id==='btnSpaceReconJSON'){const indoor=report.rows.filter(r=>r.scope==='indoor'),receipt=beginQAReceipt('spaces',report,{sector,sourceSHA256:report.source.sha256,total:report.total,unreviewed:report.unreviewed,ready:report.scopeReview.ready,differences:indoor.filter(r=>(r.countDelta!=null&&r.countDelta!==0)||(r.areaDelta!=null&&r.areaDelta!==0)).length,pending:indoor.filter(r=>r.countDelta==null||r.areaDelta==null).length});downloadText(value,name,mime);void receipt(new Blob([value],{type:mime}),name);}else downloadText(value,name,mime);tell('Evidence exported.');});
  return {reset};
 }

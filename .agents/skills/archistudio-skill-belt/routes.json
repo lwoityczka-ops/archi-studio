@@ -20,7 +20,9 @@
         "js/exporters.js",
         "js/layoutgen.js",
         "js/native-cad.js",
-        "js/technical-drawings.js"
+        "js/technical-drawings.js",
+        "js/project-qa.js",
+        "js/project-qa-ui.js"
       ],
       "skills": [
         "precision-vector-drawing",
@@ -31,7 +33,8 @@
         "test:sheets",
         "test:precision-skill",
         "test:native-cad",
-        "test:technical"
+        "test:technical",
+        "test:project-qa"
       ],
       "requires": [
         "production"
@@ -84,7 +87,9 @@
         "js/room-data-catalog.js",
         "js/room-data-sheets.js",
         "js/room-data-pdf.js",
-        "js/room-data-ui.js"
+        "js/room-data-ui.js",
+        "js/project-qa.js",
+        "js/project-qa-ui.js"
       ],
       "skills": [
         "precision-vector-drawing",
@@ -98,7 +103,8 @@
         "test:precedent",
         "test:programme",
         "test:space-reconciliation",
-        "test:room-data"
+        "test:room-data",
+        "test:project-qa"
       ],
       "requires": [
         "production"
@@ -166,7 +172,9 @@
         "js/visual-scene-ui.js",
         "js/visual-scene-plan.js",
         "js/cinematic-ui.js",
-        "js/cinematic-walkthrough.js"
+        "js/cinematic-walkthrough.js",
+        "js/project-qa.js",
+        "js/project-qa-ui.js"
       ],
       "skills": [
         "architectural-rendering",
@@ -180,7 +188,8 @@
         "test:concept-render",
         "test:textured-glb",
         "test:visual-scene",
-        "test:cinematic"
+        "test:cinematic",
+        "test:project-qa"
       ],
       "requires": [
         "production"
@@ -225,7 +234,9 @@
         "js/solar.js",
         "js/regions.js",
         "js/app.js",
-        "js/viewer3d.js"
+        "js/viewer3d.js",
+        "js/project-qa.js",
+        "js/project-qa-ui.js"
       ],
       "skills": [
         "architectural-rendering",
@@ -233,7 +244,8 @@
       ],
       "tests": [
         "test:bim",
-        "test:research"
+        "test:research",
+        "test:project-qa"
       ],
       "requires": [
         "production"
@@ -279,7 +291,9 @@
         "js/room-data-catalog.js",
         "js/room-data-sheets.js",
         "js/room-data-pdf.js",
-        "js/room-data-ui.js"
+        "js/room-data-ui.js",
+        "js/project-qa.js",
+        "js/project-qa-ui.js"
       ],
       "skills": [
         "precision-vector-drawing",
@@ -289,7 +303,8 @@
       "tests": [
         "test:bim",
         "test:research",
-        "test:room-data"
+        "test:room-data",
+        "test:project-qa"
       ],
       "requires": [
         "production"
@@ -328,14 +343,17 @@
         "js/research.js",
         "js/app.js",
         "js/viewer3d.js",
-        "js/exporters.js"
+        "js/exporters.js",
+        "js/project-qa.js",
+        "js/project-qa-ui.js"
       ],
       "skills": [
         "precision-vector-drawing"
       ],
       "tests": [
         "test:research",
-        "test:bim"
+        "test:bim",
+        "test:project-qa"
       ],
       "requires": [
         "research",
@@ -381,7 +399,9 @@
         "js/ifc-space-inventory.js",
         "js/ifc-space-worker.js",
         "js/space-reconciliation.js",
-        "js/space-reconciliation-ui.js"
+        "js/space-reconciliation-ui.js",
+        "js/project-qa.js",
+        "js/project-qa-ui.js"
       ],
       "skills": [
         "openbim-exchange",
@@ -394,7 +414,8 @@
         "test:ifc-geometry",
         "test:ifc-navigation",
         "test:ifc-revision",
-        "test:space-reconciliation"
+        "test:space-reconciliation",
+        "test:project-qa"
       ],
       "requires": [
         "production"
@@ -449,7 +470,9 @@
         "js/room-data-catalog.js",
         "js/room-data-sheets.js",
         "js/room-data-pdf.js",
-        "js/room-data-ui.js"
+        "js/room-data-ui.js",
+        "js/project-qa.js",
+        "js/project-qa-ui.js"
       ],
       "skills": [
         "openbim-exchange",
@@ -465,7 +488,8 @@
         "test:precedent",
         "test:programme",
         "test:space-reconciliation",
-        "test:room-data"
+        "test:room-data",
+        "test:project-qa"
       ],
       "requires": [
         "bim-exchange",
@@ -511,7 +535,9 @@
         "js/ifc-revision-ui.js",
         "js/ifc-identity.js",
         "js/ifc-review-visual-model.js",
-        "js/ifc-review-viewport.js"
+        "js/ifc-review-viewport.js",
+        "js/project-qa.js",
+        "js/project-qa-ui.js"
       ],
       "skills": [
         "openbim-exchange",
@@ -520,7 +546,8 @@
       "tests": [
         "test:ifc-revision",
         "test:ifc-coordination",
-        "test:bim"
+        "test:bim",
+        "test:project-qa"
       ],
       "requires": [
         "bim-exchange",
@@ -566,7 +593,9 @@
         "js/ifc-clash-worker.js",
         "js/ifc-bcf-import.js",
         "js/ifc-review-viewport.js",
-        "js/ifc-review-visual-model.js"
+        "js/ifc-review-visual-model.js",
+        "js/project-qa.js",
+        "js/project-qa-ui.js"
       ],
       "skills": [
         "openbim-exchange",
@@ -576,7 +605,8 @@
       "tests": [
         "test:ifc-revision",
         "test:ifc-coordination",
-        "test:ifc-clash"
+        "test:ifc-clash",
+        "test:project-qa"
       ],
       "requires": [
         "bim-exchange",
@@ -633,7 +663,9 @@
         "js/room-data-ui.js",
         "js/textured-glb.js",
         "js/visual-scene-export.js",
-        "js/technical-drawings.js"
+        "js/technical-drawings.js",
+        "js/project-qa.js",
+        "js/project-qa-ui.js"
       ],
       "skills": [
         "precision-vector-drawing",
@@ -648,7 +680,8 @@
         "test:precision-skill",
         "test:room-data",
         "test:cinematic",
-        "test:technical"
+        "test:technical",
+        "test:project-qa"
       ],
       "requires": [
         "cad-authoring",
@@ -696,7 +729,9 @@
         "js/viewer3d.js",
         "js/app.js",
         "js/cinematic-ui.js",
-        "js/cinematic-walkthrough.js"
+        "js/cinematic-walkthrough.js",
+        "js/project-qa.js",
+        "js/project-qa-ui.js"
       ],
       "skills": [
         "architectural-rendering",
@@ -705,7 +740,8 @@
       "tests": [
         "test:research",
         "test:bim",
-        "test:cinematic"
+        "test:cinematic",
+        "test:project-qa"
       ],
       "requires": [
         "rendering",
@@ -759,7 +795,9 @@
         "js/room-data-catalog.js",
         "js/room-data-sheets.js",
         "js/room-data-pdf.js",
-        "js/room-data-ui.js"
+        "js/room-data-ui.js",
+        "js/project-qa.js",
+        "js/project-qa-ui.js"
       ],
       "skills": [
         "precision-vector-drawing",
@@ -772,7 +810,8 @@
         "test:research",
         "test:precedent",
         "test:programme",
-        "test:room-data"
+        "test:room-data",
+        "test:project-qa"
       ],
       "requires": [
         "production"
@@ -818,7 +857,10 @@
         "release",
         "privacy",
         "offline",
-        "integrated BIM rendering presentation QA"
+        "integrated BIM rendering presentation QA",
+        "integrated quality assurance",
+        "project quality assurance",
+        "export receipts"
       ],
       "files": [
         "js/app.js",
@@ -831,7 +873,9 @@
         "scripts/dev.js",
         "package.json",
         "js/render-benchmark.js",
-        "js/visual-scene-ui.js"
+        "js/visual-scene-ui.js",
+        "js/project-qa.js",
+        "js/project-qa-ui.js"
       ],
       "skills": [
         "architectural-rendering",
@@ -854,10 +898,11 @@
         "test:textured-glb",
         "test:visual-scene",
         "test:cinematic",
-        "test:technical"
+        "test:technical",
+        "test:project-qa"
       ],
       "requires": [],
-      "current": "Local offline-first authoring, saved projects, Node test suites, targeted browser and independent fixtures, bounded IFC workers and rendering, explicit import/export controls; network site lookup and optional speech exceptions.",
+      "current": "Local offline-first authoring, saved projects, Node test suites, targeted browser and independent fixtures, bounded IFC workers and rendering, explicit import/export controls; network site lookup and optional speech exceptions.; source-bound integrated read-only QA and actual export byte receipts.",
       "boundary": "No universal browser/device performance guarantee, accessibility certification, comprehensive security audit, cloud sync/auth or production-grade statutory compliance.",
       "decision": "Use Spec Kit and test-first incremental development, update belt for new module. Inspect AGENTS and repository branch; preserve working features. Threat-model untrusted files/archives/provenance, type/size/schema limits, cancellation, sanitize transport/CSV/XML, no external processing without explicit approval/rights. Validate save/migration and rollback, use version-pinned dependency review (license, supply chain, transitive cost, performance). Measure tested device targets and p50/p95; keyboard operability, focus, contrast/non-color cues, status messages and usable small screens. Document independent or browser gates not run; no main merge or live deploy without approval.",
       "acceptance": [
@@ -1787,6 +1832,34 @@
         "sheetTechDirection",
         "btnSheetAddTechnical",
         "btnSheetAllElevations"
+      ]
+    },
+    {
+      "id": "integrated-project-qa",
+      "title": "Integrated project QA and local exact file receipts",
+      "lanes": [
+        "cad-authoring",
+        "concept-planning",
+        "rendering",
+        "site-solar",
+        "building-services",
+        "parking",
+        "bim-exchange",
+        "bim-intelligence",
+        "revision-review",
+        "coordination",
+        "documentation",
+        "media-ai",
+        "research",
+        "production"
+      ],
+      "controls": [
+        "btnQAOpen",
+        "btnQAClose",
+        "btnQARefresh",
+        "btnQAVerify",
+        "btnQAJSON",
+        "btnQAText"
       ]
     }
   ]

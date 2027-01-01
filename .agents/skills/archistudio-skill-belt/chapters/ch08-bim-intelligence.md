@@ -40,3 +40,6 @@ Read bim-space-reconciliation. A bounded separate semantic source reader invento
 
 ## Milestone 017 — intelligent room data sheets
 Read intelligent-room-data-sheets. Explicit project-specific multidisciplinary questions, review ownership, quantities with basis and source revision; stale/removed evidence is clearly labelled, specialist review is not certification. Optional matching user-supplied BIM summary is not verified against IFC and not a quantity source. Export local A4 text/vector PDF, CSV and full JSON. Run test:room-data.
+
+## Milestone 022 — separate IFC identity and programme
+Compare exact source hash from exported space review to current IFC receipt only. Do not use filename or shared wall appearance to infer equivalence. Last exported programme-bound review may have missing spaces, null deltas or unresolved scope even when source bytes match. Keep external or stale source visible; no inferred measured quantities or clinical approval.

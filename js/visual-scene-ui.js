@@ -12,7 +12,7 @@ const field=(label,node)=>{const n=el('label','','precedent-field');n.append(el(
 const choices=a=>a.map(v=>[v,v.charAt(0).toUpperCase()+v.slice(1)]);
 const num=n=>n.value.trim()===''?NaN:Number(n.value);
 const round=n=>Number(n.toFixed(2));
-export function initVisualScene({getProject,getScene,setScene,downloadBlob}){
+export function initVisualScene({getProject,getScene,setScene,downloadBlob,beginQAReceipt=()=>()=>{}}){
  const $=id=>document.getElementById(id),dlg=$('visualSceneDlg'),host=$('visualSceneContent'),status=$('visualSceneStatus');
  let busy=false,dirty=new Set(),epoch=0;
  const tell=(t,error=false)=>{status.textContent=t;status.classList.toggle('programme-error',error);};
@@ -69,7 +69,7 @@ export function initVisualScene({getProject,getScene,setScene,downloadBlob}){
   if(busy||dirty.size){tell('Record or discard unrecorded edits before exporting.',true);return;}
   const token=epoch;busy=true;render();tell('Preparing local scene GLB…');
   try{const p=getProject(),s=getScene(),name=String(p.projectName??'ArchiStudio').replace(/[^a-zA-Z0-9_-]+/g,'_').slice(0,80)||'ArchiStudio';
-   const buf=await exportVisualSceneGLB(p,s);if(token!==epoch)return;downloadBlob(new Blob([buf],{type:'model/gltf-binary'}),name+'_visual-scene.glb');tell('Scene GLB downloaded. Render with the local Blender scene runner.');
+   const receipt=beginQAReceipt('scene'),buf=await exportVisualSceneGLB(p,s);if(token!==epoch)return;const blob=new Blob([buf],{type:'model/gltf-binary'}),filename=name+'_visual-scene.glb';downloadBlob(blob,filename);void receipt(blob,filename);tell('Scene GLB downloaded. Render with the local Blender scene runner.');
   }catch(e){if(token===epoch)tell(e.message,true);}
   finally{busy=false;if(token===epoch)render();}
  };

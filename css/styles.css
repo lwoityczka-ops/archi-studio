@@ -566,3 +566,16 @@ button:disabled { opacity: .55; cursor: wait; }
 @media(max-width:760px){.cinematic-list-row{grid-template-columns:minmax(0,1fr)}.cinematic-clip-actions{justify-content:flex-start}}
 
 .technical-item{flex-wrap:wrap}.technical-preview{display:block;width:min(100%,440px);height:auto;border:1px solid var(--line);border-radius:4px;background:white}.technical-item .sheet-item-info{min-width:0;flex:1 1 160px}.sheet-fields [hidden]{display:none!important}
+
+/* Project QA — scoped evidence, readable at narrow widths. */
+.qa-dialog{width:min(1080px,96vw);max-height:94vh;overflow:auto}
+.qa-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.qa-summary,.qa-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;margin:12px 0 22px}
+.qa-summary{grid-template-columns:repeat(auto-fit,minmax(94px,1fr))}
+.qa-metric,.qa-card{border:1px solid var(--border,#b7c2c9);border-radius:8px;padding:12px;min-width:0;overflow-wrap:anywhere}
+.qa-metric{display:flex;flex-direction:column;gap:4px}.qa-metric strong{font-size:24px}.qa-metric span{text-transform:capitalize}
+.qa-card-header{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.qa-card h3,.qa-card p{margin:0 0 8px}.qa-state{font-size:11px;line-height:1.4;white-space:nowrap;border:1px solid currentColor;padding:2px 6px;border-radius:4px;text-transform:uppercase}
+.qa-current{color:#70dba3}.qa-review,.qa-pending{color:#f0c575}.qa-blocked,.qa-stale,.qa-unavailable{color:#ff9b96}.qa-missing{color:#b6bec9}
+.qa-detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 10px;margin:8px 0;font-size:12px}.qa-detail dd{margin:0;text-align:right;overflow-wrap:anywhere}.qa-detail dt{opacity:.78}
+#qaMessage{min-height:1.5em;font-weight:600}

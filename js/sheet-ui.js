@@ -4,15 +4,17 @@ import {prepareSheets,buildSheetPDF} from './sheet-pdf.js';
 import {downloadBlob} from './exporters.js';
 const node=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;};
 
-export function initSheetDesigner({getProject}){
+export function initSheetDesigner({getProject,beginQAReceipt=()=>()=>{}}){
   const $=id=>document.getElementById(id),dialog=$('sheetDialog'),views=[],technical=[],manifest=$('sheetManifest'),msg=$('sheetMessage'),pdf=$('btnSheetPDF');
-  let plan=null,planBinding=null,schedule=null,busy=false,initialized=false;
+  let plan=null,planBinding=null,schedule=null,busy=false,initialized=false,foreign=false;
   const config=()=>({
     format:$('sheetFormat').value,orientation:$('sheetOrientation').value,template:$('sheetTemplate').value,planScale:$('sheetPlanScale').value,
     project:$('sheetProject').value,subtitle:$('sheetSubtitle').value,drawing:$('sheetDrawing').value,revision:$('sheetRevision').value,author:$('sheetAuthor').value,date:$('sheetDate').value,status:$('sheetStatus').value,revisionLog:$('sheetRevisionLog').value
   });
   const assets=()=>({plan,views,schedule,technical,planBinding});
+  const qaSnapshot=()=>({...assets(),config:config(),foreign});
   function assertCurrentTechnical(){
+    if(foreign&&(plan||technical.length||views.length||schedule))throw Error('Sheet source changed after project load. Clear previous captures before export.');
     if(!technical.length)return;
     const binding=technicalBinding(getProject());
     if(technical.some(d=>d.binding!==binding))throw Error('Technical drawing source changed. Remove stale views and recapture before PDF/DXF export.');
@@ -98,7 +100,7 @@ export function initSheetDesigner({getProject}){
   $('btnSheetClose').onclick=()=>{if(!busy)dialog.close();};
   dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault();});
   $('btnSheetAddPlan').onclick=()=>{if(busy)return;try{plan=snapshotPlan(getProject());try{planBinding=technicalBinding(getProject());}catch{planBinding=null;}msg.textContent='Editable vector plan captured.';render();}catch(err){msg.textContent=err.message;}};
-  $('btnSheetClear').onclick=()=>{if(busy)return;for(const v of views)URL.revokeObjectURL(v.url);views.length=0;technical.length=0;plan=schedule=planBinding=null;msg.textContent='Sheet content cleared.';render();};
+  $('btnSheetClear').onclick=()=>{if(busy)return;for(const v of views)URL.revokeObjectURL(v.url);views.length=0;technical.length=0;plan=schedule=planBinding=null;foreign=false;msg.textContent='Sheet content cleared.';render();};
   $('sheetTechKind').onchange=()=>cutHint(true);$('sheetTechDirection').onchange=()=>cutHint(true);
   $('btnSheetAddTechnical').onclick=()=>{if(busy||technical.length>=TECHNICAL_LIMIT)return;try{
     const kind=$('sheetTechKind').value,direction=$('sheetTechDirection').value,cut=$('sheetTechCut').valueAsNumber;
@@ -115,13 +117,14 @@ export function initSheetDesigner({getProject}){
     busy=true;msg.textContent='Producing PDF locally…';render();
     for(const el of dialog.querySelectorAll('input,select,textarea,button'))el.disabled=true;
     const snapshot=config(),data={plan,views:views.map(v=>({...v})),schedule,technical:[...technical],planBinding};
+    const receipt=beginQAReceipt('sheets',{...data,config:snapshot,foreign});
     try{
       const result=await buildSheetPDF(snapshot,data);
       const name=tidy(snapshot.drawing,24).replace(/[^a-zA-Z0-9_-]/g,'_')||'AS';
-      downloadBlob(result.blob,`${name}_presentation.pdf`);msg.textContent=`PDF downloaded · ${result.pages} sheets · ${(result.blob.size/1024).toFixed(0)} KiB`;
+      const filename=`${name}_presentation.pdf`;downloadBlob(result.blob,filename);void receipt(result.blob,filename);msg.textContent=`PDF downloaded · ${result.pages} sheets · ${(result.blob.size/1024).toFixed(0)} KiB`;
     }catch(err){msg.textContent=`PDF unavailable: ${err.message}`;}
     finally{busy=false;for(const el of dialog.querySelectorAll('input,select,textarea,button'))el.disabled=false;render();}
   };
   window.addEventListener('pagehide',e=>{if(!e.persisted)for(const v of views)URL.revokeObjectURL(v.url);});
-  return {addView,addSchedule,open,canCapture:()=>!busy&&views.length<SHEET_LIMITS.views};
+  return {addView,addSchedule,open,qaSnapshot,markProjectLoad(){foreign=!!(plan||technical.length||views.length||schedule);},canCapture:()=>!busy&&views.length<SHEET_LIMITS.views};
 }

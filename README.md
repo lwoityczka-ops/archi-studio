@@ -311,7 +311,7 @@ The project-local [precision vector drawing skill](.agents/skills/precision-vect
 
 ## Comprehensive ArchiStudio engineering skill belt (milestone 011)
 
-Future ArchiStudio development starts with the [project-wide skill belt](.agents/skills/archistudio-skill-belt/SKILL.md) and root `AGENTS.md`. The belt integrates the existing precision geometry, architectural rendering, IFC and Archicad/Revit specialist skills, with 14 discipline chapters and 46 source/discovery references. The [feature map](docs/archistudio-skill-belt/feature-map.md) covers all 71 current application JS modules and 268 statically named buttons/selects in 37 feature groups. This is a developer knowledge and verification layer, not new runtime features.
+Future ArchiStudio development starts with the [project-wide skill belt](.agents/skills/archistudio-skill-belt/SKILL.md) and root `AGENTS.md`. The belt integrates the existing precision geometry, architectural rendering, IFC and Archicad/Revit specialist skills, with 14 discipline chapters and 46 source/discovery references. The [feature map](docs/archistudio-skill-belt/feature-map.md) covers all 73 current application JS modules and 274 statically named buttons/selects in 38 feature groups. This is a developer knowledge and verification layer, not new runtime features.
 
 ```sh
 npm run skill:belt -- --list
@@ -352,3 +352,6 @@ Visualize → **Walkthrough studio** builds up to four clips from the saved Scen
 
 ### Model-derived vector technical drawings (021)
 Export → **Presentation sheets**: capture four model-axis elevations or exact X/Y cut-only sections from the concept shell. Source-bound captures, true-scale A1–A4 vector PDF with overall dimensions, cut hatch, line weights, datum and plan section references; separate view-coordinate model-metre DXF linework. Not background-projected sections, native IFC or construction certification. Captures are session-only; recapture after source changes. Provisional units block fixed-scale technical sheets and DXF. [Independent validation and workflow](docs/technical-drawing-validation.md).
+
+### Integrated project quality assurance (022)
+Research → **Project Quality Assurance** checks 17 source, planning, BIM, drawing, presentation and review gates for the current selected Room Programme sector. Local SHA-256 receipts for six actual prepared export formats, scoped stale detection, exact issued-file recheck and local JSON/Markdown reports. No approval score. No raw file payload retention; receipts reset on project load and prior sheet captures must be cleared. External IFC, rendered media, desktop acceptance and professional review remain separate. [Workflow and independent evidence](docs/project-qa-validation.md).

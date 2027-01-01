@@ -1,0 +1,4 @@
+1. Test failing cases for scope-bound receipts (actual bytes, changes, concurrency/reset), geometry/provisional status, sheet plan labels/scale, briefing/programme/room data gaps and different IFC hash.
+2. Pure bounded QA snapshot uses existing domain validators, no model mutation. Separate model recipe and file fingerprints; scope-limited current status never project approval.
+3. Add read-only source snapshot from sheet designer and receipt callbacks from supported export actions; exact byte digest, no raw persisted payload. Local QA dialog with refresh, file recheck and JSON/Markdown report.
+4. Independent source and actual artifact digest verification with original fixture, browser attempt, full regression and isolated commit. Desktop/GPU, external visual/technical/IFC checks always outstanding.

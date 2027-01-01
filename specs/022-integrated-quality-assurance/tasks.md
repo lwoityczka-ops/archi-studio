@@ -1,0 +1,5 @@
+- [x] Red test and scoped QA logic
+- [x] Session receipts, existing export integration and QA view
+- [x] Independent evidence and full regression (24 suites; 8 QA cases)
+- [x] Skill belt and documentation
+- [ ] Desktop real-browser/device acceptance (attempt blocked because Chromium binary absent)

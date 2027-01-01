@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "fixture": "Original fictional Garden Pavilion",
+  "actualFileHashesMatched": 6,
+  "embeddedGLBChecks": 3,
+  "glbSourceRecipesMatched": 2,
+  "cinematicRecipeFrames": 96,
+  "pdfPages": 8,
+  "pdfPaperMm": [
+    420,
+    297
+  ],
+  "rasterImages": 0,
+  "ifcEntityCounts": {
+    "IFCWALL": 4,
+    "IFCDOOR": 1,
+    "IFCWINDOW": 3,
+    "IFCSPACE": 0
+  },
+  "exactIfcSpaceSourceMatched": true,
+  "spaceReviewReady": false,
+  "staleAfterHeightEdit": 5,
+  "checks": {
+    "current": 6,
+    "review": 11,
+    "blocked": 0,
+    "stale": 0,
+    "missing": 0
+  },
+  "scope": "Independent file hash and scoped structure read-back only; no native BIM, GPU, professional approval or actual new video rendering."
+}
