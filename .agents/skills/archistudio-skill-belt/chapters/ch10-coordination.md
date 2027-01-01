@@ -37,3 +37,6 @@ Relevant existing test scripts: `npm run test:ifc-revision`, `npm run test:ifc-c
 - [IfcOpenShell geometry processing](https://docs.ifcopenshell.org/ifcopenshell-cpp/geometry_processing.html): Independent tool reference; upstream README declares LGPL ecosystem, component licence review
 - [buildingSMART BCF XML releases](https://github.com/buildingSMART/BCF-XML/releases): Official versioned BCF schemas, 2.1 used in project
 - [three-mesh-bvh](https://github.com/gkjohnson/three-mesh-bvh): MIT license file inspected; spatial-query candidate, existing bounded local kernel not replaced
+
+## Milestone 025: multidisciplinary issue register
+Route issues from actual project brief, programme, room data requirements, authored occurrence and drawing revisions. Verify named ownership, same-byte evidence review, stale source and explicit rebind. Administrative closure does not change source decisions or certify compliance. See docs/architectural-issue-management-validation.md.

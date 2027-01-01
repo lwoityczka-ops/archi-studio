@@ -1,0 +1,5 @@
+- [x] Red tests and source-bound issue state
+- [x] Editor, PDF/CSV/JSON exports and QA
+- [x] Independent fictional example and 27 regression suites
+- [x] Attempt local real-browser acceptance and record missing executable
+- [ ] Desktop browser/GPU, mobile interaction, print/reload and native BIM acceptance (deferred; not passed)

@@ -183,6 +183,7 @@
       <button id="btnPrecedentOpen" title="Browse award recipients and build a sourced client briefing and scope register">Precedents &amp; Client Brief</button>
       <button id="btnProgrammeOpen" title="Prepare a traceable space schedule and conceptual relationship diagrams">Room Programme &amp; Adjacency</button>
       <button id="btnSpaceReconOpen" title="Compare reviewed room programme with published IFC space quantities">BIM Space Reconciliation</button>
+      <button id="btnArchIssuesOpen">Architectural Issues</button>
       <button id="btnSpaceCoordOpen" title="Link authored spaces, room programme, drawing tags and revision evidence">Space &amp; Drawing Coordination</button>
       <button id="btnQAOpen" title="Review cross-discipline sources, missing checks and export receipts">Project Quality Assurance</button>
       <button id="btnRoomDataOpen" title="Record room-type multidisciplinary requirements and export data sheets">Room Data Sheets</button>
@@ -868,6 +869,39 @@ Passage: 1.5 x 10</textarea>
     </details>
     <footer class="precedent-footer"><div class="precedent-export"><strong>Room data sheet exports</strong><button id="btnRoomDataCSV" type="button">Requirements .csv</button><button id="btnRoomDataJSON" type="button">Full evidence .json</button><button id="btnRoomDataPDF" type="button">A4 review sheet .pdf</button></div><p class="precedent-meta">Record each form before switching. Project → Save retains sheets, snapshots and recorded decisions. Export only intended project information; PDF uses local Latin glyphs and full text remains in JSON/CSV. Not for construction or professional certification.</p></footer>
   </div>
+</dialog>
+
+<dialog id="archIssuesDlg" class="precedent-dialog programme-dialog qa-dialog" aria-labelledby="archIssuesTitle">
+  <header class="precedent-header"><div><h2 id="archIssuesTitle">Multidisciplinary issue register</h2><p>Assign current client, programme, room, model and drawing issues to named teams.</p></div><button id="btnArchIssuesClose" type="button">Close</button></header>
+  <p class="precedent-meta">Administrative review only; no authenticated signatures or specialist approval. Evidence files remain local and are not stored in the project.</p>
+  <p id="archIssueSourceState" class="precedent-meta"></p><p id="archIssueMessage" role="status" aria-live="polite"></p>
+  <div id="archIssueMetrics" class="precedent-metrics"></div>
+  <h3>Create issue</h3>
+  <form id="archIssueCreateForm" class="programme-grid">
+    <label class="precedent-field"><span>Source</span><select id="archIssueSource" required></select></label>
+    <label class="precedent-field"><span>Action to resolve</span><input id="archIssueTitle" maxlength="160" required></label>
+    <label class="precedent-field"><span>Discipline</span><select id="archIssueDiscipline"></select></label>
+    <label class="precedent-field"><span>Priority</span><select id="archIssuePriority"><option>low</option><option selected>normal</option><option>high</option><option>critical</option></select></label>
+    <label class="precedent-field"><span>Named owner</span><input id="archIssueOwner" maxlength="100" required></label>
+    <label class="precedent-field"><span>Recorded by</span><input id="archIssueCreator" maxlength="100" required></label>
+    <label class="precedent-field"><span>Due date (optional)</span><input id="archIssueDue" type="date"></label>
+    <button id="archIssueCreate" type="submit" disabled>Assign issue</button>
+  </form>
+  <h3>Review and resolution</h3>
+  <form id="archIssueTransitionForm" class="programme-grid">
+    <label class="precedent-field"><span>Issue</span><select id="archIssueSelected" required></select></label>
+    <label class="precedent-field"><span>Action</span><select id="archIssueAction"><option value="start">Start work</option><option value="submit">Submit evidence</option><option value="close">Review and close</option><option value="reopen">Reopen</option><option value="rebind">Bind current source / reopen</option><option value="reassign">Reassign / reopen</option></select></label>
+    <label class="precedent-field"><span>Named actor</span><input id="archIssueActor" maxlength="100" required></label>
+    <label class="precedent-field"><span>Reason / evidence note</span><input id="archIssueNote" maxlength="600" required></label>
+    <label class="precedent-field" id="archIssueFileRow" hidden><span>Actual evidence file (up to 32 MiB; reselect to close)</span><input id="archIssueFile" type="file"></label>
+    <label class="precedent-field" id="archIssueRetargetRow" hidden><span>New current source</span><select id="archIssueRetarget"></select></label>
+    <label class="precedent-field" id="archIssueNewOwnerRow" hidden><span>New owner</span><input id="archIssueNewOwner" maxlength="100"></label>
+    <button id="archIssueApply" type="submit" disabled>Record action</button>
+  </form>
+  <p id="archIssueActionHint" class="precedent-meta"></p>
+  <div class="precedent-section-toolbar"><button id="archIssuePDF" type="button" disabled>Issue register PDF</button><button id="archIssueCSV" type="button" disabled>CSV</button><button id="archIssueJSON" type="button" disabled>Full JSON and history</button><button id="archIssueReset" type="button" disabled>Clear foreign register</button></div>
+  <div id="archIssueCards" class="qa-grid"></div>
+  <details><summary>Pending source prompts without a current assigned issue</summary><ul id="archIssueUntracked"></ul></details>
 </dialog>
 
 <dialog id="spaceCoordDlg" class="precedent-dialog programme-dialog qa-dialog" aria-labelledby="spaceCoordTitle">

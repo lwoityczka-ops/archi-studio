@@ -129,3 +129,9 @@ test('room data sheets route multidisciplinary planning, services, evidence and 
  assert.ok(selection.some(l=>l.skills.includes('intelligent-room-data-sheets')));
  assert.ok(ids(resolveBelt(manifest,{topic:'room data sheets'})).includes('concept-planning'));
 });
+
+test('multidisciplinary issue register routes all responsible specialist lanes',()=>{
+ const selection=ids(resolveBelt(manifest,{module:'js/architectural-issues.js'}));
+ for(const id of ['concept-planning','building-services','bim-intelligence','revision-review','coordination','documentation','research','production'])assert.ok(selection.includes(id),id);
+ assert.ok(ids(resolveBelt(manifest,{control:'btnArchIssuesOpen'})).includes('coordination'));
+});

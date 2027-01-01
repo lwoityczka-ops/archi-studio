@@ -13,3 +13,5 @@ The comprehensive belt is available now; runtime investment should remain measur
 | G — Production hardening | Offline-first UX, keyboard/focus/accessibility, browser/GPU coverage, malformed inputs, dependency/security/cost controls, traceable experiments | Reproducible release and quality gates; no unnecessary package, cloud cost or main-branch promotion |
 
 Prioritise cross-lane foundations A and B while using the new belt **as a whole**; any feature request selects the necessary lanes and shared production review. Roadmap entries are proposals, not completed or unconditionally approved features.
+
+Milestone 025: multidisciplinary issue management now routes through concept planning, services, BIM intelligence, revision, coordination, documentation, research and production. Keep actual source revisions and named administrative evidence separate from verified professional decisions. See docs/architectural-issue-management-validation.md.

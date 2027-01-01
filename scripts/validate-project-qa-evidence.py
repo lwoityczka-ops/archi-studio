@@ -6,7 +6,7 @@ import fitz
 p=Path(sys.argv[1]);r=json.loads((p/'ArchiStudio-Pavilion-QA-Report.json').read_bytes());s=json.loads((p/'qa-revised-model.json').read_bytes())
 sha=lambda b: hashlib.sha256(b).hexdigest()
 checks={x['id']:x for x in r['checks']};receipts={x['kind']:x for x in r['receipts']}
-for optional in ('ifcSpaces','coordinationPDF'):
+for optional in ('ifcSpaces','coordinationPDF','issuesPDF'):
  if optional in receipts: assert receipts.pop(optional)['state']=='missing'
 assert len(receipts)==6 and all(x['state']=='current' and x['verified'] for x in receipts.values())
 for x in receipts.values():
