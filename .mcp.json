@@ -1,0 +1,5 @@
+{
+  "mcpServers": {},
+  "deny": ["*"],
+  "approvalRequired": true
+}
