@@ -1,0 +1,29 @@
+name: Revit bridge offline preflight
+'on':
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline-preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Validate disabled adapter and documentation
+        shell: bash
+        run: |
+          python3 - <<'PYCODE'
+          import json
+          from pathlib import Path
+          template = json.loads(Path(".mcp/servers/aec/archicad.template.json").read_text())
+          assert template.get("enabled") is False
+          assert "*" in template["deny"]
+          assert template.get("approvalRequired") is True
+          assert template.get("writeRoles") == []
+          assert template.get("connection") is None
+          for path in ("docs/dynamo-multi-version-guide.md", "docs/AEC_AGENT_BRIDGES.md", ".agents/skills/multiconn/SKILL.md"):
+              assert Path(path).is_file(), f"Missing required governance file: {path}"
+          print("PASS: offline configuration preflight; native Revit/Dynamo/Archicad testing not run.")
+          PYCODE

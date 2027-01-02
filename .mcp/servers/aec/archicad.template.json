@@ -1,0 +1,12 @@
+{
+  "schema": "disabled-provider-template-v1",
+  "provider": "Archicad MCP (candidate; compatibility and provenance unverified)",
+  "enabled": false,
+  "deny": ["*"],
+  "approvalRequired": true,
+  "connection": null,
+  "readRoles": ["synthetic-project-reader"],
+  "writeRoles": [],
+  "writePolicy": "proposed-patch-only; separate explicit approval",
+  "activation": "Owner-reviewed PR, dependency/license/security/privacy/cost review, synthetic validation"
+}
